@@ -238,7 +238,7 @@ TRAZ = [
     ('RT-07', 'Errores claros y códigos HTTP correctos', 'La violación de <code>uq_producto_codigo</code> o <code>ux_solicitud_pendiente</code> termina en un 409 con mensaje', '1 y 2'),
 ]
 
-SQL = """<pre class="sql"><span class="c">-- ms-solicitudes · V1__crear_solicitud.sql</span>
+SQL = """<pre class="sql"><span class="c">-- ms-solicitudes · V1__crear_solicitud.sql (fragmento: la tabla ya existe)</span>
 <span class="k">ALTER TABLE</span> solicitud <span class="k">ADD CONSTRAINT</span> ck_solicitud_motivo
     <span class="k">CHECK</span> ((estado = 'RECHAZADA') = (motivo_rechazo <span class="k">IS NOT NULL</span>));
 
@@ -275,7 +275,7 @@ html = page.page(
     badges=['3 tablas', '2 bases PostgreSQL', 'DIA-02 · RT-02', 'RN-05 · índice parcial'],
     rail=rail,
     sections=sections,
-    foot='Modelo de datos · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="arquitectura.html">Arquitectura</a>.',
+    foot='Modelo de datos · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="arquitectura.html">Arquitectura</a> · <a href="especificacion-implementacion.md">Especificación (.md)</a>.',
     rail_foot='Análisis y diseño · Modelo de datos<br>3 tablas · 2 bases PostgreSQL<br>DIA-02 · RT-02 · RN-05',
     extra_links='<a class="back" href="diagrama-de-estados.html">← Diagrama de estados</a> <a class="back" href="arquitectura.html">Arquitectura →</a>',
 )

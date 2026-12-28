@@ -130,7 +130,7 @@ TBL_CANALES = [
 ]
 
 TBL_CONTRATOS = [
-    ('Respuesta 200 de la consulta', 'codigo, nombre, tipo, descripcion, tasaAnual, montoMinimo, moneda, estado, creadoEn, actualizadoEn', 'DTO de salida de ms-productos; <code>ProductoClienteRest</code> toma lo que necesita'),
+    ('Respuesta 200 de la consulta', 'id, codigo, nombre, tipo, descripcion, tasaAnual, montoMinimo, moneda, estado, creadoEn, actualizadoEn, version', 'DTO de salida de ms-productos; <code>ProductoClienteRest</code> toma lo que necesita y <code>version</code> sirve para el PUT'),
     ('Evento <code>ProductoDesactivado</code>', 'id (UUID), codigoProducto, ocurridoEn (ISO-8601), correlationId', '<code>Evento</code> en ms-productos y <code>EventoProductoDesactivado</code> en ms-solicitudes: cada servicio su copia, sin librería compartida'),
     ('Errores', 'mensaje siempre; codigo cuando el error lo tiene (RN-05, RN-04…); correlationId en el 503', 'Manejador de errores de cada servicio, con el mismo JSON en los dos'),
 ]
@@ -205,7 +205,7 @@ html = page.page(
     badges=['2 servicios', '2 bases PostgreSQL', 'Kafka · 1 topic', 'DIA-01 · RT-02 · RT-06'],
     rail=rail,
     sections=sections,
-    foot='Arquitectura · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="modelo-de-datos.html">Modelo de datos</a>.',
+    foot='Arquitectura · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="modelo-de-datos.html">Modelo de datos</a> · <a href="especificacion-implementacion.md">Especificación (.md)</a>.',
     rail_foot='Análisis y diseño · Arquitectura<br>2 servicios · 2 bases · 1 broker<br>DIA-01 · RT-02 · PA-05',
     extra_links='<a class="back" href="modelo-de-datos.html">← Modelo de datos</a>',
 )

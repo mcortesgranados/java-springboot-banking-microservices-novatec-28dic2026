@@ -361,7 +361,7 @@
         <div class="table-wrap"><table class="compact">
 <thead><tr><th>Contrato</th><th>Campos</th><th>Dónde vive</th></tr></thead>
 <tbody>
-<tr><td>Respuesta 200 de la consulta</td><td><code>codigo, nombre, tipo, descripcion, tasaAnual, montoMinimo, moneda, estado, creadoEn, actualizadoEn</code></td><td>DTO de salida de ms-productos; <code>ProductoClienteRest</code> toma lo que necesita</td></tr>
+<tr><td>Respuesta 200 de la consulta</td><td><code>id, codigo, nombre, tipo, descripcion, tasaAnual, montoMinimo, moneda, estado, creadoEn, actualizadoEn, version</code></td><td>DTO de salida de ms-productos; <code>ProductoClienteRest</code> toma lo que necesita y <code>version</code> sirve para el PUT</td></tr>
 <tr><td>Evento <code>ProductoDesactivado</code></td><td><code>id (UUID), codigoProducto, ocurridoEn (ISO-8601), correlationId</code></td><td><code>Evento</code> en ms-productos y <code>EventoProductoDesactivado</code> en ms-solicitudes: cada servicio su copia, sin librería compartida</td></tr>
 <tr><td>Errores</td><td><code>mensaje siempre; codigo cuando el error lo tiene (RN-05, RN-04…); correlationId en el 503</code></td><td>Manejador de errores de cada servicio, con el mismo JSON en los dos</td></tr>
 </tbody></table></div>
@@ -459,7 +459,7 @@
   </div>
 
   <footer class="footer">
-    <p>Arquitectura · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="modelo-de-datos.html">Modelo de datos</a>.</p>
+    <p>Arquitectura · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="modelo-de-datos.html">Modelo de datos</a> · <a href="especificacion-implementacion.md">Especificación (.md)</a>.</p>
   </footer>
 
 </main>

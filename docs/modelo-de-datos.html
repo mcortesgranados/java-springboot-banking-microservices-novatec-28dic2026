@@ -446,7 +446,7 @@
             <li><strong>Las cerradas nunca ocuparon el cupo.</strong> APROBADA y RECHAZADA no están en el índice: aprobar una solicitud o rechazarla la libera sin tocar el índice.</li>
           </ul>
         </div>
-        <pre class="sql"><span class="c">-- ms-solicitudes · V1__crear_solicitud.sql</span>
+        <pre class="sql"><span class="c">-- ms-solicitudes · V1__crear_solicitud.sql (fragmento: la tabla ya existe)</span>
 <span class="k">ALTER TABLE</span> solicitud <span class="k">ADD CONSTRAINT</span> ck_solicitud_motivo
     <span class="k">CHECK</span> ((estado = 'RECHAZADA') = (motivo_rechazo <span class="k">IS NOT NULL</span>));
 
@@ -510,7 +510,7 @@
   </div>
 
   <footer class="footer">
-    <p>Modelo de datos · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="arquitectura.html">Arquitectura</a>.</p>
+    <p>Modelo de datos · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="arquitectura.html">Arquitectura</a> · <a href="especificacion-implementacion.md">Especificación (.md)</a>.</p>
   </footer>
 
 </main>
