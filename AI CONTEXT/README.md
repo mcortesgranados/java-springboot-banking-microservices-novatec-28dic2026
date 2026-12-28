@@ -9,6 +9,8 @@ Actualizado: 2026-12-28. Idioma de trabajo y de todos los artefactos: **español
 
 Raíz del proyecto: `E:\java-springboot-banking-microservices-novatec-28dic2026` (repo Git en `main`, con remoto en GitHub). La carpeta `docs/` es la que publica GitHub Pages: **el nombre en plural es obligatorio**, porque Pages solo acepta `/` o `/docs`. Lleva `.nojekyll` para que Jekyll no procese `index.md` ni pise el `index.html`.
 
+Publicado en GitHub Pages (fuente `main` / `docs`): <https://mcortesgranados.github.io/java-springboot-banking-microservices-novatec-28dic2026/>. El build que fallaba (`No such file or directory @ dir_chdir0 - /github/workspace/docs`) se debía a que el commit publicado aún tenía `doc/` en singular; se corrigió con el commit `2336a6c` (renombrado `doc/` → `docs/`, `.nojekyll` y rutas de `page.py`/`check.py`). El run `pages build and deployment` #2 terminó en `success` y las tres páginas responden 200.
+
 | Archivo | Tamaño | Qué es |
 |---|---|---|
 | `docs/Prueba técnica Líder Técnico Java.pdf` | 48.944 B | Fuente original (5 páginas, Dec 16 2026, Martin). No se modifica. |
@@ -74,7 +76,7 @@ Total 27 (11 negocio + 6 transversales + 10 detalle).
    - La caché se invalida con `@CacheEvict(allEntries = true)` (PA-02).
    - `Solicitud` guarda una instantánea `ProductoConsultado` en vez de una referencia.
 6. **Idioma y tono**: español, técnico, frases directas; sin superlativos ni relleno. Encabezados en`<h2>` con `class="sub"` cuando son secundarios.
-7. **Git**: no se ha hecho commit. Decisión pendiente del usuario.
+7. **Git**: los commits se hacen y se suben a `origin/main` (GitHub). El commit `2336a6c` publica la carpeta `docs/` y activa GitHub Pages. Para publicar cualquier cambio de las páginas basta con commit + `git push origin main`; el build de Pages tarda ~1 minuto.
 
 ---
 
@@ -151,6 +153,8 @@ Para ver un diagrama aislado: `python t_svg.py uc_d2` → escribe `t_svg.html` e
 - `docs/index.md` no enlaza a las páginas nuevas (solo el HTML). Si se quiere, añadir al final un bloque de 2 líneas.
 - Sin `.gitattributes`: Git avisa de LF → CRLF en los `.md` y los `.py`. Cosmético.
 - Regenerar capturas finales es opcional; no hay cambios visuales pendientes conocidos.
+
+**Hecho el 2026-12-28 (no repetir):** GitHub Pages publicado desde `docs/` con `.nojekyll`; sitio verificado en línea (index, casos de uso y diagrama de clases).
 
 **Siguientes diagramas UML (lo que pidió el usuario: "comencemos por…"):**
 1. **Diagrama de secuencia** de creación de solicitud (equivale a DIA-03, y el más importante para la entrevista): Angular → Gateway → Solicitudes → Productos → BD, con los casos de error (producto inexistente, moneda, monto, 503 por circuit breaker) y el evento de desactivación.
