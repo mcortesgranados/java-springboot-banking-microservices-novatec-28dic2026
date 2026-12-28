@@ -20,7 +20,7 @@ Publicado en GitHub Pages (fuente `main` / `docs`): <https://mcortesgranados.git
 | `docs/diagrama-de-clases.html` | ~165 KB | Análisis UML: 6 diagramas de clases (dominio, hexagonal, transversales, Angular), decisiones de diseño, cobertura PA y RN. |
 | `docs/diagrama-de-secuencia.html` | ~116 KB | Análisis UML: 4 diagramas de secuencia (crear con éxito, errores de creación, aprobación, evento e idempotencia), trazabilidad, participantes y decisiones. |
 | `docs/diagrama-de-estados.html` | ~67 KB | Análisis UML: 3 máquinas de estados (`Solicitud`, `Producto` y el circuit breaker de PA-03), trazabilidad, tabla de estados y decisiones. |
-| `AI CONTEXT/uml-build/` | 29 scripts Python | Generadores de las cuatro páginas anteriores. **Cualquier cambio en los diagramas se hace aquí y se regenera** (ver §5). |
+| `AI CONTEXT/uml-build/` | 32 scripts Python | Generadores de las cuatro páginas anteriores. **Cualquier cambio en los diagramas se hace aquí y se regenera** (ver §5). |
 
 Los HTML son autocontenidos: CSS embebido, SVG inline, sin CDN ni recursos externos. Se abren con doble clic (`file://`).
 
