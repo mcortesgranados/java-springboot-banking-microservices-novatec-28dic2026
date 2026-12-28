@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casos de uso · Prueba técnica Líder Técnico Java</title>
+<style>
+  /* Sistema visual tomado de technovasoftware.website/articulos/nexsys-de-colombia/ */
+  :root { --navy:#071a35; --blue:#0f4c8a; --cyan:#22d3ee; --ink:#12223a; --muted:#53647a; --line:#d9e3ef; --bg:#eff5fb; --green:#047857; }
+
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; font-size:17px; }
+  body { margin:0; min-height:100vh; color:var(--ink); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:.94rem; line-height:1.55;
+    background:radial-gradient(circle at 96% 4%,rgba(34,211,238,.12),transparent 22rem),linear-gradient(180deg,#f7faff 0%,var(--bg) 100%); }
+  a { color:inherit; }
+
+  .page { width:min(1680px,calc(100% - 2.5rem)); margin:0 auto; padding:.25rem 0 1rem; }
+
+  .masthead { display:flex; justify-content:space-between; align-items:center; gap:.6rem; margin-bottom:.35rem; }
+  .brand { display:inline-flex; align-items:center; gap:.5rem; color:var(--blue); font-weight:800; text-decoration:none; }
+  .brand span { font-size:.88rem; }
+  .back { display:inline-flex; align-items:center; gap:.5rem; min-height:2rem; border:1px solid var(--line); border-radius:999px; background:#fff; padding:.35rem .7rem; color:var(--ink); font-size:.78rem; font-weight:800; text-decoration:none; }
+  .back:hover { border-color:var(--blue); color:var(--blue); }
+  .links { display:inline-flex; flex-wrap:wrap; gap:.4rem; }
+
+  .hero { overflow:hidden; border-radius:16px; padding:clamp(.8rem,1.7vw,1.3rem); color:#f8fafc;
+    background:radial-gradient(circle at 88% 12%,rgba(34,211,238,.28),transparent 22%),radial-gradient(circle at 8% 95%,rgba(20,184,166,.22),transparent 28%),linear-gradient(135deg,#06152d,#0b3d70 63%,#0f766e);
+    box-shadow:0 12px 28px rgba(15,23,42,.18); }
+  .eyebrow { margin:0; color:#a5f3fc; font-size:.7rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+  h1 { max-width:40ch; margin:.3rem 0 0; font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.5rem,3vw,2.45rem); font-weight:700; line-height:1.04; letter-spacing:-.035em; }
+  .lead { max-width:105ch; margin:.55rem 0 0; color:#e2e8f0; font-size:.95rem; line-height:1.55; }
+  .notice { max-width:120ch; margin:.6rem 0 0; border-left:3px solid #a5f3fc; padding-left:.6rem; color:#dbeafe; font-size:.8rem; line-height:1.45; }
+  .badge { display:inline-flex; align-items:center; gap:.35rem; margin-top:.5rem; margin-right:.35rem; border:1px solid rgba(165,243,252,.5); border-radius:999px; padding:.22rem .55rem; color:#a5f3fc; font-size:.66rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; }
+
+  .doc-shell { display:grid; grid-template-columns:15.5rem minmax(0,1fr); gap:.9rem; margin-top:.35rem; }
+  .doc-rail { background:none; box-shadow:none; padding:0; }
+  .doc-rail__inner { position:sticky; top:.6rem; max-height:calc(100vh - 1.2rem); overflow:auto; border-radius:14px;
+    background:linear-gradient(180deg,#06152d,#0b2a4a); box-shadow:0 10px 26px rgba(7,26,53,.22); padding:.75rem .6rem .6rem; scrollbar-width:thin; }
+  .doc-rail__title { margin:0 0 .35rem; padding-left:.45rem; color:#a5f3fc; font-family:Georgia,"Times New Roman",serif; font-size:.9rem; letter-spacing:.02em; }
+  .doc-rail__nav { display:grid; gap:.08rem; }
+  .doc-rail__nav a { display:block; border-left:2px solid transparent; border-radius:7px; padding:.3rem .5rem; color:#c7d6e6; font-size:.77rem; font-weight:600; line-height:1.25; text-decoration:none; transition:background .15s ease,color .15s ease,border-color .15s ease; }
+  .doc-rail__nav a:hover { background:rgba(255,255,255,.07); color:#fff; }
+  .doc-rail__nav a.is-active { border-left-color:#22d3ee; background:rgba(34,211,238,.15); color:#fff; }
+  .doc-rail__group { display:block; margin:.55rem 0 .15rem; padding-left:.52rem; color:#7dd3fc; font-size:.58rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
+  .doc-rail__foot { margin-top:.6rem; border-top:1px solid rgba(165,243,252,.2); padding:.5rem .45rem 0; color:#9fb4cc; font-size:.68rem; line-height:1.4; }
+  .doc-main { min-width:0; }
+
+  .quick { display:none; flex-wrap:wrap; gap:.3rem; margin:.45rem 0 0; padding:.35rem; border:1px solid rgba(15,76,138,.12); border-radius:10px; background:rgba(255,255,255,.85); }
+  .quick a { border:1px solid var(--line); border-radius:999px; background:#fff; padding:.28rem .55rem; color:var(--blue); font-size:.75rem; font-weight:800; text-decoration:none; }
+
+  section { margin-top:.4rem; scroll-margin-top:.5rem; border:1px solid rgba(15,76,138,.12); border-radius:12px; background:rgba(255,255,255,.9); padding:clamp(.6rem,1.2vw,.95rem); box-shadow:0 5px 14px rgba(15,23,42,.05); }
+  .doc-main > section { border-top:3px solid var(--blue); }
+  .doc-main > section:target { border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.14); }
+
+  h2 { margin:0; font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.02rem,1.8vw,1.45rem); font-weight:700; line-height:1.14; letter-spacing:-.02em; }
+  h2.sub { font-size:clamp(.95rem,1.5vw,1.18rem); }
+  h3 { margin:1.15rem 0 0; font-size:.94rem; line-height:1.24; }
+  section > h3:first-of-type { margin-top:.95rem; }
+  h4 { margin:.55rem 0 0; font-size:.76rem; color:var(--blue); letter-spacing:.04em; text-transform:uppercase; }
+
+  p, li { line-height:1.52; font-size:.89rem; }
+  section p { margin:.5rem 0 0; }
+  section ul, section ol { margin:.5rem 0 0; padding-left:1.15rem; }
+  section li { margin:.22rem 0 0; }
+  .intro { max-width:120ch; color:var(--muted); }
+
+  .rid { display:inline-block; margin-right:.35rem; border:1px solid #d5e6f2; border-radius:999px; background:#eef6fb; color:var(--blue); font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:.66rem; font-weight:700; letter-spacing:.02em; line-height:1.55; padding:0 .38rem; vertical-align:.04em; white-space:nowrap; }
+  h3 .rid, .ask h3 .rid { font-size:.62rem; }
+  .note .rid { margin-right:.3rem; }
+  code { font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:.8em; background:#eef6fb; border:1px solid #d5e6f2; color:var(--blue); border-radius:6px; padding:.08rem .38rem; white-space:nowrap; }
+
+  .asks { display:grid; gap:.45rem; margin-top:.65rem; }
+  .ask { display:grid; grid-template-columns:2rem minmax(0,1fr); gap:.6rem; border:1px solid var(--line); border-radius:11px; background:#fff; padding:.55rem .65rem; }
+  .ask__n { display:grid; place-items:center; width:2rem; height:2rem; border-radius:50%; background:linear-gradient(135deg,#0b3d70,#0f766e); color:#a5f3fc; font-size:.82rem; font-weight:800; font-variant-numeric:tabular-nums; }
+  .ask h3 { margin:0; font-size:.9rem; }
+  .ask p { margin:.22rem 0 0; color:var(--muted); font-size:.84rem; }
+  .ask .ask__t { margin:0; color:var(--ink); font-size:.87rem; line-height:1.5; }
+  .ask b, .ask strong { color:var(--ink); }
+
+  .note { margin:.55rem 0 0; border-left:3px solid #f59e0b; border-radius:0 8px 8px 0; background:#fffbeb; padding:.5rem .65rem; color:#78350f; font-size:.82rem; line-height:1.45; }
+  .note strong { color:#78350f; }
+
+  .lit { margin:.55rem 0 0; border-left:3px solid var(--cyan); border-radius:0 10px 10px 0; background:#f8fbff; padding:.1rem .85rem .55rem; }
+  .lit ul { margin:.5rem 0 0; padding-left:1.1rem; }
+  .lit li { color:var(--ink); font-size:.88rem; }
+  .lit li { margin:.28rem 0 0; }
+  .lit li:first-child { margin-top:.45rem; }
+  .lit li:last-child { margin-bottom:.35rem; }
+
+  .checks { list-style:none; display:grid; gap:.4rem; margin:.6rem 0 0; padding:0; }
+  .checks li { display:grid; grid-template-columns:1.15rem minmax(0,1fr); gap:.55rem; align-items:start; margin:0; border:1px solid var(--line); border-radius:9px; background:#fff; padding:.5rem .65rem; }
+  .checks .box { width:1.05rem; height:1.05rem; margin-top:.16rem; border:1.5px solid #9fb6d0; border-radius:5px; background:#f8fbff; }
+  .checks .txt { color:var(--ink); font-size:.86rem; line-height:1.45; }
+
+  .footer { margin-top:.45rem; border-radius:10px; background:var(--navy); padding:.7rem; color:#dbeafe; text-align:center; font-size:.82rem; }
+  .footer p { margin:0; font-size:.82rem; line-height:1.45; }
+  .footer a { color:#a5f3fc; font-weight:800; text-decoration:none; }
+
+  @media (min-width:981px) { .quick { display:none; } }
+  @media (max-width:980px) {
+    .doc-shell { grid-template-columns:minmax(0,1fr); }
+    .doc-rail { display:none; }
+    .quick { display:flex; }
+  }
+  @media (max-width:620px) {
+    html { font-size:16px; }
+    .page { width:calc(100% - .8rem); }
+    .masthead { flex-direction:column; align-items:stretch; }
+    .back { justify-content:center; }
+    .ask { grid-template-columns:1fr; }
+    .ask__n { width:1.7rem; height:1.7rem; font-size:.75rem; }
+    .lit { padding:.1rem .6rem .5rem; }
+    code { white-space:normal; }
+  }
+  @media print {
+    body { background:#fff; }
+    .masthead, .quick, .doc-rail, .checks .box { display:none; }
+    .doc-shell { display:block; }
+    .hero { box-shadow:none; }
+    section { break-inside:avoid; box-shadow:none; }
+    .page { width:100%; padding:0; }
+  }
+/* --- añadidos para las páginas de análisis y diseño --- */
+  .uml { margin:.65rem 0 0; padding:.55rem .6rem .5rem; border:1px solid var(--line); border-radius:11px;
+    background:linear-gradient(180deg,#fbfdff,#f4f9fd); overflow-x:auto; }
+  .uml svg { display:block; width:100%; height:auto; min-width:900px; }
+  .uml__cap { display:flex; justify-content:space-between; gap:.6rem; flex-wrap:wrap; margin:.45rem .15rem 0; color:var(--muted); font-size:.76rem; line-height:1.4; }
+  .uml__cap b { color:var(--blue); }
+  .uml__cap span { max-width:75ch; }
+
+  .table-wrap { margin:.6rem 0 0; overflow-x:auto; border:1px solid var(--line); border-radius:11px; background:#fff; }
+  table { width:100%; border-collapse:collapse; }
+  th { padding:.5rem .6rem; border-bottom:1px solid var(--line); background:#f2f8fd; color:var(--blue); font-size:.66rem; font-weight:800; letter-spacing:.08em; text-align:left; text-transform:uppercase; vertical-align:bottom; white-space:nowrap; }
+  td { padding:.5rem .6rem; border-bottom:1px solid #e8eff7; color:#2b3d53; font-size:.8rem; line-height:1.45; vertical-align:top; }
+  tr:last-child td { border-bottom:none; }
+  td code { white-space:nowrap; }
+  td .rid { margin-right:0; }
+  .table-wrap table.compact td, .table-wrap table.compact th { padding:.38rem .5rem; }
+  table.matrix td, table.matrix th { text-align:center; }
+  table.matrix td:first-child, table.matrix th:first-child { text-align:left; }
+  table.matrix td:first-child { font-weight:700; color:var(--ink); }
+  .mark { display:inline-block; min-width:1.15rem; border-radius:5px; background:#e8f4fb; color:var(--blue); font-size:.68rem; font-weight:800; line-height:1.5; padding:0 .22rem; }
+  .mark--soft { background:#f1f5f9; color:#64748b; }
+  .yes { color:#047857; font-weight:800; }
+
+  .grid-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(14.5rem,1fr)); gap:.5rem; margin-top:.65rem; }
+  .mini { border:1px solid var(--line); border-radius:11px; background:#fff; padding:.55rem .65rem .6rem; }
+  .mini h4 { margin:0; font-size:.66rem; letter-spacing:.09em; }
+  .mini .big { display:block; margin-top:.15rem; color:var(--ink); font-size:.9rem; font-weight:700; line-height:1.3; }
+  .mini p { margin:.3rem 0 0; color:var(--muted); font-size:.8rem; line-height:1.45; }
+  .dot { display:inline-block; width:.68rem; height:.68rem; margin-right:.32rem; border:1px solid rgba(9,30,66,.14); border-radius:3px; vertical-align:-.03rem; }
+
+  .steps-n { display:grid; gap:.4rem; margin-top:.6rem; }
+  .step-n { display:grid; grid-template-columns:1.55rem minmax(0,1fr); gap:.55rem; align-items:start; border:1px solid var(--line); border-radius:10px; background:#fff; padding:.45rem .6rem; }
+  .step-n .n { display:grid; place-items:center; width:1.55rem; height:1.55rem; border-radius:50%; background:linear-gradient(135deg,#0b3d70,#0f766e); color:#a5f3fc; font-size:.72rem; font-weight:800; }
+  .step-n p { margin:0; color:var(--ink); font-size:.84rem; line-height:1.45; }
+  @media (max-width:620px) { .uml { padding:.4rem; } .uml svg { min-width:820px; } }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="masthead">
+    <span class="brand"><span>Prueba técnica · Líder Técnico Java · Análisis y diseño</span></span>
+    <span class="links">
+      <a class="back" href="index.html">← Volver al índice</a> <a class="back" href="diagrama-de-clases.html">Diagrama de clases →</a>
+    </span>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">Análisis y diseño · UML · Casos de uso</p>
+    <h1>Casos de uso: actores, alcance y trazabilidad</h1>
+    <p class="lead">Cinco diagramas que cubren los once casos de uso del negocio (UC-01 … UC-11), seis transversales (UC-12 … UC-17) y diez de detalle (UC-18 … UC-27) derivados de las reglas, la comunicación entre servicios y los puntos adicionales. Cada caso lleva código para trazarlo contra los requisitos del documento original.</p>
+    <p class="notice"><strong>Cómo se lee:</strong> los casos UC-nn son de este análisis; los códigos PRD, SOL, COM, RN y PA son los del PDF y aparecen citados en cada tabla.</p><p class="notice">Los casos UC-18 … UC-27 son el detalle de validación, error y servicios transversales que el PDF pide en las secciones de comunicación, reglas y puntos adicionales.</p>
+    <span class="badge">UC-01 … UC-27</span><span class="badge">5 diagramas</span><span class="badge">3 actores primarios</span><span class="badge">Trazabilidad completa</span>
+  </section>
+
+  <div class="doc-shell">
+    <aside class="doc-rail" aria-label="Índice de la página">
+      <div class="doc-rail__inner">
+        <p class="doc-rail__title">Contenido</p>
+        <nav class="doc-rail__nav">
+          <span class="doc-rail__group">Empezar</span>
+          <a href="#como-leer">Cómo leer los diagramas</a>
+          <a href="#general">Diagrama 1 · vista general</a>
+          <a href="#actores">Actores</a>
+          <span class="doc-rail__group">Detalle</span>
+          <a href="#productos">MS Productos</a>
+          <a href="#solicitudes">MS Solicitudes</a>
+          <a href="#transversales">Transversales (PA)</a>
+          <span class="doc-rail__group">Referencia</span>
+          <a href="#catalogo">Catálogo de casos de uso</a>
+          <a href="#trazabilidad">Trazabilidad</a>
+        </nav>
+        <p class="doc-rail__foot">Análisis y diseño · UML<br>27 casos de uso<br>5 diagramas en SVG</p>
+      </div>
+    </aside>
+
+    <div class="doc-main">
+
+      <nav class="quick" aria-label="Índice de la página">
+        <a href="#como-leer">Cómo leer los diagramas</a>
+        <a href="#general">Diagrama 1 · vista general</a>
+        <a href="#actores">Actores</a>
+        <a href="#productos">MS Productos</a>
+        <a href="#solicitudes">MS Solicitudes</a>
+        <a href="#transversales">Transversales (PA)</a>
+        <a href="#catalogo">Catálogo de casos de uso</a>
+        <a href="#trazabilidad">Trazabilidad</a>
+      </nav>
+
+
+      <section id="como-leer">
+        <h2>Cómo leer estos diagramas</h2>
+        <p>El enunciado describe el negocio en prosa; aquí se traduce a 27 casos de uso con código propio. Los once primeros son los del negocio, tal como aparecen en <strong>PRD</strong> y <strong>SOL</strong>. El resto es el detalle que exigen <strong>COM</strong>, <strong>RN</strong> y <strong>PA</strong>: validaciones que se incluyen, flujos de error que extienden al caso base y servicios transversales que acompañan a cualquier petición.</p>
+        <div class="grid-cards">
+          <div class="mini"><h4>Negocio</h4><span class="big">UC-01 … UC-11</span><p>Catálogo y solicitudes. Cada uno nace de un requisito PRD o SOL.</p></div>
+          <div class="mini"><h4>Transversales</h4><span class="big">UC-12 … UC-17</span><p>JWT, roles, correlación, gateway, OpenAPI y frontend: PA-05 a PA-08 y PA-11.</p></div>
+          <div class="mini"><h4>Detalle del catálogo</h4><span class="big">UC-18 … UC-21</span><p>Reglas RN-01 a RN-04, invalidación de caché y publicación del evento.</p></div>
+          <div class="mini"><h4>Detalle de solicitudes</h4><span class="big">UC-22 … UC-27</span><p>Llamada REST, rechazo con motivo, duplicados, resiliencia e idempotencia.</p></div>
+        </div>
+        <div class="lit">
+          <ul>
+            <li><strong>Actor primario:</strong> el rol que inicia el caso de uso. Son tres: Administrador comercial, Cliente y Asesor comercial.</li>
+            <li><strong>Actor secundario:</strong> sistema que el caso necesita o que lo dispara. Aparece con la etiqueta del mecanismo (Kafka, REST, caché, tabla) y no es un rol humano.</li>
+            <li><strong>«include»:</strong> el caso incluido se ejecuta <em>siempre</em>, dentro del flujo del caso base. La flecha discontinua apunta al caso incluido.</li>
+            <li><strong>«extend»:</strong> el caso de extensión se ejecuta <em>solo si</em> se cumple una condición (un motivo de rechazo, un producto inactivo, una caída del otro servicio). La flecha apunta al caso base, como manda UML.</li>
+            <li><strong>Códigos:</strong> UC-nn es propio de este análisis. RN, PRD, SOL, COM, RT, PA, VER y DIA son los del documento original y se citan en cada tabla para que puedas ir de un caso de uso al requisito que lo exige.</li>
+          </ul>
+        </div>
+        <div class="note">Los diagramas 2 y 3 abren los dos módulos con sus «include» y «extend». El diagrama 4 agrupa los casos transversales. La vista general queda en el diagrama 1 y la trazabilidad completa, al final de la página.</div>
+      </section>
+
+
+      <section id="general">
+        <h2>Diagrama 1 · Vista general</h2>
+        <p>Los once casos de uso del negocio, agrupados en los dos módulos del sistema. El límite discontinuo separa lo que construyes (los dos microservicios) de los actores que quedan fuera.</p>
+        <figure class="uml"><svg class="uml__svg" viewBox="0 0 1240 1140" role="img" aria-label="Diagrama de casos de uso: vista general del sistema bancario" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" shape-rendering="geometricPrecision">
+<defs>
+<linearGradient id="uc1-gent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a3565"/><stop offset="1" stop-color="#11608f"/></linearGradient>
+<linearGradient id="uc1-gsvc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4c8a"/><stop offset="1" stop-color="#1565a8"/></linearGradient>
+<marker id="uc1-open" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#4b6d92" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="uc1-openblue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#0f4c8a" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="uc1-openamber" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="uc1-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10.5" markerHeight="10.5" orient="auto-start-reverse"><path d="M1.2,1 L11,6 L1.2,11 Z" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25" stroke-linejoin="round"/></marker>
+<marker id="uc1-dia" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="8.4" markerHeight="8.4" orient="auto"><path d="M0,6 L5,1.4 L10,6 L5,10.6 Z" fill="#0f4c8a" stroke="#0f4c8a" stroke-width="1"/></marker>
+<marker id="uc1-diaopen" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,6 L5,1.4 L10,6 L5,10.6 Z" fill="#ffffff" stroke="#4b6d92" stroke-width="1.2"/></marker>
+</defs>
+<rect x="0" y="0" width="1240" height="1140" fill="#ffffff"/>
+<rect x="300" y="28" width="580" height="966" rx="14" fill="#f8fbff" stroke="#0f4c8a" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="318" y="52" text-anchor="start" font-size="11.6" font-weight="700" fill="#0f4c8a">Sistema bancario — catálogo de productos y solicitudes de apertura</text>
+<rect x="316" y="70" width="548" height="482" rx="10" fill="none" stroke="#b7d2e8" stroke-width="1.1"/>
+<rect x="316" y="70" width="548" height="26" rx="10" fill="#e8f2fb"/>
+<text x="330" y="87" text-anchor="start" font-size="8.8" font-weight="700" fill="#0f4c8a">MÓDULO 1 · CATÁLOGO DE PRODUCTOS  (MS Productos)</text>
+<rect x="316" y="570" width="548" height="398" rx="10" fill="none" stroke="#b7d2e8" stroke-width="1.1"/>
+<rect x="316" y="570" width="548" height="26" rx="10" fill="#e8f2fb"/>
+<text x="330" y="587" text-anchor="start" font-size="8.8" font-weight="700" fill="#0f4c8a">MÓDULO 2 · SOLICITUDES DE APERTURA  (MS Solicitudes)</text>
+<ellipse cx="590" cy="138" rx="224" ry="32" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="590" y="121.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-01</text><text x="590" y="142.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Registrar producto</text>
+<ellipse cx="590" cy="212" rx="224" ry="32" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="590" y="195.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-02</text><text x="590" y="216.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Consultar producto por código</text>
+<ellipse cx="590" cy="286" rx="224" ry="32" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="590" y="269.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-03</text><text x="590" y="282.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Listar productos</text><text x="590" y="298.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">(filtros y paginación)</text>
+<ellipse cx="590" cy="360" rx="224" ry="32" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="590" y="343.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-04</text><text x="590" y="364.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Actualizar producto</text>
+<ellipse cx="590" cy="434" rx="224" ry="32" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="590" y="417.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-05</text><text x="590" y="438.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Desactivar producto</text>
+<ellipse cx="590" cy="508" rx="224" ry="32" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="590" y="491.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-06</text><text x="590" y="512.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Reactivar producto</text>
+<ellipse cx="590" cy="630" rx="224" ry="32" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="590" y="613.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-07</text><text x="590" y="634.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Crear solicitud de apertura</text>
+<ellipse cx="590" cy="704" rx="224" ry="32" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="590" y="687.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-08</text><text x="590" y="708.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Aprobar solicitud pendiente</text>
+<ellipse cx="590" cy="778" rx="224" ry="32" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="590" y="761.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-09</text><text x="590" y="782.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Consultar solicitud por identificador</text>
+<ellipse cx="590" cy="852" rx="224" ry="32" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="590" y="835.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-10</text><text x="590" y="856.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Listar solicitudes de un cliente</text>
+<ellipse cx="590" cy="926" rx="224" ry="32" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="590" y="909.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-11</text><text x="590" y="922.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Rechazar solicitudes pendientes</text><text x="590" y="938.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">por producto desactivado</text>
+<g class="uml-actor" stroke="#0b3d70" stroke-width="1.5" fill="none"><circle cx="108" cy="148" r="10"/><line x1="108" y1="158" x2="108" y2="186"/><line x1="91" y1="168" x2="125" y2="168"/><line x1="108" y1="186" x2="95" y2="208"/><line x1="108" y1="186" x2="121" y2="208"/></g><text x="108" y="226.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">Administrador</text><text x="108" y="241.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">comercial</text><text x="108" y="257.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.2" font-weight="700" fill="#3b82c4">rol ADMIN · PA-06</text>
+<g class="uml-actor" stroke="#0b3d70" stroke-width="1.5" fill="none"><circle cx="108" cy="392" r="10"/><line x1="108" y1="402" x2="108" y2="430"/><line x1="91" y1="412" x2="125" y2="412"/><line x1="108" y1="430" x2="95" y2="452"/><line x1="108" y1="430" x2="121" y2="452"/></g><text x="108" y="470.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">Cliente</text><text x="108" y="485.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">(app / portal)</text><text x="108" y="501.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.2" font-weight="700" fill="#3b82c4">rol CLIENTE · PA-11</text>
+<g class="uml-actor" stroke="#0b3d70" stroke-width="1.5" fill="none"><circle cx="108" cy="782" r="10"/><line x1="108" y1="792" x2="108" y2="820"/><line x1="91" y1="802" x2="125" y2="802"/><line x1="108" y1="820" x2="95" y2="842"/><line x1="108" y1="820" x2="121" y2="842"/></g><text x="108" y="860.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">Asesor</text><text x="108" y="875.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">comercial</text><text x="108" y="891.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.2" font-weight="700" fill="#3b82c4">rol ASESOR · PA-06</text>
+<path d="M125.0,168.0 L364.0,132.5" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M125.0,168.0 L364.0,208.7" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M125.0,168.0 L364.0,284.9" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M125.0,168.0 L364.0,361.1" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M125.0,168.0 L364.0,437.3" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M125.0,168.0 L364.0,513.5" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M125.0,412.0 L364.0,278.9" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M125.0,412.0 L364.0,631.1" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M125.0,802.0 L364.0,701.8" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M125.0,802.0 L364.0,778.0" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M125.0,802.0 L364.0,854.2" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="uml-actor" stroke="#0b3d70" stroke-width="1.5" fill="none"><circle cx="1078" cy="742" r="10"/><line x1="1078" y1="752" x2="1078" y2="780"/><line x1="1061" y1="762" x2="1095" y2="762"/><line x1="1078" y1="780" x2="1065" y2="802"/><line x1="1078" y1="780" x2="1091" y2="802"/></g><text x="1078" y="820.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">Broker de eventos</text><text x="1078" y="836.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.2" font-weight="700" fill="#3b82c4">Kafka o RabbitMQ · COM-02</text>
+<path d="M1061.0,762.0 L816.0,438.0" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1061.0,762.0 L816.0,922.0" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="909.9" y="616.3" width="56.1" height="14.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="938" y="626" text-anchor="middle" font-size="10.2" fill="#0f4c8a">«publica»</text>
+<rect x="911.9" y="820.3" width="56.1" height="14.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="940" y="830" text-anchor="middle" font-size="10.2" fill="#0f4c8a">«consume»</text>
+<g class="uml-note"><path d="M520,1010 H837 L850,1023 V1069.6 H520 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M837,1010 V1023 H850" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="529" y="1026.0" font-size="10.8" fill="#78350f">Los servicios transversales (JWT, correlation-id,</text><text x="529" y="1041.2" font-size="10.8" fill="#78350f">API Gateway, caché, resiliencia) son «include» de</text><text x="529" y="1056.4" font-size="10.8" fill="#78350f">todos los casos de uso: ver el diagrama 5.</text></g>
+<rect x="24" y="1004" width="470" height="116" rx="9" fill="#ffffff" stroke="#dbe6f2" stroke-width="1.1"/><text x="36" y="1023" font-size="8.8" font-weight="800" letter-spacing=".1em" fill="#0f4c8a">LEYENDA</text><ellipse cx="50" cy="1038.5" rx="15" ry="7" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.2"/><text x="80" y="1042" font-size="10.6" fill="#3d5068">Caso de uso, identificado con su código</text><line x1="33" y1="1059.5" x2="68" y2="1059.5" stroke="#4b6d92" stroke-width="1.4"/><text x="80" y="1063" font-size="10.6" fill="#3d5068">Asociación: el actor participa en el caso</text><g stroke="#0b3d70" stroke-width="1.3" fill="none"><circle cx="50" cy="1074" r="3.6"/><line x1="50" y1="1077.6" x2="50" y2="1085"/><line x1="43" y1="1081" x2="57" y2="1081"/><line x1="50" y1="1085" x2="45" y2="1090"/><line x1="50" y1="1085" x2="55" y2="1090"/></g><text x="80" y="1084" font-size="10.6" fill="#3d5068">Actor primario (rol) o secundario (sistema)</text><line x1="33" y1="1101.5" x2="68" y2="1101.5" stroke="#4b6d92" stroke-width="1.4" stroke-dasharray="5 3"/><path d="M60,1097 L69,1101.5 L60,1106" fill="none" stroke="#4b6d92" stroke-width="1.4"/><text x="80" y="1105" font-size="10.6" fill="#3d5068">«include» / «extend» (diagramas 2, 3 y 4)</text>
+</svg><figcaption class="uml__cap"><span><b>Diagrama 1.</b> Vista general: actores primarios, 11 casos de uso de negocio en dos módulos y el broker como actor secundario.</span><span>UC-01 … UC-11</span></figcaption></figure>
+        <div class="lit">
+          <ul>
+            <li><strong>Módulo 1 — catálogo (MS Productos).</strong> El administrador registra, consulta, lista, actualiza, desactiva y reactiva productos. Desactivar no borra: cambia el estado y publica un evento.</li>
+            <li><strong>Módulo 2 — solicitudes (MS Solicitudes).</strong> El cliente crea la solicitud, el asesor aprueba y ambos consultan. El broker dispara el rechazo masivo cuando un producto se desactiva.</li>
+            <li><strong>UC-06 Reactivar producto</strong> no está en la lista numerada del PDF, pero se deduce de RN-04: si un producto inactivo no se puede actualizar «hasta que se reactive», tiene que existir la operación que lo reactiva.</li>
+            <li><strong>El broker</strong> es actor secundario en UC-05 (recibe el evento) y actor que dispara UC-11 (lo entrega). Es el mismo evento visto desde los dos lados.</li>
+          </ul>
+        </div>
+        <div class="note">Para no cruzar el diagrama, el Cliente solo se asocia a UC-03 y UC-07, y el Administrador no se asocia a UC-02 y UC-03. En la práctica el Cliente consulta UC-02, UC-09 y UC-10 sobre sus propios datos, y el Administrador también consulta el catálogo; la tabla de actores y el catálogo lo detallan.</div>
+      </section>
+
+
+      <section id="actores">
+        <h2>Actores y qué puede hacer cada uno</h2>
+        <p>Los tres roles humanos coinciden con las credenciales que pide PA-06. Los sistemas actúan como secundarios: no deciden, pero sin ellos el caso no se completa.</p>
+        <div class="table-wrap"><table class="">
+<thead><tr><th>Actor</th><th>Tipo</th><th>Credencial o mecanismo</th><th>Casos de uso</th><th>Requisitos</th></tr></thead>
+<tbody>
+<tr><td>Administrador comercial</td><td>Primario · rol</td><td>JWT, rol <code>ADMINISTRADOR</code></td><td>UC-01 … UC-06</td><td><span class="rid">PRD-01</span> <span class="rid">RN-01</span> <span class="rid">PA-06</span></td></tr>
+<tr><td>Cliente (app / portal)</td><td>Primario · rol</td><td>JWT, rol <code>CLIENTE</code></td><td>UC-02, UC-03, UC-07, UC-09, UC-10</td><td><span class="rid">SOL-01</span> <span class="rid">SOL-03</span> <span class="rid">PA-11</span></td></tr>
+<tr><td>Asesor comercial</td><td>Primario · rol</td><td>JWT, rol <code>ASESOR</code></td><td>UC-08, UC-09, UC-10</td><td><span class="rid">SOL-02</span> <span class="rid">PA-06</span></td></tr>
+<tr><td>Broker de eventos</td><td>Secundario · sistema</td><td>Kafka o RabbitMQ</td><td>UC-05 (publica), UC-11 (dispara)</td><td><span class="rid">COM-02</span></td></tr>
+<tr><td>MS Productos</td><td>Secundario · sistema</td><td>REST <code>/api/productos</code></td><td>UC-22</td><td><span class="rid">COM-01</span> <span class="rid">PA-03</span></td></tr>
+<tr><td>Caché</td><td>Secundario · sistema</td><td>Caffeine o Redis</td><td>UC-19</td><td><span class="rid">PA-02</span> <span class="rid">RN-06</span></td></tr>
+<tr><td>BD de solicitudes</td><td>Secundario · sistema</td><td>tabla <code>evento_procesado</code></td><td>UC-26</td><td><span class="rid">PA-04</span></td></tr>
+<tr><td>Servicio de identidad</td><td>Secundario · sistema</td><td>emite y firma el JWT</td><td>UC-12, UC-13</td><td><span class="rid">PA-06</span></td></tr>
+<tr><td>API Gateway</td><td>Secundario · sistema</td><td>Spring Cloud Gateway</td><td>UC-15</td><td><span class="rid">PA-05</span></td></tr>
+<tr><td>Desarrollador / QA</td><td>Primario · rol técnico</td><td>acceso a Swagger UI</td><td>UC-16</td><td><span class="rid">PA-08</span></td></tr>
+</tbody></table></div>
+        <div class="note">La autorización se aplica en dos capas: el gateway valida el token y el microservicio comprueba el rol del endpoint (<code>@PreAuthorize("hasRole('ADMINISTRADOR')")</code> en productos, <code>ASESOR</code> en la aprobación). Un cliente autenticado que llame a <code>POST /api/productos</code> recibe 403, no 401.</div>
+      </section>
+
+
+      <section id="productos">
+        <h2>Diagrama 2 · MS Productos en detalle</h2>
+        <p>El caso base más sus reglas. Registrar y actualizar comparten la validación de las tres primeras reglas de negocio; actualizar además se rompe cuando el producto está inactivo.</p>
+        <figure class="uml"><svg class="uml__svg" viewBox="0 0 1280 786" role="img" aria-label="MS Productos: detalle de casos de uso con include y extend" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" shape-rendering="geometricPrecision">
+<defs>
+<linearGradient id="uc2-gent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a3565"/><stop offset="1" stop-color="#11608f"/></linearGradient>
+<linearGradient id="uc2-gsvc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4c8a"/><stop offset="1" stop-color="#1565a8"/></linearGradient>
+<marker id="uc2-open" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#4b6d92" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="uc2-openblue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#0f4c8a" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="uc2-openamber" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="uc2-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10.5" markerHeight="10.5" orient="auto-start-reverse"><path d="M1.2,1 L11,6 L1.2,11 Z" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25" stroke-linejoin="round"/></marker>
+<marker id="uc2-dia" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="8.4" markerHeight="8.4" orient="auto"><path d="M0,6 L5,1.4 L10,6 L5,10.6 Z" fill="#0f4c8a" stroke="#0f4c8a" stroke-width="1"/></marker>
+<marker id="uc2-diaopen" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,6 L5,1.4 L10,6 L5,10.6 Z" fill="#ffffff" stroke="#4b6d92" stroke-width="1.2"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="786" fill="#ffffff"/>
+<rect x="152" y="40" width="940" height="582" rx="14" fill="#f8fbff" stroke="#0f4c8a" stroke-width="1.4" stroke-dasharray="8 5"/>
+<text x="170" y="66" text-anchor="start" font-size="11.4" font-weight="700" fill="#0f4c8a">MS Productos — detalle del módulo 1</text>
+<ellipse cx="380" cy="104" rx="172" ry="31" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="380" y="88.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-01</text><text x="380" y="108.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Registrar producto</text>
+<ellipse cx="380" cy="196" rx="172" ry="31" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="380" y="180.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-04</text><text x="380" y="200.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Actualizar producto</text>
+<ellipse cx="380" cy="288" rx="172" ry="31" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="380" y="272.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-05</text><text x="380" y="292.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Desactivar producto</text>
+<ellipse cx="380" cy="376" rx="172" ry="31" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="380" y="360.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-06</text><text x="380" y="380.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Reactivar producto</text>
+<ellipse cx="380" cy="470" rx="172" ry="31" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="380" y="454.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-02</text><text x="380" y="474.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Consultar producto por código</text>
+<ellipse cx="380" cy="558" rx="172" ry="31" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="380" y="542.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-03</text><text x="380" y="554.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Listar productos</text><text x="380" y="570.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">(filtros y paginación)</text>
+<ellipse cx="866" cy="104" rx="192" ry="31" fill="#f8fbff" stroke="#7fa8c9" stroke-width="1.25" stroke-dasharray="5 3"/><text x="866" y="88.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#3b82c4">UC-18</text><text x="866" y="100.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#274a6b">Validar reglas</text><text x="866" y="116.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#274a6b">del producto</text>
+<ellipse cx="866" cy="196" rx="192" ry="31" fill="#fffaf0" stroke="#d9a441" stroke-width="1.25" stroke-dasharray="5 3"/><text x="866" y="180.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#b45309">UC-21</text><text x="866" y="192.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#6b4a12">Rechazar actualización de</text><text x="866" y="208.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#6b4a12">producto inactivo</text>
+<ellipse cx="866" cy="288" rx="192" ry="31" fill="#f8fbff" stroke="#7fa8c9" stroke-width="1.25" stroke-dasharray="5 3"/><text x="866" y="272.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#3b82c4">UC-19</text><text x="866" y="284.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#274a6b">Invalidar caché</text><text x="866" y="300.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#274a6b">del catálogo</text>
+<ellipse cx="866" cy="376" rx="192" ry="31" fill="#f8fbff" stroke="#7fa8c9" stroke-width="1.25" stroke-dasharray="5 3"/><text x="866" y="360.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#3b82c4">UC-20</text><text x="866" y="372.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#274a6b">Publicar evento</text><text x="866" y="388.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#274a6b">ProductoDesactivado</text>
+<g class="uml-actor" stroke="#0b3d70" stroke-width="1.5" fill="none"><circle cx="86" cy="196" r="10"/><line x1="86" y1="206" x2="86" y2="234"/><line x1="69" y1="216" x2="103" y2="216"/><line x1="86" y1="234" x2="73" y2="256"/><line x1="86" y1="234" x2="99" y2="256"/></g><text x="86" y="274.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">Administrador</text><text x="86" y="289.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">comercial</text><text x="86" y="305.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.2" font-weight="700" fill="#3b82c4">rol ADMIN · PA-06</text>
+<g class="uml-actor" stroke="#0b3d70" stroke-width="1.5" fill="none"><circle cx="86" cy="494" r="10"/><line x1="86" y1="504" x2="86" y2="532"/><line x1="69" y1="514" x2="103" y2="514"/><line x1="86" y1="532" x2="73" y2="554"/><line x1="86" y1="532" x2="99" y2="554"/></g><text x="86" y="572.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">Cliente</text><text x="86" y="587.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">(app de clientes)</text><text x="86" y="603.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.2" font-weight="700" fill="#3b82c4">rol CLIENTE · PA-11</text>
+<path d="M103.0,216.0 L206.0,108.5" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M103.0,216.0 L206.0,197.5" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M103.0,216.0 L206.0,286.5" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M103.0,216.0 L206.0,371.5" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M103.0,514.0 L206.0,468.0" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M103.0,514.0 L206.0,560.0" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="uml-actor" stroke="#0b3d70" stroke-width="1.5" fill="none"><circle cx="1196" cy="250" r="10"/><line x1="1196" y1="260" x2="1196" y2="288"/><line x1="1179" y1="270" x2="1213" y2="270"/><line x1="1196" y1="288" x2="1183" y2="310"/><line x1="1196" y1="288" x2="1209" y2="310"/></g><text x="1196" y="328.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">Caché</text><text x="1196" y="344.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.2" font-weight="700" fill="#3b82c4">Caffeine / Redis · PA-02</text>
+<g class="uml-actor" stroke="#0b3d70" stroke-width="1.5" fill="none"><circle cx="1196" cy="424" r="10"/><line x1="1196" y1="434" x2="1196" y2="462"/><line x1="1179" y1="444" x2="1213" y2="444"/><line x1="1196" y1="462" x2="1183" y2="484"/><line x1="1196" y1="462" x2="1209" y2="484"/></g><text x="1196" y="502.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">Broker de eventos</text><text x="1196" y="518.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.2" font-weight="700" fill="#3b82c4">Kafka o RabbitMQ · COM-02</text>
+<path d="M1179.0,270.0 L1048.8,276.9" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1179.0,444.0 L981.7,402.5" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M555.0,104.0 L665.0,104.0" fill="none" stroke="#2f74ad" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc2-openblue)"/><rect x="573.5" y="85.3" width="55.4" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="601.2" y="94.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2f74ad">«include»</text>
+<path d="M500.7,171.4 L733.6,134.1" fill="none" stroke="#2f74ad" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc2-openblue)"/><rect x="594.1" y="132.3" width="55.4" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="621.7942327974218" y="140.99035859977826" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2f74ad">«include»</text>
+<path d="M500.7,220.6 L733.6,257.9" fill="none" stroke="#2f74ad" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc2-openblue)"/><rect x="519.5" y="209.4" width="55.4" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="547.2567688868455" y="218.08011931115138" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2f74ad">«include»</text>
+<path d="M555.0,288.0 L665.0,288.0" fill="none" stroke="#2f74ad" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc2-openblue)"/><rect x="560.3" y="269.3" width="55.4" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="588.0" y="278.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2f74ad">«include»</text>
+<path d="M503.5,351.9 L730.2,317.5" fill="none" stroke="#2f74ad" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc2-openblue)"/><rect x="657.2" y="305.7" width="55.4" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="684.8769684902954" y="314.3771664472436" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2f74ad">«include»</text>
+<path d="M503.5,312.1 L730.2,346.5" fill="none" stroke="#2f74ad" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc2-openblue)"/><rect x="516.6" y="299.6" width="55.4" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="544.2761449285055" y="308.29053557914716" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2f74ad">«include»</text>
+<path d="M671.0,196.0 L561.0,196.0" fill="none" stroke="#b45309" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc2-openamber)"/><rect x="606.4" y="177.3" width="50.1" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="631.4" y="186.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b45309">«extend»</text>
+<g class="uml-note"><path d="M690,486 H1069 L1082,499 V545.6 H690 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1069,486 V499 H1082" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="699" y="502.0" font-size="10.8" fill="#78350f">UC-02 y UC-03 leen con @Cacheable(&quot;productos&quot;);</text><text x="699" y="517.2" font-size="10.8" fill="#78350f">UC-01, UC-04, UC-05 y UC-06 escriben y ejecutan</text><text x="699" y="532.4" font-size="10.8" fill="#78350f">UC-19: @CacheEvict(allEntries = true) (PA-02, RN-06).</text></g>
+<rect x="40" y="646" width="520" height="116" rx="9" fill="#ffffff" stroke="#dbe6f2" stroke-width="1.1"/><text x="52" y="665" font-size="8.8" font-weight="800" letter-spacing=".1em" fill="#0f4c8a">LEYENDA</text><ellipse cx="66" cy="680.5" rx="15" ry="7" fill="#f8fbff" stroke="#7fa8c9" stroke-width="1.2" stroke-dasharray="4 3"/><text x="96" y="684" font-size="10.6" fill="#3d5068">Caso de uso «include» (obligatorio en el flujo base)</text><ellipse cx="66" cy="701.5" rx="15" ry="7" fill="#fffaf0" stroke="#d9a441" stroke-width="1.2" stroke-dasharray="4 3"/><text x="96" y="705" font-size="10.6" fill="#3d5068">Caso de uso «extend» (flujo alternativo o de error)</text><line x1="49" y1="722.5" x2="84" y2="722.5" stroke="#4b6d92" stroke-width="1.4" stroke-dasharray="5 3"/><path d="M76,718 L85,722.5 L76,727" fill="none" stroke="#4b6d92" stroke-width="1.4"/><text x="96" y="726" font-size="10.6" fill="#3d5068">Dependencia «include» / «extend»: apunta al caso base</text><g stroke="#0b3d70" stroke-width="1.3" fill="none"><circle cx="66" cy="737" r="3.6"/><line x1="66" y1="740.6" x2="66" y2="748"/><line x1="59" y1="744" x2="73" y2="744"/><line x1="66" y1="748" x2="61" y2="753"/><line x1="66" y1="748" x2="71" y2="753"/></g><text x="96" y="747" font-size="10.6" fill="#3d5068">Actor primario (rol) o secundario (sistema)</text>
+</svg><figcaption class="uml__cap"><span><b>Diagrama 2.</b> MS Productos: UC-18 y UC-19 son «include»; UC-21 extiende UC-04 cuando el producto está inactivo; UC-20 publica el evento.</span><span>UC-01 … UC-06, UC-18 … UC-21</span></figcaption></figure>
+        <div class="lit">
+          <ul>
+            <li><strong>UC-18 Validar reglas (RN-01, RN-02, RN-03)</strong> es un «include» de UC-01 y UC-04: no existe alta ni cambio sin pasar por la validación. El detalle de qué se valida y en qué orden está en el diagrama de clases, en los objetos de valor <code>CodigoProducto</code>, <code>TasaInteres</code> y <code>Monto</code>.</li>
+            <li><strong>UC-21 Rechaza la actualización de un producto inactivo (RN-04)</strong> es un «extend» de UC-04: solo ocurre cuando el estado es INACTIVO, y responde 409 con el mensaje que invita a reactivar primero.</li>
+            <li><strong>UC-19 Invalidar caché (PA-02)</strong> es un «include» de las cuatro escrituras. Da igual qué cambie: si se escribe, la caché del catálogo se vacía para que UC-02 y UC-03 no sirvan datos viejos.</li>
+            <li><strong>UC-20 Publicar evento (COM-02)</strong> es un «include» de UC-05. El evento sale después del commit, con id, código del producto, marca de tiempo y el id de correlación.</li>
+            <li><strong>UC-02 y UC-03</strong> son las únicas lecturas y las únicas que se cachean, porque RN-06 pide que la consulta por código sea rápida.</li>
+          </ul>
+        </div>
+      </section>
+
+
+      <section id="solicitudes">
+        <h2>Diagramas 3 y 4 · MS Solicitudes en detalle</h2>
+        <p>Crear una solicitud es el caso con más aristas: valida contra el catálogo por REST, puede terminar rechazada y puede encontrarse con que el otro servicio no responde. Aprobar y consumir el evento comparten la validación de estado.</p>
+        <figure class="uml"><svg class="uml__svg" viewBox="0 0 1280 772" role="img" aria-label="MS Solicitudes: detalle de crear solicitud de apertura" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" shape-rendering="geometricPrecision">
+<defs>
+<linearGradient id="uc3-gent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a3565"/><stop offset="1" stop-color="#11608f"/></linearGradient>
+<linearGradient id="uc3-gsvc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4c8a"/><stop offset="1" stop-color="#1565a8"/></linearGradient>
+<marker id="uc3-open" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#4b6d92" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="uc3-openblue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#0f4c8a" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="uc3-openamber" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="uc3-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10.5" markerHeight="10.5" orient="auto-start-reverse"><path d="M1.2,1 L11,6 L1.2,11 Z" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25" stroke-linejoin="round"/></marker>
+<marker id="uc3-dia" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="8.4" markerHeight="8.4" orient="auto"><path d="M0,6 L5,1.4 L10,6 L5,10.6 Z" fill="#0f4c8a" stroke="#0f4c8a" stroke-width="1"/></marker>
+<marker id="uc3-diaopen" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,6 L5,1.4 L10,6 L5,10.6 Z" fill="#ffffff" stroke="#4b6d92" stroke-width="1.2"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="772" fill="#ffffff"/>
+<rect x="152" y="40" width="958" height="570" rx="14" fill="#f8fbff" stroke="#0f4c8a" stroke-width="1.4" stroke-dasharray="8 5"/>
+<text x="170" y="66" text-anchor="start" font-size="11.4" font-weight="700" fill="#0f4c8a">MS Solicitudes — crear solicitud de apertura</text>
+<ellipse cx="380" cy="300" rx="180" ry="33" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="380" y="282.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-07</text><text x="380" y="304.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Crear solicitud de apertura</text>
+<ellipse cx="886" cy="104" rx="200" ry="33" fill="#fffaf0" stroke="#d9a441" stroke-width="1.25" stroke-dasharray="5 3"/><text x="886" y="86.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#b45309">UC-23</text><text x="886" y="100.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#6b4a12">Registrar solicitud rechazada</text><text x="886" y="116.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#6b4a12">con su motivo</text>
+<ellipse cx="886" cy="200" rx="200" ry="33" fill="#f8fbff" stroke="#7fa8c9" stroke-width="1.25" stroke-dasharray="5 3"/><text x="886" y="182.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#3b82c4">UC-24</text><text x="886" y="196.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#274a6b">Verificar solicitud pendiente</text><text x="886" y="212.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#274a6b">duplicada del cliente</text>
+<ellipse cx="886" cy="300" rx="200" ry="33" fill="#f8fbff" stroke="#7fa8c9" stroke-width="1.25" stroke-dasharray="5 3"/><text x="886" y="282.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#3b82c4">UC-22</text><text x="886" y="296.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#274a6b">Validar producto vía REST</text><text x="886" y="312.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#274a6b">(existencia, estado, moneda, monto)</text>
+<ellipse cx="886" cy="426" rx="200" ry="33" fill="#fffaf0" stroke="#d9a441" stroke-width="1.25" stroke-dasharray="5 3"/><text x="886" y="408.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#b45309">UC-25</text><text x="886" y="422.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#6b4a12">Aplicar resiliencia y responder</text><text x="886" y="438.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#6b4a12">para reintentar</text>
+<g class="uml-actor" stroke="#0b3d70" stroke-width="1.5" fill="none"><circle cx="86" cy="296" r="10"/><line x1="86" y1="306" x2="86" y2="334"/><line x1="69" y1="316" x2="103" y2="316"/><line x1="86" y1="334" x2="73" y2="356"/><line x1="86" y1="334" x2="99" y2="356"/></g><text x="86" y="374.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">Cliente</text><text x="86" y="389.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">(app Angular · PA-11)</text><text x="86" y="405.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.2" font-weight="700" fill="#3b82c4">rol CLIENTE · PA-06</text>
+<path d="M103.0,316.0 L200.0,310.0" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="uml-actor" stroke="#0b3d70" stroke-width="1.5" fill="none"><circle cx="1210" cy="356" r="10"/><line x1="1210" y1="366" x2="1210" y2="394"/><line x1="1193" y1="376" x2="1227" y2="376"/><line x1="1210" y1="394" x2="1197" y2="416"/><line x1="1210" y1="394" x2="1223" y2="416"/></g><text x="1210" y="434.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">MS Productos</text><text x="1210" y="450.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.2" font-weight="700" fill="#3b82c4">REST · COM-01</text>
+<path d="M1193.0,376.0 L1088.0,320.0" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M806.4,137.1 L461.8,262.1" fill="none" stroke="#b45309" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc3-openamber)"/><rect x="609.1" y="180.9" width="50.1" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="634.115384230331" y="189.62815946729978" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b45309">«extend»</text>
+<path d="M504.5,273.6 L750.2,231.9" fill="none" stroke="#2f74ad" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc3-openblue)"/><rect x="599.6" y="233.1" width="55.4" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="627.306620134158" y="241.76288950393533" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2f74ad">«include»</text>
+<path d="M563.0,300.0 L677.0,300.0" fill="none" stroke="#2f74ad" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc3-openblue)"/><rect x="592.3" y="280.3" width="55.4" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="620.0" y="289.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2f74ad">«include»</text>
+<path d="M886.0,390.0 L886.0,342.0" fill="none" stroke="#b45309" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc3-openamber)"/><rect x="861.0" y="345.9" width="50.1" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="886.0" y="354.6" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b45309">«extend»</text>
+<g class="uml-note"><path d="M686,496 H1077 L1090,509 V586.0 H686 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1077,496 V509 H1090" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="695" y="512.0" font-size="10.8" fill="#78350f">UC-25: si el catálogo no responde a tiempo, el adaptador</text><text x="695" y="527.2" font-size="10.8" fill="#78350f">aplica CircuitBreaker + Retry y el caso de uso responde 503</text><text x="695" y="542.4" font-size="10.8" fill="#78350f">con el id de correlación, sin crear ni aprobar la solicitud</text><text x="695" y="557.6" font-size="10.8" fill="#78350f">(COM-03, PA-03). UC-23 se dispara con cualquier motivo de</text><text x="695" y="572.8" font-size="10.8" fill="#78350f">UC-22 o de UC-24: la solicitud se guarda como RECHAZADA.</text></g>
+<rect x="40" y="636" width="560" height="116" rx="9" fill="#ffffff" stroke="#dbe6f2" stroke-width="1.1"/><text x="52" y="655" font-size="8.8" font-weight="800" letter-spacing=".1em" fill="#0f4c8a">LEYENDA</text><ellipse cx="66" cy="670.5" rx="15" ry="7" fill="#f8fbff" stroke="#7fa8c9" stroke-width="1.2" stroke-dasharray="4 3"/><text x="96" y="674" font-size="10.6" fill="#3d5068">Caso incluido: se ejecuta siempre dentro de UC-07</text><ellipse cx="66" cy="691.5" rx="15" ry="7" fill="#fffaf0" stroke="#d9a441" stroke-width="1.2" stroke-dasharray="4 3"/><text x="96" y="695" font-size="10.6" fill="#3d5068">Caso de extensión: flujo alternativo (motivo / error)</text><line x1="49" y1="712.5" x2="84" y2="712.5" stroke="#4b6d92" stroke-width="1.4" stroke-dasharray="5 3"/><path d="M76,708 L85,712.5 L76,717" fill="none" stroke="#4b6d92" stroke-width="1.4"/><text x="96" y="716" font-size="10.6" fill="#3d5068">Dependencia «include» / «extend»: apunta al caso base</text><g stroke="#0b3d70" stroke-width="1.3" fill="none"><circle cx="66" cy="727" r="3.6"/><line x1="66" y1="730.6" x2="66" y2="738"/><line x1="59" y1="734" x2="73" y2="734"/><line x1="66" y1="738" x2="61" y2="743"/><line x1="66" y1="738" x2="71" y2="743"/></g><text x="96" y="737" font-size="10.6" fill="#3d5068">Actor primario (rol) o secundario (sistema)</text>
+</svg><figcaption class="uml__cap"><span><b>Diagrama 3.</b> Crear solicitud: UC-22 y UC-24 se incluyen siempre; UC-23 y UC-25 extienden el flujo cuando algo falla.</span><span>UC-07, UC-22 … UC-25</span></figcaption></figure>
+        <div class="lit">
+          <ul>
+            <li><strong>UC-22 Validar producto vía REST (COM-01)</strong> es el «include» central: comprueba que el producto exista, esté activo, que la moneda coincida y que el monto inicial cubra el mínimo. Cada comprobación fallida es un motivo distinto.</li>
+            <li><strong>UC-23 Registrar el rechazo con su motivo (SOL-01)</strong> extiende a UC-07: si alguna validación falla la solicitud no se descarta, se guarda en estado RECHAZADA con el motivo, porque el requisito pide respuesta y trazabilidad.</li>
+            <li><strong>UC-24 Verificar duplicidad (RN-05)</strong> extiende el camino feliz hacia un 409: un cliente no puede acumular dos pendientes del mismo producto. Se comprueba antes de gastar una llamada al catálogo.</li>
+            <li><strong>UC-25 Responder para reintentar (COM-03, PA-03)</strong> extiende a UC-22: si el catálogo no contesta a tiempo o el circuito está abierto, la solicitud no se guarda ni se aprueba, y el cliente recibe un 503 con el id de correlación.</li>
+          </ul>
+        </div>
+        <figure class="uml"><svg class="uml__svg" viewBox="0 0 1280 780" role="img" aria-label="MS Solicitudes: aprobar, consultar y consumir eventos" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" shape-rendering="geometricPrecision">
+<defs>
+<linearGradient id="uc4-gent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a3565"/><stop offset="1" stop-color="#11608f"/></linearGradient>
+<linearGradient id="uc4-gsvc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4c8a"/><stop offset="1" stop-color="#1565a8"/></linearGradient>
+<marker id="uc4-open" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#4b6d92" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="uc4-openblue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#0f4c8a" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="uc4-openamber" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="uc4-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10.5" markerHeight="10.5" orient="auto-start-reverse"><path d="M1.2,1 L11,6 L1.2,11 Z" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25" stroke-linejoin="round"/></marker>
+<marker id="uc4-dia" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="8.4" markerHeight="8.4" orient="auto"><path d="M0,6 L5,1.4 L10,6 L5,10.6 Z" fill="#0f4c8a" stroke="#0f4c8a" stroke-width="1"/></marker>
+<marker id="uc4-diaopen" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,6 L5,1.4 L10,6 L5,10.6 Z" fill="#ffffff" stroke="#4b6d92" stroke-width="1.2"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="780" fill="#ffffff"/>
+<rect x="152" y="40" width="958" height="562" rx="14" fill="#f8fbff" stroke="#0f4c8a" stroke-width="1.4" stroke-dasharray="8 5"/>
+<text x="170" y="66" text-anchor="start" font-size="11.4" font-weight="700" fill="#0f4c8a">MS Solicitudes — aprobar, consultar y reaccionar a eventos</text>
+<ellipse cx="380" cy="150" rx="180" ry="33" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="380" y="132.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-08</text><text x="380" y="154.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Aprobar solicitud pendiente</text>
+<ellipse cx="380" cy="246" rx="180" ry="33" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="380" y="228.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-09</text><text x="380" y="242.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Consultar solicitud</text><text x="380" y="258.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">por identificador</text>
+<ellipse cx="380" cy="340" rx="180" ry="33" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="380" y="322.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-10</text><text x="380" y="336.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Listar solicitudes</text><text x="380" y="352.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">de un cliente</text>
+<ellipse cx="380" cy="438" rx="180" ry="33" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25"/><text x="380" y="420.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-11</text><text x="380" y="434.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">Rechazar solicitudes pendientes</text><text x="380" y="450.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#12223a">por producto desactivado</text>
+<ellipse cx="886" cy="286" rx="200" ry="33" fill="#f8fbff" stroke="#7fa8c9" stroke-width="1.25" stroke-dasharray="5 3"/><text x="886" y="268.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#3b82c4">UC-27</text><text x="886" y="290.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#274a6b">Validar estado pendiente</text>
+<ellipse cx="886" cy="438" rx="200" ry="33" fill="#f8fbff" stroke="#7fa8c9" stroke-width="1.25" stroke-dasharray="5 3"/><text x="886" y="420.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#3b82c4">UC-26</text><text x="886" y="434.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#274a6b">Verificar idempotencia</text><text x="886" y="450.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#274a6b">del evento</text>
+<g class="uml-actor" stroke="#0b3d70" stroke-width="1.5" fill="none"><circle cx="84" cy="150" r="10"/><line x1="84" y1="160" x2="84" y2="188"/><line x1="67" y1="170" x2="101" y2="170"/><line x1="84" y1="188" x2="71" y2="210"/><line x1="84" y1="188" x2="97" y2="210"/></g><text x="84" y="228.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">Asesor</text><text x="84" y="243.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">comercial</text><text x="84" y="259.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.2" font-weight="700" fill="#3b82c4">rol ASESOR · PA-06</text>
+<path d="M101.0,170.0 L200.0,150.0" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M101.0,170.0 L200.0,251.8" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M101.0,170.0 L200.0,351.4" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="uml-actor" stroke="#0b3d70" stroke-width="1.5" fill="none"><circle cx="84" cy="430" r="10"/><line x1="84" y1="440" x2="84" y2="468"/><line x1="67" y1="450" x2="101" y2="450"/><line x1="84" y1="468" x2="71" y2="490"/><line x1="84" y1="468" x2="97" y2="490"/></g><text x="84" y="508.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">Broker de eventos</text><text x="84" y="524.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.2" font-weight="700" fill="#3b82c4">Kafka · COM-02</text>
+<path d="M101.0,450.0 L200.0,445.0" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="uml-actor" stroke="#0b3d70" stroke-width="1.5" fill="none"><circle cx="1198" cy="470" r="10"/><line x1="1198" y1="480" x2="1198" y2="508"/><line x1="1181" y1="490" x2="1215" y2="490"/><line x1="1198" y1="508" x2="1185" y2="530"/><line x1="1198" y1="508" x2="1211" y2="530"/></g><text x="1198" y="548.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">BD solicitudes</text><text x="1198" y="564.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.2" font-weight="700" fill="#3b82c4">tabla evento_procesado</text>
+<path d="M1181.0,490.0 L1024.7,464.3" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M483.1,179.7 L775.2,250.4" fill="none" stroke="#2f74ad" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc4-openblue)"/><rect x="636.5" y="204.8" width="55.4" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="664.1819165004624" y="213.54524880781076" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2f74ad">«include»</text>
+<path d="M475.3,407.3 L784.1,322.7" fill="none" stroke="#2f74ad" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc4-openblue)"/><rect x="617.4" y="342.0" width="55.4" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="645.1309232027934" y="350.7375283417384" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2f74ad">«include»</text>
+<path d="M563.0,438.0 L677.0,438.0" fill="none" stroke="#2f74ad" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc4-openblue)"/><rect x="592.3" y="419.3" width="55.4" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="620.0" y="428.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2f74ad">«include»</text>
+<g class="uml-note"><path d="M676,512 H1063 L1076,525 V571.6 H676 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1063,512 V525 H1076" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="685" y="528.0" font-size="10.8" fill="#78350f">UC-26: si el eventoId ya está en evento_procesado (PK) el</text><text x="685" y="543.2" font-size="10.8" fill="#78350f">consumo termina sin efectos; si no, se rechazan las solicitudes</text><text x="685" y="558.4" font-size="10.8" fill="#78350f">pendientes y se registra el id en la misma transacción (PA-04).</text></g>
+<rect x="40" y="632" width="560" height="95" rx="9" fill="#ffffff" stroke="#dbe6f2" stroke-width="1.1"/><text x="52" y="651" font-size="8.8" font-weight="800" letter-spacing=".1em" fill="#0f4c8a">LEYENDA</text><ellipse cx="66" cy="666.5" rx="15" ry="7" fill="#f8fbff" stroke="#7fa8c9" stroke-width="1.2" stroke-dasharray="4 3"/><text x="96" y="670" font-size="10.6" fill="#3d5068">Caso incluido: se ejecuta siempre dentro del caso base</text><line x1="49" y1="687.5" x2="84" y2="687.5" stroke="#4b6d92" stroke-width="1.4" stroke-dasharray="5 3"/><path d="M76,683 L85,687.5 L76,692" fill="none" stroke="#4b6d92" stroke-width="1.4"/><text x="96" y="691" font-size="10.6" fill="#3d5068">Dependencia «include»: apunta al caso incluido</text><g stroke="#0b3d70" stroke-width="1.3" fill="none"><circle cx="66" cy="702" r="3.6"/><line x1="66" y1="705.6" x2="66" y2="713"/><line x1="59" y1="709" x2="73" y2="709"/><line x1="66" y1="713" x2="61" y2="718"/><line x1="66" y1="713" x2="71" y2="718"/></g><text x="96" y="712" font-size="10.6" fill="#3d5068">Actor primario (rol) o secundario (sistema)</text>
+</svg><figcaption class="uml__cap"><span><b>Diagrama 4.</b> Aprobar, consultar y consumir el evento: UC-27 se comparte entre aprobar y rechazar; UC-26 protege al consumidor.</span><span>UC-08 … UC-11, UC-26, UC-27</span></figcaption></figure>
+        <div class="lit">
+          <ul>
+            <li><strong>UC-27 Validar estado pendiente (SOL-02)</strong> lo comparten UC-08 y UC-11: solo se aprueba o se rechaza lo que está PENDIENTE. Si ya está APROBADA o RECHAZADA, la operación responde 409 sin tocar nada.</li>
+            <li><strong>UC-26 Verificar idempotencia (PA-04)</strong> es un «include» de UC-11: el <code>eventoId</code> se registra en la misma transacción que el rechazo, así que un reenvío del broker no cambia el resultado.</li>
+            <li><strong>La aprobación revalida el catálogo.</strong> UC-08 vuelve a ejecutar UC-22 antes de aprobar: si el producto se desactivó y el evento llegó tarde, la aprobación no puede pasar. Ese camino no se dibuja otra vez en el diagrama 4 para no repetir aristas; en el diagrama 3 está el flujo completo.</li>
+          </ul>
+        </div>
+      </section>
+
+
+      <section id="transversales">
+        <h2>Diagrama 5 · Casos transversales</h2>
+        <p>Ninguno de estos casos nace del PDF: nacen de los puntos adicionales y de la decisión de tener una sola entrada al sistema. Los puse aparte porque no son funcionalidades de negocio, son condiciones que acompañan a todas.</p>
+        <figure class="uml"><svg class="uml__svg" viewBox="0 0 1300 640" role="img" aria-label="Casos de uso transversales: seguridad, gateway, correlación y documentación" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" shape-rendering="geometricPrecision">
+<defs>
+<linearGradient id="uc5-gent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a3565"/><stop offset="1" stop-color="#11608f"/></linearGradient>
+<linearGradient id="uc5-gsvc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4c8a"/><stop offset="1" stop-color="#1565a8"/></linearGradient>
+<marker id="uc5-open" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#4b6d92" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="uc5-openblue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#0f4c8a" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="uc5-openamber" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="uc5-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10.5" markerHeight="10.5" orient="auto-start-reverse"><path d="M1.2,1 L11,6 L1.2,11 Z" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25" stroke-linejoin="round"/></marker>
+<marker id="uc5-dia" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="8.4" markerHeight="8.4" orient="auto"><path d="M0,6 L5,1.4 L10,6 L5,10.6 Z" fill="#0f4c8a" stroke="#0f4c8a" stroke-width="1"/></marker>
+<marker id="uc5-diaopen" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,6 L5,1.4 L10,6 L5,10.6 Z" fill="#ffffff" stroke="#4b6d92" stroke-width="1.2"/></marker>
+</defs>
+<rect x="0" y="0" width="1300" height="640" fill="#ffffff"/>
+<rect x="152" y="40" width="946" height="392" rx="14" fill="#f8fbff" stroke="#0f4c8a" stroke-width="1.4" stroke-dasharray="8 5"/>
+<text x="170" y="66" text-anchor="start" font-size="11.4" font-weight="700" fill="#0f4c8a">Servicios transversales · se aplican a los dos microservicios</text>
+<ellipse cx="440" cy="120" rx="180" ry="33" fill="#f4f7fb" stroke="#9db4cc" stroke-width="1.25"/><text x="440" y="102.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-17</text><text x="440" y="116.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#20395a">Mostrar catálogo y formulario</text><text x="440" y="132.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#20395a">de solicitud (Angular)</text>
+<ellipse cx="440" cy="250" rx="180" ry="33" fill="#f4f7fb" stroke="#9db4cc" stroke-width="1.25"/><text x="440" y="232.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-15</text><text x="440" y="246.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#20395a">Enrutar la petición</text><text x="440" y="262.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#20395a">en el API Gateway</text>
+<ellipse cx="440" cy="380" rx="180" ry="33" fill="#f4f7fb" stroke="#9db4cc" stroke-width="1.25"/><text x="440" y="362.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-16</text><text x="440" y="376.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#20395a">Consultar la documentación</text><text x="440" y="392.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#20395a">OpenAPI / Swagger</text>
+<ellipse cx="880" cy="120" rx="190" ry="33" fill="#f4f7fb" stroke="#9db4cc" stroke-width="1.25"/><text x="880" y="102.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-12</text><text x="880" y="116.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#20395a">Autenticar la petición</text><text x="880" y="132.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#20395a">con JWT</text>
+<ellipse cx="880" cy="250" rx="190" ry="33" fill="#f4f7fb" stroke="#9db4cc" stroke-width="1.25"/><text x="880" y="232.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-13</text><text x="880" y="246.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#20395a">Autorizar según el rol</text><text x="880" y="262.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#20395a">(ADMIN / ASESOR / CLIENTE)</text>
+<ellipse cx="880" cy="380" rx="190" ry="33" fill="#f4f7fb" stroke="#9db4cc" stroke-width="1.25"/><text x="880" y="362.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.4" font-weight="700" letter-spacing=".06em" fill="#0f4c8a">UC-14</text><text x="880" y="376.0" text-anchor="middle" font-size="12.2" font-weight="600" fill="#20395a">Propagar el id de correlación</text><text x="880" y="392.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#20395a">entre servicios y logs</text>
+<g class="uml-actor" stroke="#0b3d70" stroke-width="1.5" fill="none"><circle cx="88" cy="110" r="10"/><line x1="88" y1="120" x2="88" y2="148"/><line x1="71" y1="130" x2="105" y2="130"/><line x1="88" y1="148" x2="75" y2="170"/><line x1="88" y1="148" x2="101" y2="170"/></g><text x="88" y="188.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">Cliente</text><text x="88" y="203.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">(navegador)</text><text x="88" y="219.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.2" font-weight="700" fill="#3b82c4">PA-11</text>
+<path d="M105.0,130.0 L260.0,126.0" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="uml-actor" stroke="#0b3d70" stroke-width="1.5" fill="none"><circle cx="88" cy="380" r="10"/><line x1="88" y1="390" x2="88" y2="418"/><line x1="71" y1="400" x2="105" y2="400"/><line x1="88" y1="418" x2="75" y2="440"/><line x1="88" y1="418" x2="101" y2="440"/></g><text x="88" y="458.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">Desarrollador</text><text x="88" y="473.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">/ QA</text><text x="88" y="489.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.2" font-weight="700" fill="#3b82c4">PA-08</text>
+<path d="M105.0,400.0 L260.0,386.0" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="uml-actor" stroke="#0b3d70" stroke-width="1.5" fill="none"><circle cx="1214" cy="180" r="10"/><line x1="1214" y1="190" x2="1214" y2="218"/><line x1="1197" y1="200" x2="1231" y2="200"/><line x1="1214" y1="218" x2="1201" y2="240"/><line x1="1214" y1="218" x2="1227" y2="240"/></g><text x="1214" y="258.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">Servicio de</text><text x="1214" y="273.0" text-anchor="middle" font-size="12.2" font-weight="700" fill="#12223a">identidad (JWT)</text><text x="1214" y="289.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.2" font-weight="700" fill="#3b82c4">emite y firma · PA-06</text>
+<path d="M1197.0,200.0 L1072.0,128.0" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1197.0,200.0 L1072.0,250.0" fill="none" stroke="#4b6d92" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M440.0,156.0 L440.0,208.0" fill="none" stroke="#2f74ad" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc5-openblue)"/><rect x="412.3" y="165.3" width="55.4" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="440.0" y="174.0" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2f74ad">«include»</text>
+<path d="M536.5,219.4 L777.6,156.0" fill="none" stroke="#2f74ad" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc5-openblue)"/><rect x="641.4" y="165.8" width="55.4" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="669.0964759840483" y="174.5413862656188" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2f74ad">«include»</text>
+<path d="M536.5,280.6 L777.6,344.0" fill="none" stroke="#2f74ad" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc5-openblue)"/><rect x="610.0" y="288.5" width="55.4" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="637.7525487412981" y="297.2168159972865" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2f74ad">«include»</text>
+<path d="M880.0,156.0 L880.0,208.0" fill="none" stroke="#2f74ad" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#uc5-openblue)"/><rect x="930.0" y="165.1" width="55.4" height="13.2" rx="4" fill="#f8fbff" opacity=".92"/><text x="932.0" y="173.84" text-anchor="start" font-size="9.2" font-weight="700" fill="#2f74ad">«include»</text>
+<g class="uml-note"><path d="M700,462 H1059 L1072,475 V536.8 H700 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1059,462 V475 H1072" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="709" y="478.0" font-size="10.8" fill="#78350f">UC-17 llama siempre a UC-15; el Gateway valida el JWT</text><text x="709" y="493.2" font-size="10.8" fill="#78350f">(UC-12), decide por rol (UC-13) y reenvía la cabecera</text><text x="709" y="508.4" font-size="10.8" fill="#78350f">X-Correlation-Id (UC-14). El frontend nunca ve las</text><text x="709" y="523.6" font-size="10.8" fill="#78350f">credenciales de los microservicios.</text></g>
+<rect x="40" y="500" width="600" height="95" rx="9" fill="#ffffff" stroke="#dbe6f2" stroke-width="1.1"/><text x="52" y="519" font-size="8.8" font-weight="800" letter-spacing=".1em" fill="#0f4c8a">LEYENDA</text><ellipse cx="66" cy="534.5" rx="15" ry="7" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.2"/><text x="96" y="538" font-size="10.6" fill="#3d5068">Caso de uso transversal (no es un requisito funcional del PDF)</text><line x1="49" y1="555.5" x2="84" y2="555.5" stroke="#4b6d92" stroke-width="1.4" stroke-dasharray="5 3"/><path d="M76,551 L85,555.5 L76,560" fill="none" stroke="#4b6d92" stroke-width="1.4"/><text x="96" y="559" font-size="10.6" fill="#3d5068">Dependencia «include»: se ejecuta en toda petición</text><g stroke="#0b3d70" stroke-width="1.3" fill="none"><circle cx="66" cy="570" r="3.6"/><line x1="66" y1="573.6" x2="66" y2="581"/><line x1="59" y1="577" x2="73" y2="577"/><line x1="66" y1="581" x2="61" y2="586"/><line x1="66" y1="581" x2="71" y2="586"/></g><text x="96" y="580" font-size="10.6" fill="#3d5068">Actor que origina el caso o sistema que lo soporta</text>
+</svg><figcaption class="uml__cap"><span><b>Diagrama 5.</b> Transversales: el frontend entra por el gateway, que autentica, autoriza y propaga la correlación en cada petición.</span><span>UC-12 … UC-17</span></figcaption></figure>
+        <div class="lit">
+          <ul>
+            <li><strong>UC-15 Enrutar en el API Gateway (PA-05).</strong> El frontend llama a un solo host; el gateway enruta por prefijo hacia productos o solicitudes y no expone los puertos internos.</li>
+            <li><strong>UC-12 y UC-13 Autenticar y autorizar (PA-06).</strong> El filtro valida firma, expiración y emisor; el rol sale de una claim y se convierte en autoridad de Spring Security. La autenticación falla con 401 y la autorización con 403.</li>
+            <li><strong>UC-14 Propagar el id de correlación (PA-07).</strong> Se genera si no viene, se guarda en el MDC para los logs y se añade a toda llamada saliente. El id viaja también como propiedad del evento de Kafka, de modo que un incidente se sigue de punta a punta.</li>
+            <li><strong>UC-16 OpenAPI (PA-08).</strong> Cada servicio publica su especificación y el gateway las agrupa; el desarrollador no necesita el código para probar la API.</li>
+            <li><strong>UC-17 Angular (PA-11).</strong> Catálogo con filtros y formulario de solicitud, ambos contra el gateway y con el interceptor que añade el token.</li>
+          </ul>
+        </div>
+      </section>
+
+<section id="catalogo">
+        <h2>Catálogo de los 27 casos de uso</h2>
+        <p>La misma información de los diagramas, en formato de tabla y con la columna de requisitos que cada caso satisface. Es la que usaría para escribir las pruebas: un caso, un resultado esperado, un código de respuesta.</p>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Código</th><th>Caso de uso</th><th>Actores</th><th>Qué hace y qué devuelve</th><th>Requisitos</th></tr></thead>
+<tbody>
+<tr><td><strong>UC-01</strong></td><td>Registrar producto</td><td>Administrador</td><td>Alta con código único, nombre, tipo, descripción, tasa, monto mínimo, moneda y estado. Responde 201 con la ficha creada; 409 si el código ya existe.</td><td><span class="rid">PRD-01</span> <span class="rid">RN-01</span> <span class="rid">RN-02</span> <span class="rid">RN-03</span></td></tr>
+<tr><td><strong>UC-02</strong></td><td>Consultar producto por código</td><td>Administrador, Cliente, MS Solicitudes</td><td>Ficha del producto; 404 si no existe. Es la consulta caliente de RN-06 y la que usa UC-22 por REST.</td><td><span class="rid">PRD-02</span> <span class="rid">RN-06</span> <span class="rid">PA-02</span></td></tr>
+<tr><td><strong>UC-03</strong></td><td>Listar productos con filtros</td><td>Administrador, Cliente</td><td>Página de productos por tipo, estado y rango de tasa. La app de clientes solo ve los activos (PRD-05).</td><td><span class="rid">PRD-03</span> <span class="rid">PRD-05</span></td></tr>
+<tr><td><strong>UC-04</strong></td><td>Actualizar producto</td><td>Administrador</td><td>Cambia nombre, descripción, tasa, monto y moneda. El código no se toca. 409 si el producto está inactivo.</td><td><span class="rid">PRD-04</span> <span class="rid">RN-01</span> <span class="rid">RN-04</span></td></tr>
+<tr><td><strong>UC-05</strong></td><td>Desactivar producto</td><td>Administrador</td><td>Pasa a INACTIVO sin borrar la fila; deja de aparecer en la app y publica el evento de COM-02.</td><td><span class="rid">PRD-05</span> <span class="rid">COM-02</span></td></tr>
+<tr><td><strong>UC-06</strong></td><td>Reactivar producto</td><td>Administrador</td><td>Vuelve a ACTIVO y habilita otra vez la edición. Derivado de RN-04.</td><td><span class="rid">RN-04</span></td></tr>
+<tr><td><strong>UC-07</strong></td><td>Crear solicitud de apertura</td><td>Cliente</td><td>Valida el producto, el monto y la moneda; guarda PENDIENTE o RECHAZADA con motivo. 201 en ambos casos.</td><td><span class="rid">SOL-01</span> <span class="rid">COM-01</span> <span class="rid">RN-05</span></td></tr>
+<tr><td><strong>UC-08</strong></td><td>Aprobar solicitud pendiente</td><td>Asesor</td><td>Revalida el catálogo y pasa a APROBADA. 409 si no está PENDIENTE; 503 si el catálogo no responde.</td><td><span class="rid">SOL-02</span> <span class="rid">COM-03</span></td></tr>
+<tr><td><strong>UC-09</strong></td><td>Consultar solicitud por identificador</td><td>Asesor, Cliente</td><td>Estado, motivo, monto y producto consultado; 404 si el id no existe.</td><td><span class="rid">SOL-03</span></td></tr>
+<tr><td><strong>UC-10</strong></td><td>Listar solicitudes de un cliente</td><td>Asesor, Cliente</td><td>Página filtrada por documento. Un cliente solo ve las suyas.</td><td><span class="rid">SOL-03</span></td></tr>
+<tr><td><strong>UC-11</strong></td><td>Rechazar solicitudes pendientes</td><td>Broker de eventos</td><td>Toda solicitud PENDIENTE del producto desactivado pasa a RECHAZADA con motivo PRODUCTO_DESACTIVADO.</td><td><span class="rid">COM-02</span> <span class="rid">PA-04</span></td></tr>
+<tr><td><strong>UC-12</strong></td><td>Autenticar la petición con JWT</td><td>Servicio de identidad</td><td>Valida firma, vigencia y emisor; 401 si el token falta o no sirve.</td><td><span class="rid">PA-06</span></td></tr>
+<tr><td><strong>UC-13</strong></td><td>Autorizar según el rol</td><td>Autenticación previa</td><td>ADMINISTRADOR gestiona productos, ASESOR aprueba, CLIENTE crea y consulta lo suyo; 403 en cualquier otro caso.</td><td><span class="rid">PA-06</span></td></tr>
+<tr><td><strong>UC-14</strong></td><td>Propagar el id de correlación</td><td>Gateway, filtros</td><td>Se genera si no viene, se escribe en el MDC y se reenvía en REST y en el evento.</td><td><span class="rid">PA-07</span></td></tr>
+<tr><td><strong>UC-15</strong></td><td>Enrutar en el API Gateway</td><td>Cliente</td><td>Entrada única: <code>/api/productos/**</code> y <code>/api/solicitudes/**</code> a cada servicio.</td><td><span class="rid">PA-05</span></td></tr>
+<tr><td><strong>UC-16</strong></td><td>Consultar la documentación OpenAPI</td><td>Desarrollador / QA</td><td>Swagger UI por servicio y especificación agregada en el gateway.</td><td><span class="rid">PA-08</span></td></tr>
+<tr><td><strong>UC-17</strong></td><td>Mostrar catálogo y formulario</td><td>Cliente</td><td>SPA Angular: catálogo con filtros, detalle y formulario de solicitud.</td><td><span class="rid">PA-11</span></td></tr>
+<tr><td><strong>UC-18</strong></td><td>Validar reglas del producto</td><td>Incluido</td><td>Código inmutable, tasa entre 0 y 100, monto no negativo, USD solo en ahorros o CDT. 400 con el detalle.</td><td><span class="rid">RN-01</span> <span class="rid">RN-02</span> <span class="rid">RN-03</span></td></tr>
+<tr><td><strong>UC-19</strong></td><td>Invalidar la caché del catálogo</td><td>Incluido</td><td>Vacía la caché de productos después de cada escritura.</td><td><span class="rid">PA-02</span></td></tr>
+<tr><td><strong>UC-20</strong></td><td>Publicar ProductoDesactivado</td><td>Broker</td><td>Evento con id, código, ocurridoEn y correlationId, tras el commit.</td><td><span class="rid">COM-02</span></td></tr>
+<tr><td><strong>UC-21</strong></td><td>Rechazar actualización de inactivo</td><td>Extensión de UC-04</td><td>409 con el mensaje que pide reactivar antes de editar.</td><td><span class="rid">RN-04</span></td></tr>
+<tr><td><strong>UC-22</strong></td><td>Validar producto vía REST</td><td>MS Productos</td><td>GET por código: existe, activo, moneda y monto. Un fallo se traduce en un motivo.</td><td><span class="rid">COM-01</span></td></tr>
+<tr><td><strong>UC-23</strong></td><td>Registrar el rechazo con motivo</td><td>Extensión de UC-07</td><td>Persiste RECHAZADA con el motivo y lo devuelve en la respuesta.</td><td><span class="rid">SOL-01</span></td></tr>
+<tr><td><strong>UC-24</strong></td><td>Verificar duplicidad pendiente</td><td>Incluido</td><td>409 si el documento ya tiene una PENDIENTE del mismo producto.</td><td><span class="rid">RN-05</span></td></tr>
+<tr><td><strong>UC-25</strong></td><td>Responder para reintentar</td><td>Extensión de UC-22</td><td>503 con mensaje claro y el id de correlación; no se guarda ni se aprueba nada.</td><td><span class="rid">COM-03</span> <span class="rid">PA-03</span></td></tr>
+<tr><td><strong>UC-26</strong></td><td>Verificar idempotencia del evento</td><td>BD de solicitudes</td><td>Si el eventoId ya está registrado, el consumo termina sin efectos.</td><td><span class="rid">PA-04</span></td></tr>
+<tr><td><strong>UC-27</strong></td><td>Validar estado pendiente</td><td>Incluido</td><td>Solo se aprueba o rechaza una solicitud PENDIENTE; 409 si ya está cerrada.</td><td><span class="rid">SOL-02</span></td></tr>
+</tbody></table></div>
+      </section>
+<section id="trazabilidad">
+        <h2>Trazabilidad: de requisito a caso de uso</h2>
+        <p>La tabla inversa. Sirve para dos cosas: comprobar que no quede ningún requisito obligatorio sin caso de uso, y saber qué caso tocar si cambia una regla. Los puntos PA-01, PA-09 y PA-10 no son funcionales y por eso no tienen caso de uso propio; se cubren en el diagrama de clases y en la entrega.</p>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Requisito</th><th>Qué exige</th><th>Casos de uso</th><th>Diagrama</th></tr></thead>
+<tbody>
+<tr><td><strong>PRD-01</strong></td><td>Registrar producto con todos sus datos</td><td>UC-01, UC-18</td><td>1 y 2</td></tr>
+<tr><td><strong>PRD-02</strong></td><td>Consultar por código</td><td>UC-02</td><td>1 y 2</td></tr>
+<tr><td><strong>PRD-03</strong></td><td>Listar con paginación y filtros</td><td>UC-03</td><td>1 y 2</td></tr>
+<tr><td><strong>PRD-04</strong></td><td>Actualizar producto</td><td>UC-04, UC-21</td><td>2</td></tr>
+<tr><td><strong>PRD-05</strong></td><td>Desactivar sin borrar y ocultar de la app</td><td>UC-05, UC-20</td><td>1 y 2</td></tr>
+<tr><td><strong>SOL-01</strong></td><td>Crear solicitud: pendiente o rechazada con motivo</td><td>UC-07, UC-22, UC-23</td><td>3</td></tr>
+<tr><td><strong>SOL-02</strong></td><td>Aprobar una solicitud pendiente</td><td>UC-08, UC-27</td><td>4</td></tr>
+<tr><td><strong>SOL-03</strong></td><td>Consultar por id y listar por cliente</td><td>UC-09, UC-10</td><td>1 y 4</td></tr>
+<tr><td><strong>COM-01</strong></td><td>Validación REST al crear la solicitud</td><td>UC-22 (incluido en UC-07 y UC-08)</td><td>3</td></tr>
+<tr><td><strong>COM-02</strong></td><td>Evento al desactivar y rechazo de pendientes</td><td>UC-20, UC-11</td><td>1, 2 y 4</td></tr>
+<tr><td><strong>COM-03</strong></td><td>Caída del catálogo: respuesta clara, nada se pierde</td><td>UC-25</td><td>3</td></tr>
+<tr><td><strong>RN-01</strong></td><td>Código único e inmutable</td><td>UC-18, UC-04</td><td>2</td></tr>
+<tr><td><strong>RN-02</strong></td><td>Tasa entre 0 y 100; monto no negativo</td><td>UC-18</td><td>2</td></tr>
+<tr><td><strong>RN-03</strong></td><td>USD solo en ahorros o CDT</td><td>UC-18</td><td>2</td></tr>
+<tr><td><strong>RN-04</strong></td><td>Inactivo no se actualiza hasta reactivarse</td><td>UC-21, UC-06</td><td>2</td></tr>
+<tr><td><strong>RN-05</strong></td><td>Un cliente, una sola pendiente por producto</td><td>UC-24</td><td>3</td></tr>
+<tr><td><strong>RN-06</strong></td><td>Consulta por código rápida</td><td>UC-19, UC-02 (caché)</td><td>2</td></tr>
+<tr><td><strong>PA-01</strong></td><td>Hexagonal y patrones</td><td>No es un caso de uso: se ve en el <a href="diagrama-de-clases.html#hexagonal-productos">diagrama de clases</a></td><td>—</td></tr>
+<tr><td><strong>PA-02</strong></td><td>Caché que se actualiza al cambiar el producto</td><td>UC-19, UC-02, UC-03</td><td>2</td></tr>
+<tr><td><strong>PA-03</strong></td><td>Timeout, reintentos y circuit breaker</td><td>UC-25</td><td>3</td></tr>
+<tr><td><strong>PA-04</strong></td><td>Consumidor idempotente</td><td>UC-26</td><td>4</td></tr>
+<tr><td><strong>PA-05</strong></td><td>API Gateway como entrada única</td><td>UC-15</td><td>5</td></tr>
+<tr><td><strong>PA-06</strong></td><td>JWT: administrador gestiona, asesor aprueba</td><td>UC-12, UC-13</td><td>5</td></tr>
+<tr><td><strong>PA-07</strong></td><td>Id de correlación entre servicios y en los logs</td><td>UC-14</td><td>5</td></tr>
+<tr><td><strong>PA-08</strong></td><td>OpenAPI / Swagger</td><td>UC-16</td><td>5</td></tr>
+<tr><td><strong>PA-09</strong></td><td>Testcontainers y JaCoCo</td><td>No es un caso de uso: ver <a href="diagrama-de-clases.html#decisiones">decisiones de diseño</a></td><td>—</td></tr>
+<tr><td><strong>PA-10</strong></td><td>Pipeline de integración continua</td><td>No es un caso de uso: ver <a href="diagrama-de-clases.html#decisiones">decisiones de diseño</a></td><td>—</td></tr>
+<tr><td><strong>PA-11</strong></td><td>Frontend Angular</td><td>UC-17</td><td>5</td></tr>
+</tbody></table></div>
+      </section>
+
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Casos de uso · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a>.</p>
+  </footer>
+
+</main>
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.doc-rail__nav a[href^="#"]'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    var byId = {};
+    links.forEach(function (a) {
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el) byId[id] = a;
+    });
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var link = byId[e.target.id];
+        if (!link) return;
+        links.forEach(function (l) { l.classList.remove('is-active'); });
+        link.classList.add('is-active');
+      });
+    }, { rootMargin: '-8% 0px -72% 0px', threshold: 0 });
+    Object.keys(byId).forEach(function (id) { obs.observe(document.getElementById(id)); });
+  })();
+</script>
+</body>
+</html>
