@@ -105,6 +105,7 @@ s_solicitudes = """
             <li><strong>UC-26 Verificar idempotencia (PA-04)</strong> es un «include» de UC-11: el <code>eventoId</code> se registra en la misma transacción que el rechazo, así que un reenvío del broker no cambia el resultado.</li>
             <li><strong>La aprobación revalida el catálogo.</strong> UC-08 vuelve a ejecutar UC-22 antes de aprobar: si el producto se desactivó y el evento llegó tarde, la aprobación no puede pasar. Ese camino no se dibuja otra vez en el diagrama 4 para no repetir aristas; en el diagrama 3 está el flujo completo.</li>
             <li><strong>El paso a paso.</strong> La secuencia de estos casos, con sus tiempos y respuestas HTTP, está en el <a href="diagrama-de-secuencia.html">diagrama de secuencia</a>.</li>
+            <li><strong>Los estados por los que pasa cada caso.</strong> El diagrama de estados reúne en tres máquinas lo que estos casos cambian: <code>Solicitud</code> (PENDIENTE, APROBADA, RECHAZADA), <code>Producto</code> (ACTIVO, INACTIVO) y el circuito de PA-03. Está en el <a href="diagrama-de-estados.html">diagrama de estados</a>.</li>
           </ul>
         </div>
       </section>
@@ -244,7 +245,7 @@ html = page.page(
     badges=['UC-01 … UC-27', '5 diagramas', '3 actores primarios', 'Trazabilidad completa'],
     rail=rail,
     sections=sections,
-    foot='Casos de uso · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a>.',
+    foot='Casos de uso · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a>.',
     rail_foot='Análisis y diseño · UML<br>27 casos de uso<br>5 diagramas en SVG',
     extra_links='<a class="back" href="diagrama-de-clases.html">Diagrama de clases →</a>',
 )

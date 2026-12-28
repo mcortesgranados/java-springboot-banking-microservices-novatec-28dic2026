@@ -148,7 +148,7 @@ s_decisiones = """
           <div class="step-n"><span class="n">5</span><p><strong>El fallback no escribe.</strong> Ante una caída del catálogo, la solicitud no se guarda ni se aprueba: es la lectura literal de COM-03, «ni aprobarse por error ni perderse en silencio».</p></div>
           <div class="step-n"><span class="n">6</span><p><strong>El evento se publica tras el commit y sin outbox.</strong> Se acepta una ventana pequeña en la que el commit ya ocurrió y el evento aún no salió; se cubre con el reintento del publicador y con un consumidor idempotente. Un outbox transaccional sería el siguiente paso si el sistema tuviera que garantizar entrega exacta.</p></div>
           <div class="step-n"><span class="n">7</span><p><strong>Idempotencia y rechazo en la misma transacción.</strong> El <code>INSERT</code> del <code>eventoId</code> y el <code>UPDATE</code> de las pendientes se confirman juntos; si el proceso cae a mitad, no queda marcado como procesado y el broker puede reenviar.</p></div>
-          <div class="step-n"><span class="n">8</span><p><strong>Qué queda fuera de estas figuras.</strong> Las consultas (<code>GET /api/solicitudes/{id}</code>, el listado paginado y el catálogo con filtros) no tienen secuencia propia: son lecturas sin reglas de escritura y se leen en el <a href="diagrama-de-clases.html#hexagonal-solicitudes">diagrama 4 de clases</a>. Tampoco dibujé el 401, el 403 y el 404 en detalle (van en las ramas de error de los controladores), ni la máquina de estados del circuit breaker, que se explica en el diagrama de clases 5.</p></div>
+          <div class="step-n"><span class="n">8</span><p><strong>Qué queda fuera de estas figuras.</strong> Las consultas (<code>GET /api/solicitudes/{id}</code>, el listado paginado y el catálogo con filtros) no tienen secuencia propia: son lecturas sin reglas de escritura y se leen en el <a href="diagrama-de-clases.html#hexagonal-solicitudes">diagrama 4 de clases</a>. Tampoco dibujé el 401, el 403 y el 404 en detalle (van en las ramas de error de los controladores), ni la máquina de estados del circuit breaker, que se dibuja en el <a href="diagrama-de-estados.html#circuito">diagrama 3 de estados</a>.</p></div>
         </div>
         <div class="note"><strong>Si tuviera que defender una sola figura:</strong> el diagrama 1. En él están la entrada única, la comprobación de duplicidad, la llamada REST al otro microservicio, la validación en orden estable, la instantánea del producto y la respuesta 201. Los otros tres son ese mismo dibujo con algo que falla.</div>
       </section>
@@ -247,9 +247,9 @@ html = page.page(
     badges=['4 secuencias', 'DIA-03', 'COM-01 · COM-02 · COM-03', 'PA-03 · PA-04 · PA-07'],
     rail=rail,
     sections=sections,
-    foot='Diagramas de secuencia · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a>.',
+    foot='Diagramas de secuencia · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a>.',
     rail_foot='Análisis y diseño · UML<br>4 secuencias en SVG<br>DIA-03 · COM-01 … COM-03',
-    extra_links='<a class="back" href="diagrama-de-clases.html">← Diagrama de clases</a>',
+    extra_links='<a class="back" href="diagrama-de-clases.html">← Diagrama de clases</a> <a class="back" href="diagrama-de-estados.html">Diagrama de estados →</a>',
 )
 
 io.open(OUT, 'w', encoding='utf-8').write(html)
