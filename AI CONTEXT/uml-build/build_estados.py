@@ -209,7 +209,7 @@ html = page.page(
     badges=['3 máquinas de estados', 'SOL-01 · SOL-02', 'PRD-05 · RN-04', 'PA-03'],
     rail=rail,
     sections=sections,
-    foot='Diagrama de estados · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="modelo-de-datos.html">Modelo de datos</a> · <a href="arquitectura.html">Arquitectura</a> · <a href="especificacion-implementacion.md">Especificación (.md)</a> · <a href="plan-implementacion.html">Plan de implementación</a>.',
+    foot='Diagrama de estados · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="modelo-de-datos.html">Modelo de datos</a> · <a href="arquitectura.html">Arquitectura</a> · <a href="despliegue.html">Despliegue</a> · <a href="especificacion-implementacion.md">Especificación (.md)</a> · <a href="plan-implementacion.html">Plan de implementación</a>.',
     rail_foot='Análisis y diseño · UML<br>3 máquinas de estados en SVG<br>SOL-01 · RN-04 · PA-03',
     extra_links='<a class="back" href="diagrama-de-secuencia.html">← Diagrama de secuencia</a> <a class="back" href="modelo-de-datos.html">Modelo de datos →</a>',
 )

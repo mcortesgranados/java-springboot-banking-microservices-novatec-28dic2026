@@ -81,6 +81,7 @@ def flink(ids):
 def md(text):
     """Convierte el marcado mínimo de los datos (code, strong, br) a Markdown."""
     t = text.replace('<br>', ' ')
+    t = re.sub(r'<a href="([^"]+)">(.*?)</a>', lambda m: '[' + m.group(2) + '](' + m.group(1) + ')', t)
     t = re.sub(r'<code>(.*?)</code>', lambda m: '`' + m.group(1) + '`', t)
     t = re.sub(r'<strong>(.*?)</strong>', lambda m: '**' + m.group(1) + '**', t)
     t = t.replace('&lt;', '<').replace('&gt;', '>').replace('&amp;', '&')
@@ -234,7 +235,7 @@ def s_traz():
     return f"""
       <section id="trazabilidad">
         <h2>Trazabilidad: cada requisito, en qué fase se cierra</h2>
-        <p>Los códigos son los del PDF y las exigencias están resumidas de su texto. Los tres diagramas (DIA-01, DIA-02, DIA-03) ya están dibujados en esta publicación: la fase F15 solo los enlaza o los copia al repositorio de la entrega, que es lo que pide VER-05.</p>
+        <p>Los códigos son los del PDF y las exigencias están resumidas de su texto. Los tres diagramas (DIA-01, DIA-02, DIA-03) ya están dibujados en esta publicación, y con ellos la vista física de <a href="despliegue.html">despliegue</a>: la fase F15 solo los enlaza o los copia al repositorio de la entrega, que es lo que pide VER-05.</p>
         {hk.table(['Requisito', 'Qué exige', 'Fase que lo cierra'], filas, 'compact')}
       </section>
     """
@@ -349,7 +350,7 @@ def md_orden():
 
 def md_traz():
     out = ['## Trazabilidad: cada requisito, en qué fase se cierra', '',
-           'Los códigos son los del PDF y las exigencias están resumidas de su texto. Los tres diagramas (DIA-01, DIA-02, DIA-03) ya están dibujados en esta publicación: la fase F15 solo los enlaza o los copia al repositorio de la entrega, que es lo que pide VER-05.', '',
+           'Los códigos son los del PDF y las exigencias están resumidas de su texto. Los tres diagramas (DIA-01, DIA-02, DIA-03) ya están dibujados en esta publicación, y con ellos la vista física de [despliegue](despliegue.html): la fase F15 solo los enlaza o los copia al repositorio de la entrega, que es lo que pide VER-05.', '',
            '| Requisito | Qué exige | Fase que lo cierra |', '|---|---|---|']
     for c, t, f in D.TRAZ:
         out.append(f'| {c} | {t} | {f} |')
@@ -421,7 +422,7 @@ def build_html():
         badges=[f'{len(D.FASES)} fases', f'{tot} tareas', f'{len(D.BLOQUES)} bloques', f'{h} {plural(h, "hecha", "hechas")} · {p} pendientes'],
         rail=rail,
         sections=sections,
-        foot='Plan de implementación · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="modelo-de-datos.html">Modelo de datos</a> · <a href="arquitectura.html">Arquitectura</a> · <a href="especificacion-implementacion.md">Especificación (.md)</a> · <a href="plan-implementacion.md">Plan (.md)</a>.',
+        foot='Plan de implementación · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="modelo-de-datos.html">Modelo de datos</a> · <a href="arquitectura.html">Arquitectura</a> · <a href="despliegue.html">Despliegue</a> · <a href="especificacion-implementacion.md">Especificación (.md)</a> · <a href="plan-implementacion.md">Plan (.md)</a>.',
         rail_foot=f'Ejecución · Plan por fases<br>{len(D.FASES)} fases · {tot} tareas<br>{h} {plural(h, "hecha", "hechas")} · {pct(h, tot)} %',
         extra_links='<a class="back" href="especificacion-implementacion.md">Especificación (.md)</a>',
         extra_css=PLAN_CSS,

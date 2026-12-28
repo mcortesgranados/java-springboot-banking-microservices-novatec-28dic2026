@@ -387,7 +387,7 @@ FASES = [
            'RD-05, RD-06 y RD-07: comandos de prueba, colección <code>postman/banco-tecnica.postman_collection.json</code> con variable <code>token</code> y PA-01 a PA-11 con una línea y dónde verlo',
            'la colección importa en Postman y corre de arriba abajo contra el compose', ['RD-05', 'RD-06', 'RD-07'], PEND),
          T('F15-T4', 'README: supuestos, mejoras y diagramas',
-           'RD-08 con los supuestos de §16 y los de cada página, qué se mejoraría con más tiempo, y los tres diagramas enlazados o copiados a <code>docs/diagramas/</code>',
+           'RD-08 con los supuestos de §16 y los de cada página, qué se mejoraría con más tiempo, y los tres diagramas (más la vista de despliegue) enlazados o copiados a <code>docs/diagramas/</code>',
            'DIA-01, DIA-02 y DIA-03 son alcanzables desde el README y los supuestos coinciden con la especificación', ['RD-08', 'VER-05'], PEND),
      ]},
 

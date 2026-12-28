@@ -26,7 +26,8 @@ Tres reglas de uso:
 | [diagrama-de-secuencia.html](diagrama-de-secuencia.html) | Orden de llamadas al crear, aprobar y consumir el evento; códigos HTTP | 5, 7, 9, 11 |
 | [diagrama-de-estados.html](diagrama-de-estados.html) | Las 2 máquinas de negocio y la del circuit breaker (PA-03) | 6, 10, 11 |
 | [modelo-de-datos.html](modelo-de-datos.html) | Tablas, columnas, tipos, índices y restricciones; RN-05 | 8 |
-| [arquitectura.html](arquitectura.html) | Componentes, canales, contenedores, puertos, propiedades | 1, 2, 9, 10, 14 |
+| [arquitectura.html](arquitectura.html) | Componentes, canales, paquetes, contenedores, puertos, propiedades | 1, 2, 9, 10, 14 |
+| [despliegue.html](despliegue.html) | Nodos y artefactos, puertos publicados, volúmenes y orden de arranque del compose (vista física; extra, no lo pide el PDF) | 14 |
 
 El orden de trabajo está en el [plan de implementación por fases](plan-implementacion.html) —y su versión [plan-implementacion.md](plan-implementacion.md)—: 17 fases y 81 tareas derivadas de estas secciones, con su entregable, su criterio de hecho y el registro de avance.
 
@@ -971,7 +972,7 @@ Clases publicadas en el diagrama 6 de clases.
 
 ### 14.1 `docker-compose.yml` (RT-06)
 
-Siete servicios en la red por defecto del compose; sólo `frontend` y `api-gateway` publican puerto. Extracto con lo que no es obvio:
+Siete servicios en la red por defecto del compose; sólo `frontend` y `api-gateway` publican puerto. La vista física de todo esto —nodos, artefactos, puertos, volúmenes y orden de arranque— está en [despliegue.html](despliegue.html). Extracto con lo que no es obvio:
 
 ```yaml
 services:

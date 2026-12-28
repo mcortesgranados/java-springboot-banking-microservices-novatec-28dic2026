@@ -393,7 +393,7 @@ Pruebas de integración con Testcontainers, cobertura, pipeline, README con los 
 | F15-T1 | **README: solución y decisiones.** Entregable: RD-01 con Kafka frente a RabbitMQ, dos bases, el índice parcial de RN-05, gateway y doble capa, e instantánea del producto. | cada decisión dice también qué alternativa se descartó y por qué | RD-01 | pendiente |
 | F15-T2 | **README: requisitos, arranque y puertos.** Entregable: RD-02, RD-03 y RD-04: Docker con Compose v2, `cp .env.example .env`, `docker compose up --build`, URLs, usuarios de prueba con token y cómo regenerarlo. | alguien con Git y Docker sigue el README en una máquina limpia y llega a la SPA | RD-02, RD-03, RD-04, ENT-06 | pendiente |
 | F15-T3 | **README: pruebas, ejemplos y adicionales.** Entregable: RD-05, RD-06 y RD-07: comandos de prueba, colección `postman/banco-tecnica.postman_collection.json` con variable `token` y PA-01 a PA-11 con una línea y dónde verlo. | la colección importa en Postman y corre de arriba abajo contra el compose | RD-05, RD-06, RD-07 | pendiente |
-| F15-T4 | **README: supuestos, mejoras y diagramas.** Entregable: RD-08 con los supuestos de §16 y los de cada página, qué se mejoraría con más tiempo, y los tres diagramas enlazados o copiados a `docs/diagramas/`. | DIA-01, DIA-02 y DIA-03 son alcanzables desde el README y los supuestos coinciden con la especificación | RD-08, VER-05 | pendiente |
+| F15-T4 | **README: supuestos, mejoras y diagramas.** Entregable: RD-08 con los supuestos de §16 y los de cada página, qué se mejoraría con más tiempo, y los tres diagramas (más la vista de despliegue) enlazados o copiados a `docs/diagramas/`. | DIA-01, DIA-02 y DIA-03 son alcanzables desde el README y los supuestos coinciden con la especificación | RD-08, VER-05 | pendiente |
 
 #### F16 · cierre: verificación y entrega — pendiente
 
@@ -445,7 +445,7 @@ Pruebas de integración con Testcontainers, cobertura, pipeline, README con los 
 
 ## Trazabilidad: cada requisito, en qué fase se cierra
 
-Los códigos son los del PDF y las exigencias están resumidas de su texto. Los tres diagramas (DIA-01, DIA-02, DIA-03) ya están dibujados en esta publicación: la fase F15 solo los enlaza o los copia al repositorio de la entrega, que es lo que pide VER-05.
+Los códigos son los del PDF y las exigencias están resumidas de su texto. Los tres diagramas (DIA-01, DIA-02, DIA-03) ya están dibujados en esta publicación, y con ellos la vista física de [despliegue](despliegue.html): la fase F15 solo los enlaza o los copia al repositorio de la entrega, que es lo que pide VER-05.
 
 | Requisito | Qué exige | Fase que lo cierra |
 |---|---|---|

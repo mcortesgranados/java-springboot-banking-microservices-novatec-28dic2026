@@ -147,6 +147,7 @@ Esta sección no forma parte del PDF: es el análisis que se derivó de él. Los
 - [Diagrama de estados](diagrama-de-estados.html)
 - [Modelo de datos](modelo-de-datos.html)
 - [Arquitectura](arquitectura.html)
+- [Despliegue](despliegue.html)
 
 Para llevar el análisis a código está la [especificación para la implementación](especificacion-implementacion.md): contratos de la API, reglas, DDL, eventos, configuración y pruebas, con lo que las páginas no fijan marcado como decisión.
 

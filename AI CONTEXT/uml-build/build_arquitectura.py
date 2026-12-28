@@ -5,6 +5,7 @@ import os
 
 import ar1
 import ar2
+import ar3
 import htmlkit as hk
 import page
 
@@ -18,10 +19,11 @@ def R(*ids):
 s_como = """
       <section id="como-leer">
         <h2>Cómo leer la arquitectura</h2>
-        <p>La arquitectura está en dos figuras. La primera enseña qué hay y quién habla con quién; la segunda, cómo se hablan los dos microservicios entre sí. Todo lo que aparece sale de una regla del PDF: DIA-01 pide la vista, RT-02 una base por servicio, RT-03 REST y eventos, RT-06 docker compose, PA-05 el gateway y PA-01 la hexagonal.</p>
+        <p>La arquitectura está en tres figuras. La primera enseña qué hay y quién habla con quién; la segunda, cómo se hablan los dos microservicios entre sí; la tercera abre un servicio por dentro y fija la regla de dependencia. Todo lo que aparece sale de una regla del PDF: DIA-01 pide la vista, RT-02 una base por servicio, RT-03 REST y eventos, RT-06 docker compose, PA-05 el gateway y PA-01 la hexagonal.</p>
         <div class="grid-cards">
           <div class="mini"><h4>Figura 1</h4><span class="big">Vista de componentes</span><p>Navegador → frontend (Angular, :4200) → api-gateway (:8080) → ms-productos (:8081) y ms-solicitudes (:8082), cada uno con su PostgreSQL, y Kafka entre ambos.</p></div>
           <div class="mini"><h4>Figura 2</h4><span class="big">Los dos canales</span><p>REST síncrono para consultar el producto (con timeout, reintentos y circuit breaker) y un evento por Kafka para avisar de la desactivación.</p></div>
+          <div class="mini"><h4>Figura 3</h4><span class="big">Paquetes y dependencia</span><p>Los paquetes de cada servicio en tres capas —domain, application, infrastructure— con la flecha que va hacia dentro y la que nunca se permite.</p></div>
         </div>
         <div class="lit">
           <ul>
@@ -64,6 +66,35 @@ s_com = """
       </section>
 """
 
+s_paquetes = """
+      <section id="paquetes">
+        <h2>Figura 3 · Paquetes y regla de dependencia (PA-01)</h2>
+        <p>La figura 1 enseña los componentes por fuera; esta los abre por dentro: los mismos dos servicios, con sus tres capas y la regla que las une. <code>infrastructure</code> conoce a <code>application</code>, <code>application</code> conoce a <code>domain</code> y <code>domain</code> no conoce a nadie: no importa Spring ni JPA. Los puertos son interfaces que declara <code>domain</code>; los adaptadores que las implementan viven en <code>infrastructure</code>.</p>
+        __FIG_AR3__
+        __TBL_CAPAS__
+        <div class="lit">
+          <ul>
+            <li><strong>Qué se gana:</strong> las reglas de negocio se prueban sin levantar Spring (fases F1 y F5 del plan) y cambiar de JPA a otra cosa, o de Kafka a otro broker, no toca el dominio.</li>
+            <li><strong>Qué se paga:</strong> dos copias de los objetos de valor, una por servicio, y un mapper por agregado. Con dos servicios sale más barato que una librería compartida: cada uno despliega solo y ninguno arrastra los cambios del otro.</li>
+            <li><strong>Dónde vive cada pieza:</strong> los controladores, DTO, mapeadores web, filtros y manejadores de error están en <code>infrastructure.web</code>; las entidades JPA, repositorios Spring Data y mappers, en <code>infrastructure.persistence</code>; el publicador y el listener de Kafka, en <code>infrastructure.messaging</code>; y el cliente REST con su interceptor, en <code>infrastructure.client</code> (solo ms-solicitudes).</li>
+            <li><strong>Los nombres de los paquetes son los del diagrama de clases:</strong> <code>productos.domain.model</code> y <code>solicitudes.domain.model</code> aparecen en los títulos de los diagramas 1 y 2 de clases, y la especificación (§2.2) da el árbol completo con las clases de cada uno.</li>
+          </ul>
+        </div>
+      </section>
+"""
+
+TBL_CAPAS = [
+    ('<code>domain</code>', 'com.banca.tecnica.&lt;servicio&gt;.domain',
+     'El agregado (<code>Producto</code>, <code>Solicitud</code>), sus objetos de valor, los enums, el validador y los puertos: <code>GestionProductosUseCase</code>, <code>ProductoRepository</code>, <code>ProductoEventoPublisher</code>, <code>GestionSolicitudesUseCase</code>, <code>SolicitudRepository</code>, <code>ProductoCatalogoPort</code>',
+     'Solo Java. Nada de Spring, JPA ni Kafka'),
+    ('<code>application</code>', 'com.banca.tecnica.&lt;servicio&gt;.application',
+     '<code>GestionProductosServicio</code>; <code>GestionSolicitudesServicio</code> e <code>IdempotenciaStore</code>',
+     '<code>domain</code> y sus puertos'),
+    ('<code>infrastructure</code>', 'com.banca.tecnica.&lt;servicio&gt;.infrastructure',
+     '<code>web</code> (controlador, DTO, mapper web, <code>CorrelationIdFilter</code>, <code>ManejadorErrores</code>), <code>persistence</code> (entidades, repositorios, mappers, <code>EventoProcesado</code>), <code>messaging</code> (Kafka), <code>client</code> (<code>ProductoClienteRest</code>, <code>CorrelationIdInterceptor</code>), <code>config</code> (seguridad, caché, resiliencia)',
+     '<code>application</code>, <code>domain</code> y las librerías'),
+]
+
 s_despliegue = """
       <section id="despliegue">
         <h2>Despliegue y configuración (RT-06)</h2>
@@ -72,7 +103,7 @@ s_despliegue = """
         <div class="lit">
           <ul>
             <li><strong>Solo dos puertos se publican:</strong> 4200 (frontend) y 8080 (gateway). 8081, 8082, 5432 y 9092 viven en la red interna del compose: desde fuera no se llega ni a las bases ni a los servicios.</li>
-            <li><strong>Arranque ordenado:</strong> <code>docker compose up</code> levanta primero las bases y Kafka; el gateway y los servicios esperan a que su dependencia esté <code>healthy</code> (<code>pg_isready</code>, <code>/actuator/health</code>). Flyway migra al arrancar y el topic <code>productos.eventos</code> se crea al iniciar ms-productos (o con un script de arranque del broker).</li>
+            <li><strong>Arranque ordenado:</strong> <code>docker compose up</code> levanta primero las bases y Kafka; el gateway y los servicios esperan a que su dependencia esté <code>healthy</code> (<code>pg_isready</code>, <code>/actuator/health</code>). Flyway migra al arrancar y el topic <code>productos.eventos</code> lo crea ms-productos con su bean <code>NewTopic</code>; el broker arranca con la auto-creación desactivada. El orden completo, con condiciones y healthchecks, está en <a href="despliegue.html#arranque">despliegue</a>.</li>
             <li><strong>Secretos por entorno (VER-06):</strong> <code>JWT_SECRET</code>, <code>JWT_ISSUER</code>, <code>POSTGRES_PASSWORD</code> y las URL salen de un <code>.env</code> que no se versiona, con un <code>.env.example</code> al lado. Ninguna contraseña vive en el código.</li>
             <li><strong>Sin Docker, en desarrollo:</strong> <code>ng serve</code> en 4200 con proxy a <code>http://localhost:8080</code>, y los servicios con un perfil local que apunta a <code>localhost</code>.</li>
             <li><strong>Salud y documentación:</strong> cada servicio expone <code>/actuator/health</code> para el healthcheck y su Swagger en <code>/swagger-ui.html</code> (PA-08); el gateway publica la especificación agregada.</li>
@@ -165,7 +196,7 @@ TRAZ = [
     ('RT-02', 'Una base por microservicio', '<code>db-productos</code> y <code>db-solicitudes</code>; ningún acceso cruzado', '1'),
     ('RT-03', 'REST entre servicios y eventos', '<code>ProductoClienteRest</code> y <code>KafkaEventoPublisher</code> / <code>ProductoDesactivadoListener</code>', '1 y 2'),
     ('RT-06', 'docker compose levanta servicios, bases y broker', '7 contenedores, dos puertos publicados, healthchecks', 'tabla de contenedores'),
-    ('PA-01', 'Arquitectura hexagonal', 'Cada servicio con su controller, caso de uso y adaptadores JPA y REST', '1'),
+    ('PA-01', 'Arquitectura hexagonal', 'Cada servicio con su controller, caso de uso y adaptadores JPA y REST; los paquetes en tres capas y la flecha que nunca se invierte', '1 y 3'),
     ('PA-02', 'Caché que se invalida al cambiar el producto', '<code>CacheConfig</code>: <code>@Cacheable</code> y <code>@CacheEvict</code> en ms-productos', '1'),
     ('PA-03', 'Resiliencia en la llamada al catálogo', '<code>ProductoClienteRest</code>: 2 s, dos reintentos, circuit breaker y fallback 503', '1 y 2'),
     ('PA-04', 'Consumidor idempotente', '<code>IdempotenciaStore</code> y <code>evento_procesado</code> en ms-solicitudes', '2'),
@@ -183,6 +214,7 @@ sections = [
     s_como,
     s_vista.replace('__FIG_AR1__', hk.uml(ar1.build(), '<b>Diagrama 1.</b> De izquierda a derecha: navegador, frontend Angular, API Gateway, los dos microservicios con su base de datos y Kafka entre ambos. La píldora de cada caja es el puerto.', 'DIA-01 · RT-02 · PA-05')).replace('__TBL_RUTAS__', hk.table(['Método y ruta (por el gateway)', 'Servicio', 'Rol', 'Respuesta'], [[a, f'<code>{b}</code>', c, d] for a, b, c, d in TBL_RUTAS], 'compact')),
     s_com.replace('__FIG_AR2__', hk.uml(ar2.build(), '<b>Diagrama 2.</b> Dos canales: arriba, la consulta REST síncrona al catálogo con su timeout, reintentos y fallback; abajo, el evento de desactivación por Kafka con su payload y el consumo idempotente.', 'COM-01 · COM-02 · PA-03 · PA-04')).replace('__TBL_CANALES__', hk.table(['Canal', 'Protocolo', 'Quién llama → quién responde', 'Contrato', 'Si falla', 'Requisito'], [[f'<strong>{a}</strong>', b, c, d, e, f] for a, b, c, d, e, f in TBL_CANALES], 'compact')).replace('__TBL_CONTRATOS__', hk.table(['Contrato', 'Campos', 'Dónde vive'], [[a, f'<code>{b}</code>' if '<' not in b else b, c] for a, b, c in TBL_CONTRATOS], 'compact')),
+    s_paquetes.replace('__FIG_AR3__', hk.uml(ar3.build(), '<b>Diagrama 3.</b> Cada columna es un microservicio; cada caja, una capa con sus paquetes. Las flechas discontinuas son dependencias y apuntan hacia dentro; la roja con la X es la que el código no debe tener nunca.', 'PA-01 · RT-01')).replace('__TBL_CAPAS__', hk.table(['Capa', 'Paquete raíz', 'Qué contiene', 'Puede importar'], [[a, b, c, d] for a, b, c, d in TBL_CAPAS], 'compact')),
     s_despliegue.replace('__TBL_CONT__', hk.table(['Contenedor', 'Imagen o build', 'Puerto', 'Depende de', 'Volumen', 'Qué hace'], [[a, b, c, d, e, f] for a, b, c, d, e, f in TBL_CONT], 'compact')).replace('__TBL_PROPS__', hk.table(['Propiedad', 'Valor por defecto', 'Dónde'], [[a, b, c] for a, b, c in TBL_PROPS], 'compact')),
     s_traz.replace('__TBL_TRAZ__', hk.table(['Requisito', 'Qué exige', 'Dónde se cumple', 'Figura'], [[f'<strong>{a}</strong>', b, c, d] for a, b, c, d in TRAZ], 'compact')),
     s_decisiones,
@@ -190,7 +222,7 @@ sections = [
 
 rail = [
     ('Empezar', [('#como-leer', 'Cómo leer la arquitectura')]),
-    ('Arquitectura', [('#vista', '1 · Vista de componentes (DIA-01)'), ('#comunicacion', '2 · Cómo se comunican'), ('#despliegue', 'Despliegue y configuración')]),
+    ('Arquitectura', [('#vista', '1 · Vista de componentes (DIA-01)'), ('#comunicacion', '2 · Cómo se comunican'), ('#paquetes', '3 · Paquetes y dependencia'), ('#despliegue', 'Despliegue y configuración')]),
     ('Referencia', [('#trazabilidad', 'Trazabilidad'), ('#decisiones', 'Decisiones y límites')]),
 ]
 
@@ -199,13 +231,13 @@ html = page.page(
     title='Arquitectura · Prueba técnica Líder Técnico Java',
     eyebrow='Análisis y diseño · UML · Arquitectura',
     h1='Arquitectura: dos microservicios, dos bases, un broker y un gateway',
-    lead='DIA-01 pide los dos microservicios, sus bases de datos, el broker de mensajería y cómo se comunican. La respuesta está en dos figuras: la vista de componentes (frontend Angular, API Gateway, ms-productos, ms-solicitudes, sus dos PostgreSQL y Kafka) y los dos canales: REST síncrono para consultar el catálogo y eventos para avisar de una desactivación.',
+    lead='DIA-01 pide los dos microservicios, sus bases de datos, el broker de mensajería y cómo se comunican. La respuesta está en tres figuras: la vista de componentes (frontend Angular, API Gateway, ms-productos, ms-solicitudes, sus dos PostgreSQL y Kafka), los dos canales (REST síncrono para consultar el catálogo y eventos para avisar de una desactivación) y los paquetes de cada servicio con su regla de dependencia.',
     notices=['<strong>Del PDF al diagrama:</strong> DIA-01 pide la arquitectura; RT-02 una base por microservicio; RT-03 REST y eventos; RT-06 docker compose; PA-05 el gateway; PA-01 la hexagonal. Cada caja de la figura 1 sale de una de esas reglas.',
              'Los diagramas están en SVG dentro de la página: se pueden ampliar y exportar sin perder calidad.'],
     badges=['2 servicios', '2 bases PostgreSQL', 'Kafka · 1 topic', 'DIA-01 · RT-02 · RT-06'],
     rail=rail,
     sections=sections,
-    foot='Arquitectura · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="modelo-de-datos.html">Modelo de datos</a> · <a href="especificacion-implementacion.md">Especificación (.md)</a> · <a href="plan-implementacion.html">Plan de implementación</a>.',
+    foot='Arquitectura · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="modelo-de-datos.html">Modelo de datos</a> · <a href="despliegue.html">Despliegue</a> · <a href="especificacion-implementacion.md">Especificación (.md)</a> · <a href="plan-implementacion.html">Plan de implementación</a>.',
     rail_foot='Análisis y diseño · Arquitectura<br>2 servicios · 2 bases · 1 broker<br>DIA-01 · RT-02 · PA-05',
     extra_links='<a class="back" href="modelo-de-datos.html">← Modelo de datos</a>',
 )

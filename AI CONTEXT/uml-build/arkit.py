@@ -149,3 +149,34 @@ def legend_row(x, y, items, size=9.6):
         out.append(f'<text x="{cx + 17:.1f}" y="{y:.1f}" font-size="{size}" fill="#3d5068">{k.esc(text)}</text>')
         cx += 17 + k.tw(text, size) + 22
     return ''.join(out), cx - x
+
+
+PK = {
+    'domain':         ('#f4fbf9', '#0f766e', '#0b5f58'),
+    'application':    ('#f3f8fd', '#0f4c8a', '#14538f'),
+    'infrastructure': ('#f6f8fb', '#3f4f63', '#33414f'),
+}
+
+
+def chip(x, y, text, size=9.0, pad=9, h=20):
+    """Ficha pequena con un nombre en monoespaciada. Devuelve (svg, ancho)."""
+    w = mw(text, size) + 2 * pad
+    out = f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="6" fill="#ffffff" stroke="#c7d6e6" stroke-width="1"/>'
+    out += f'<text x="{x + pad:.1f}" y="{y + h - 6.4:.1f}" font-family="{MONO}" font-size="{size}" fill="#1f3a56">{k.esc(text)}</text>'
+    return out, w
+
+
+def layer(x, y, w, h, title, sub, chips, kind='domain'):
+    """Caja de capa o paquete: nombre, ruta completa y fichas con lo que contiene."""
+    fill, border, tc = PK[kind]
+    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="{fill}" stroke="{border}" stroke-width="1.25"/>']
+    out.append(f'<text x="{x + 16}" y="{y + 23}" font-size="12.6" font-weight="700" fill="{tc}">{k.esc(title)}</text>')
+    out.append(f'<text x="{x + 16}" y="{y + 39}" font-family="{MONO}" font-size="8.4" fill="#6b7f95">{k.esc(sub)}</text>')
+    cx = x + 16
+    for c in chips:
+        svg, cw = chip(cx, y + 50, c)
+        out.append(svg)
+        cx += cw + 7
+    if cx - 7 > x + w - 14:
+        k.WARNINGS.append(f'ar layer chips overflow: {title}')
+    return ''.join(out)
