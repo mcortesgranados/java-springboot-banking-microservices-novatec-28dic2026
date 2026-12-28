@@ -3,7 +3,7 @@
 import os
 import re
 
-DOC = r"E:\java-springboot-banking-microservices-novatec-28dic2026\doc"
+DOC = r"E:\java-springboot-banking-microservices-novatec-28dic2026\docs"
 
 
 def base_style():

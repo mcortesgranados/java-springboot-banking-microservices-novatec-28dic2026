@@ -7,15 +7,15 @@ Actualizado: 2026-12-28. Idioma de trabajo y de todos los artefactos: **español
 
 ## 1. Qué existe y en dónde
 
-Raíz del proyecto: `E:\java-springboot-banking-microservices-novatec-28dic2026` (repo Git; `doc/` está sin versionar: `?? doc/`).
+Raíz del proyecto: `E:\java-springboot-banking-microservices-novatec-28dic2026` (repo Git en `main`, con remoto en GitHub). La carpeta `docs/` es la que publica GitHub Pages: **el nombre en plural es obligatorio**, porque Pages solo acepta `/` o `/docs`. Lleva `.nojekyll` para que Jekyll no procese `index.md` ni pise el `index.html`.
 
 | Archivo | Tamaño | Qué es |
 |---|---|---|
-| `doc/Prueba técnica Líder Técnico Java.pdf` | 48.944 B | Fuente original (5 páginas, Dec 16 2026, Martin). No se modifica. |
-| `doc/index.html` | ~30 KB | Transcripción **literal** del PDF con el sistema de estilos de Technova. 62 identificadores. Incluye sección añadida `#uml` y enlaces a las dos páginas de análisis. |
-| `doc/index.md` | ~10 KB | Misma transcripción en Markdown, con los mismos 62 IDs (prefijos en negrita, `- [ ]` para VER). **Sin** los enlaces al análisis UML. |
-| `doc/casos-de-uso.html` | ~104 KB | Análisis UML: 5 diagramas de casos de uso, 27 casos (UC-01…UC-27), actores, catálogo y trazabilidad. |
-| `doc/diagrama-de-clases.html` | ~166 KB | Análisis UML: 6 diagramas de clases (dominio, hexagonal, transversales, Angular), decisiones de diseño, cobertura PA y RN. |
+| `docs/Prueba técnica Líder Técnico Java.pdf` | 48.944 B | Fuente original (5 páginas, Dec 16 2026, Martin). No se modifica. |
+| `docs/index.html` | ~30 KB | Transcripción **literal** del PDF con el sistema de estilos de Technova. 62 identificadores. Incluye sección añadida `#uml` y enlaces a las dos páginas de análisis. |
+| `docs/index.md` | ~10 KB | Misma transcripción en Markdown, con los mismos 62 IDs (prefijos en negrita, `- [ ]` para VER). **Sin** los enlaces al análisis UML. |
+| `docs/casos-de-uso.html` | ~104 KB | Análisis UML: 5 diagramas de casos de uso, 27 casos (UC-01…UC-27), actores, catálogo y trazabilidad. |
+| `docs/diagrama-de-clases.html` | ~166 KB | Análisis UML: 6 diagramas de clases (dominio, hexagonal, transversales, Angular), decisiones de diseño, cobertura PA y RN. |
 | `AI CONTEXT/uml-build/` | 19 scripts Python | Generadores de las dos páginas anteriores. **Cualquier cambio en los diagramas se hace aquí y se regenera** (ver §5). |
 
 Los HTML son autocontenidos: CSS embebido, SVG inline, sin CDN ni recursos externos. Se abren con doble clic (`file://`).
@@ -62,7 +62,7 @@ Total 27 (11 negocio + 6 transversales + 10 detalle).
 
 ## 3. Decisiones tomadas (no volver a discutirlas sin motivo)
 
-1. **Estilos**: se copió el bloque `<style>` real de `https://technovasoftware.website/articulos/nexsys-de-colombia/` (paleta navy/blue/cyan, Georgia en títulos, sidebar `.doc-rail`, tarjetas `section`). Las páginas nuevas **reutilizan** ese `<style>` leyéndolo de `doc/index.html` (función `page.base_style()`), así que si cambia el index hay que regenerar.
+1. **Estilos**: se copió el bloque `<style>` real de `https://technovasoftware.website/articulos/nexsys-de-colombia/` (paleta navy/blue/cyan, Georgia en títulos, sidebar `.doc-rail`, tarjetas `section`). Las páginas nuevas **reutilizan** ese `<style>` leyéndolo de `docs/index.html` (función `page.base_style()`), así que si cambia el index hay que regenerar.
 2. **Marca**: no se incluyó el logo de Technova ni sus KPIs; el documento es de una prueba técnica de un banco. Sí se mantiene la estética.
 3. **Numeración de diagramas**: 1 = vista general, 2 = productos, 3 = crear solicitud, 4 = aprobar/consultar/evento, 5 = transversales (casos de uso). En clases: 1-2 dominio, 3-4 hexagonal, 5 transversales, 6 Angular. El texto de las páginas cita esos números.
 4. **Trazabilidad**: cada caso de uso cita requisitos con píldoras `.rid`; los PA-01, PA-09 y PA-10 no tienen caso de uso (no son funcionales) y se derivan al diagrama de clases / entrega.
@@ -110,7 +110,7 @@ Para ver un diagrama aislado: `python t_svg.py uc_d2` → escribe `t_svg.html` e
 | `uc_d1..d4.py` | Los 5 diagramas de casos de uso (`build(uid)` devuelve el `<svg>`). |
 | `cd1..cd6.py` | Los 6 diagramas de clases. |
 | `htmlkit.py` | `rid()`, `table()`, `uml()` (figura + leyenda). |
-| `page.py` | Plantilla de página: lee el `<style>` de `doc/index.html`, añade `EXTRA_CSS`, arma masthead/hero/rail/quick/footer y el JS de scroll-spy. **Ruta `DOC` hardcodeada** al proyecto. |
+| `page.py` | Plantilla de página: lee el `<style>` de `docs/index.html`, añade `EXTRA_CSS`, arma masthead/hero/rail/quick/footer y el JS de scroll-spy. **Ruta `DOC` hardcodeada** al proyecto. |
 | `build_casos.py` / `build_clases.py` | Textos de las secciones + tablas + llamadas a los `build()`. |
 | `check.py` | Verificación estructural. |
 
@@ -127,7 +127,7 @@ Para ver un diagrama aislado: `python t_svg.py uc_d2` → escribe `t_svg.html` e
 ## 6. Verificación hecha y cómo repetirla
 
 - `check.py`: 0 anclas rotas, 5 SVG en casos de uso, 6 en clases, 27 filas de catálogo, 0 `mojibake`. El único aviso (`Prueba%20t...pdf` inexistente) es **falso positivo**: la ruta va URL-encoded; `urllib.parse.unquote` confirma que el PDF existe.
-- Capturas con Chrome headless (ruta fija): `C:\Program Files\Google\Chrome\Application\chrome.exe --headless=new --disable-gpu --hide-scrollbars --user-data-dir=<perfil> --screenshot=<ruta absoluta> --window-size=1440,9000 "file:///E:/.../doc/xxx.html"`. Luego recortar con PIL por franjas para revisar.
+- Capturas con Chrome headless (ruta fija): `C:\Program Files\Google\Chrome\Application\chrome.exe --headless=new --disable-gpu --hide-scrollbars --user-data-dir=<perfil> --screenshot=<ruta absoluta> --window-size=1440,9000 "file:///E:/.../docs/xxx.html"`. Luego recortar con PIL por franjas para revisar.
 - **Ojo**: Chrome headless en esta máquina no baja de ~500 px de ancho de layout; a 390 px se ve cortado incluso el `index.html` original. No es un bug de las páginas. La vista móvil se valida a 500 px.
 - Capturas de referencia (temporales, en `C:\Users\user\AppData\Local\Temp\umlbuild\`): `p1_s*.png`, `p2_s*.png`, `idx_bottom3.png`, `m500.png`.
 
@@ -140,7 +140,7 @@ Para ver un diagrama aislado: `python t_svg.py uc_d2` → escribe `t_svg.html` e
 3. Chrome a veces responde `Failed to write file ... Access is denied` y deja el PNG viejo: usar **ruta absoluta y nombre nuevo** en cada captura; comprobar `LastWriteTime`.
 4. Los `note()` y las cajas tienen ancho fijo: si una línea excede, se sale del recuadro. `svgkit` avisa; recortar texto en vez de ensanchar a ciegas.
 5. Un `extend` lleva la flecha hacia el **caso base** (`rel(extension, base)`); un `include`, hacia el **caso incluido**.
-6. No usar `Move-Item` sin verificar; en este proyecto ya se movió `index.html` a `doc/` y no debe volver a la raíz.
+6. No usar `Move-Item` sin verificar; en este proyecto ya se movió `index.html` a `docs/` y no debe volver a la raíz.
 7. Contar bien: 27 = 11 + 6 + 10. Ya se corrigió un "once de detalle" que era "diez".
 
 ---
@@ -148,8 +148,8 @@ Para ver un diagrama aislado: `python t_svg.py uc_d2` → escribe `t_svg.html` e
 ## 8. Lo que queda pendiente
 
 **Inmediato / deuda:**
-- `doc/index.md` no enlaza a las páginas nuevas (solo el HTML). Si se quiere, añadir al final un bloque de 2 líneas.
-- No hay commit; `doc/` y `AI CONTEXT/` están sin versionar.
+- `docs/index.md` no enlaza a las páginas nuevas (solo el HTML). Si se quiere, añadir al final un bloque de 2 líneas.
+- Sin `.gitattributes`: Git avisa de LF → CRLF en los `.md` y los `.py`. Cosmético.
 - Regenerar capturas finales es opcional; no hay cambios visuales pendientes conocidos.
 
 **Siguientes diagramas UML (lo que pidió el usuario: "comencemos por…"):**
@@ -159,7 +159,7 @@ Para ver un diagrama aislado: `python t_svg.py uc_d2` → escribe `t_svg.html` e
 4. **Diagrama de arquitectura / componentes** (DIA-01): los dos servicios, sus BD, el broker, el gateway y el frontend.
 5. Opcional: **máquina de estados del circuito** (Resilience4j) y **secuencia del consumo idempotente** del evento.
 
-Cada uno, en su propio HTML en `doc/`, con el mismo patrón: `hero` + rail + `figure.uml` + tablas de trazabilidad, y **enlazado desde `index.html`** (grupo "Análisis y diseño · UML" del rail, `.links` del masthead, footer y la sección `#uml`). Recordar actualizar también `#uml` y, si aplica, la tarjeta de la página nueva.
+Cada uno, en su propio HTML en `docs/`, con el mismo patrón: `hero` + rail + `figure.uml` + tablas de trazabilidad, y **enlazado desde `index.html`** (grupo "Análisis y diseño · UML" del rail, `.links` del masthead, footer y la sección `#uml`). Recordar actualizar también `#uml` y, si aplica, la tarjeta de la página nueva.
 
 **Ideas de contenido para la entrega real (no pedidas aún):** README.md del repo con los 8 puntos, colección Postman, `docker-compose.yml`, pipeline. Nada de eso se ha creado: el trabajo hasta ahora es solo documental.
 
@@ -167,6 +167,6 @@ Cada uno, en su propio HTML en `doc/`, con el mismo patrón: `hero` + rail + `fi
 
 ## 9. Cómo retomar
 
-1. Leer este README y abrir `doc/index.html` para ver el estado visual.
+1. Leer este README y abrir `docs/index.html` para ver el estado visual.
 2. Para tocar un diagrama: editar `AI CONTEXT/uml-build/uc_d*.py` o `cd*.py` (coordenadas y textos están en los `build()`), regenerar con `build_casos.py` / `build_clases.py`, y revisar que `WARNINGS` salga vacío y que `check.py` siga sin problemas.
 3. Si el cambio es de estilo del index (no debería), reejecutar ambos builds: el `<style>` se copia en cada generación.

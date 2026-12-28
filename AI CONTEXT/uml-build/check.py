@@ -4,7 +4,7 @@ import io
 import os
 import re
 
-DOC = r"E:\java-springboot-banking-microservices-novatec-28dic2026\doc"
+DOC = r"E:\java-springboot-banking-microservices-novatec-28dic2026\docs"
 files = ['index.html', 'casos-de-uso.html', 'diagrama-de-clases.html']
 ids = {}
 for f in files:
