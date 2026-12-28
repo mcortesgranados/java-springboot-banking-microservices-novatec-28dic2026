@@ -133,3 +133,16 @@ Incluye tres diagramas en el repositorio, como imagen, PDF o Mermaid dentro del 
 Revisaremos tu entrega en los días siguientes. Si avanzas, te invitaremos a una entrevista de unos 90 minutos: en la primera parte presentarás tu solución con tus diagramas, responderás preguntas sobre tus decisiones y harás un cambio pequeño en vivo; en la segunda conversaremos sobre tu experiencia liderando equipos.
 
 Te daremos respuesta sobre el resultado en máximo 5 días hábiles después de la entrega. ¡Éxitos!
+
+
+---
+
+## Análisis y diseño en UML
+
+Esta sección no forma parte del PDF: es el análisis que se derivó de él. Los diagramas están en archivos aparte, con los mismos identificadores que este documento:
+
+- [Casos de uso](casos-de-uso.html)
+- [Diagrama de clases](diagrama-de-clases.html)
+- [Diagrama de secuencia](diagrama-de-secuencia.html)
+- [Diagrama de estados](diagrama-de-estados.html)
+- [Modelo de datos](modelo-de-datos.html)

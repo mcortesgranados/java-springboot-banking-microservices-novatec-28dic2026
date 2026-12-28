@@ -46,6 +46,10 @@ EXTRA_CSS = """
   .step-n { display:grid; grid-template-columns:1.55rem minmax(0,1fr); gap:.55rem; align-items:start; border:1px solid var(--line); border-radius:10px; background:#fff; padding:.45rem .6rem; }
   .step-n .n { display:grid; place-items:center; width:1.55rem; height:1.55rem; border-radius:50%; background:linear-gradient(135deg,#0b3d70,#0f766e); color:#a5f3fc; font-size:.72rem; font-weight:800; }
   .step-n p { margin:0; color:var(--ink); font-size:.84rem; line-height:1.45; }
+
+  pre.sql { margin:.6rem 0 0; overflow-x:auto; border:1px solid #0b2a4a; border-radius:11px; background:#0b2a4a; padding:.6rem .8rem; color:#dbeafe; font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:.74rem; line-height:1.6; }
+  pre.sql .c { color:#7cc4e8; }
+  pre.sql .k { color:#a5f3fc; font-weight:700; }
   @media (max-width:620px) { .uml { padding:.4rem; } .uml svg { min-width:820px; } }
 """
 

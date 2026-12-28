@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo de datos · Prueba técnica Líder Técnico Java</title>
+<style>
+  /* Sistema visual tomado de technovasoftware.website/articulos/nexsys-de-colombia/ */
+  :root { --navy:#071a35; --blue:#0f4c8a; --cyan:#22d3ee; --ink:#12223a; --muted:#53647a; --line:#d9e3ef; --bg:#eff5fb; --green:#047857; }
+
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; font-size:17px; }
+  body { margin:0; min-height:100vh; color:var(--ink); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:.94rem; line-height:1.55;
+    background:radial-gradient(circle at 96% 4%,rgba(34,211,238,.12),transparent 22rem),linear-gradient(180deg,#f7faff 0%,var(--bg) 100%); }
+  a { color:inherit; }
+
+  .page { width:min(1680px,calc(100% - 2.5rem)); margin:0 auto; padding:.25rem 0 1rem; }
+
+  .masthead { display:flex; justify-content:space-between; align-items:center; gap:.6rem; margin-bottom:.35rem; }
+  .brand { display:inline-flex; align-items:center; gap:.5rem; color:var(--blue); font-weight:800; text-decoration:none; }
+  .brand span { font-size:.88rem; }
+  .back { display:inline-flex; align-items:center; gap:.5rem; min-height:2rem; border:1px solid var(--line); border-radius:999px; background:#fff; padding:.35rem .7rem; color:var(--ink); font-size:.78rem; font-weight:800; text-decoration:none; }
+  .back:hover { border-color:var(--blue); color:var(--blue); }
+  .links { display:inline-flex; flex-wrap:wrap; gap:.4rem; }
+
+  .hero { overflow:hidden; border-radius:16px; padding:clamp(.8rem,1.7vw,1.3rem); color:#f8fafc;
+    background:radial-gradient(circle at 88% 12%,rgba(34,211,238,.28),transparent 22%),radial-gradient(circle at 8% 95%,rgba(20,184,166,.22),transparent 28%),linear-gradient(135deg,#06152d,#0b3d70 63%,#0f766e);
+    box-shadow:0 12px 28px rgba(15,23,42,.18); }
+  .eyebrow { margin:0; color:#a5f3fc; font-size:.7rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+  h1 { max-width:40ch; margin:.3rem 0 0; font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.5rem,3vw,2.45rem); font-weight:700; line-height:1.04; letter-spacing:-.035em; }
+  .lead { max-width:105ch; margin:.55rem 0 0; color:#e2e8f0; font-size:.95rem; line-height:1.55; }
+  .notice { max-width:120ch; margin:.6rem 0 0; border-left:3px solid #a5f3fc; padding-left:.6rem; color:#dbeafe; font-size:.8rem; line-height:1.45; }
+  .badge { display:inline-flex; align-items:center; gap:.35rem; margin-top:.5rem; margin-right:.35rem; border:1px solid rgba(165,243,252,.5); border-radius:999px; padding:.22rem .55rem; color:#a5f3fc; font-size:.66rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; }
+
+  .doc-shell { display:grid; grid-template-columns:15.5rem minmax(0,1fr); gap:.9rem; margin-top:.35rem; }
+  .doc-rail { background:none; box-shadow:none; padding:0; }
+  .doc-rail__inner { position:sticky; top:.6rem; max-height:calc(100vh - 1.2rem); overflow:auto; border-radius:14px;
+    background:linear-gradient(180deg,#06152d,#0b2a4a); box-shadow:0 10px 26px rgba(7,26,53,.22); padding:.75rem .6rem .6rem; scrollbar-width:thin; }
+  .doc-rail__title { margin:0 0 .35rem; padding-left:.45rem; color:#a5f3fc; font-family:Georgia,"Times New Roman",serif; font-size:.9rem; letter-spacing:.02em; }
+  .doc-rail__nav { display:grid; gap:.08rem; }
+  .doc-rail__nav a { display:block; border-left:2px solid transparent; border-radius:7px; padding:.3rem .5rem; color:#c7d6e6; font-size:.77rem; font-weight:600; line-height:1.25; text-decoration:none; transition:background .15s ease,color .15s ease,border-color .15s ease; }
+  .doc-rail__nav a:hover { background:rgba(255,255,255,.07); color:#fff; }
+  .doc-rail__nav a.is-active { border-left-color:#22d3ee; background:rgba(34,211,238,.15); color:#fff; }
+  .doc-rail__group { display:block; margin:.55rem 0 .15rem; padding-left:.52rem; color:#7dd3fc; font-size:.58rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
+  .doc-rail__foot { margin-top:.6rem; border-top:1px solid rgba(165,243,252,.2); padding:.5rem .45rem 0; color:#9fb4cc; font-size:.68rem; line-height:1.4; }
+  .doc-main { min-width:0; }
+
+  .quick { display:none; flex-wrap:wrap; gap:.3rem; margin:.45rem 0 0; padding:.35rem; border:1px solid rgba(15,76,138,.12); border-radius:10px; background:rgba(255,255,255,.85); }
+  .quick a { border:1px solid var(--line); border-radius:999px; background:#fff; padding:.28rem .55rem; color:var(--blue); font-size:.75rem; font-weight:800; text-decoration:none; }
+
+  section { margin-top:.4rem; scroll-margin-top:.5rem; border:1px solid rgba(15,76,138,.12); border-radius:12px; background:rgba(255,255,255,.9); padding:clamp(.6rem,1.2vw,.95rem); box-shadow:0 5px 14px rgba(15,23,42,.05); }
+  .doc-main > section { border-top:3px solid var(--blue); }
+  .doc-main > section:target { border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.14); }
+
+  h2 { margin:0; font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.02rem,1.8vw,1.45rem); font-weight:700; line-height:1.14; letter-spacing:-.02em; }
+  h2.sub { font-size:clamp(.95rem,1.5vw,1.18rem); }
+  h3 { margin:1.15rem 0 0; font-size:.94rem; line-height:1.24; }
+  section > h3:first-of-type { margin-top:.95rem; }
+  h4 { margin:.55rem 0 0; font-size:.76rem; color:var(--blue); letter-spacing:.04em; text-transform:uppercase; }
+
+  p, li { line-height:1.52; font-size:.89rem; }
+  section p { margin:.5rem 0 0; }
+  section ul, section ol { margin:.5rem 0 0; padding-left:1.15rem; }
+  section li { margin:.22rem 0 0; }
+  .intro { max-width:120ch; color:var(--muted); }
+
+  .rid { display:inline-block; margin-right:.35rem; border:1px solid #d5e6f2; border-radius:999px; background:#eef6fb; color:var(--blue); font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:.66rem; font-weight:700; letter-spacing:.02em; line-height:1.55; padding:0 .38rem; vertical-align:.04em; white-space:nowrap; }
+  h3 .rid, .ask h3 .rid { font-size:.62rem; }
+  .note .rid { margin-right:.3rem; }
+  code { font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:.8em; background:#eef6fb; border:1px solid #d5e6f2; color:var(--blue); border-radius:6px; padding:.08rem .38rem; white-space:nowrap; }
+
+  .asks { display:grid; gap:.45rem; margin-top:.65rem; }
+  .ask { display:grid; grid-template-columns:2rem minmax(0,1fr); gap:.6rem; border:1px solid var(--line); border-radius:11px; background:#fff; padding:.55rem .65rem; }
+  .ask__n { display:grid; place-items:center; width:2rem; height:2rem; border-radius:50%; background:linear-gradient(135deg,#0b3d70,#0f766e); color:#a5f3fc; font-size:.82rem; font-weight:800; font-variant-numeric:tabular-nums; }
+  .ask h3 { margin:0; font-size:.9rem; }
+  .ask p { margin:.22rem 0 0; color:var(--muted); font-size:.84rem; }
+  .ask .ask__t { margin:0; color:var(--ink); font-size:.87rem; line-height:1.5; }
+  .ask b, .ask strong { color:var(--ink); }
+
+  .note { margin:.55rem 0 0; border-left:3px solid #f59e0b; border-radius:0 8px 8px 0; background:#fffbeb; padding:.5rem .65rem; color:#78350f; font-size:.82rem; line-height:1.45; }
+  .note strong { color:#78350f; }
+
+  .lit { margin:.55rem 0 0; border-left:3px solid var(--cyan); border-radius:0 10px 10px 0; background:#f8fbff; padding:.1rem .85rem .55rem; }
+  .lit ul { margin:.5rem 0 0; padding-left:1.1rem; }
+  .lit li { color:var(--ink); font-size:.88rem; }
+  .lit li { margin:.28rem 0 0; }
+  .lit li:first-child { margin-top:.45rem; }
+  .lit li:last-child { margin-bottom:.35rem; }
+
+  .checks { list-style:none; display:grid; gap:.4rem; margin:.6rem 0 0; padding:0; }
+  .checks li { display:grid; grid-template-columns:1.15rem minmax(0,1fr); gap:.55rem; align-items:start; margin:0; border:1px solid var(--line); border-radius:9px; background:#fff; padding:.5rem .65rem; }
+  .checks .box { width:1.05rem; height:1.05rem; margin-top:.16rem; border:1.5px solid #9fb6d0; border-radius:5px; background:#f8fbff; }
+  .checks .txt { color:var(--ink); font-size:.86rem; line-height:1.45; }
+
+  .footer { margin-top:.45rem; border-radius:10px; background:var(--navy); padding:.7rem; color:#dbeafe; text-align:center; font-size:.82rem; }
+  .footer p { margin:0; font-size:.82rem; line-height:1.45; }
+  .footer a { color:#a5f3fc; font-weight:800; text-decoration:none; }
+
+  @media (min-width:981px) { .quick { display:none; } }
+  @media (max-width:980px) {
+    .doc-shell { grid-template-columns:minmax(0,1fr); }
+    .doc-rail { display:none; }
+    .quick { display:flex; }
+  }
+  @media (max-width:620px) {
+    html { font-size:16px; }
+    .page { width:calc(100% - .8rem); }
+    .masthead { flex-direction:column; align-items:stretch; }
+    .back { justify-content:center; }
+    .ask { grid-template-columns:1fr; }
+    .ask__n { width:1.7rem; height:1.7rem; font-size:.75rem; }
+    .lit { padding:.1rem .6rem .5rem; }
+    code { white-space:normal; }
+  }
+  @media print {
+    body { background:#fff; }
+    .masthead, .quick, .doc-rail, .checks .box { display:none; }
+    .doc-shell { display:block; }
+    .hero { box-shadow:none; }
+    section { break-inside:avoid; box-shadow:none; }
+    .page { width:100%; padding:0; }
+  }
+/* --- añadidos para las páginas de análisis y diseño --- */
+  .uml { margin:.65rem 0 0; padding:.55rem .6rem .5rem; border:1px solid var(--line); border-radius:11px;
+    background:linear-gradient(180deg,#fbfdff,#f4f9fd); overflow-x:auto; }
+  .uml svg { display:block; width:100%; height:auto; min-width:900px; }
+  .uml__cap { display:flex; justify-content:space-between; gap:.6rem; flex-wrap:wrap; margin:.45rem .15rem 0; color:var(--muted); font-size:.76rem; line-height:1.4; }
+  .uml__cap b { color:var(--blue); }
+  .uml__cap span { max-width:75ch; }
+
+  .table-wrap { margin:.6rem 0 0; overflow-x:auto; border:1px solid var(--line); border-radius:11px; background:#fff; }
+  table { width:100%; border-collapse:collapse; }
+  th { padding:.5rem .6rem; border-bottom:1px solid var(--line); background:#f2f8fd; color:var(--blue); font-size:.66rem; font-weight:800; letter-spacing:.08em; text-align:left; text-transform:uppercase; vertical-align:bottom; white-space:nowrap; }
+  td { padding:.5rem .6rem; border-bottom:1px solid #e8eff7; color:#2b3d53; font-size:.8rem; line-height:1.45; vertical-align:top; }
+  tr:last-child td { border-bottom:none; }
+  td code { white-space:nowrap; }
+  td .rid { margin-right:0; }
+  .table-wrap table.compact td, .table-wrap table.compact th { padding:.38rem .5rem; }
+  table.matrix td, table.matrix th { text-align:center; }
+  table.matrix td:first-child, table.matrix th:first-child { text-align:left; }
+  table.matrix td:first-child { font-weight:700; color:var(--ink); }
+  .mark { display:inline-block; min-width:1.15rem; border-radius:5px; background:#e8f4fb; color:var(--blue); font-size:.68rem; font-weight:800; line-height:1.5; padding:0 .22rem; }
+  .mark--soft { background:#f1f5f9; color:#64748b; }
+  .yes { color:#047857; font-weight:800; }
+
+  .grid-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(14.5rem,1fr)); gap:.5rem; margin-top:.65rem; }
+  .mini { border:1px solid var(--line); border-radius:11px; background:#fff; padding:.55rem .65rem .6rem; }
+  .mini h4 { margin:0; font-size:.66rem; letter-spacing:.09em; }
+  .mini .big { display:block; margin-top:.15rem; color:var(--ink); font-size:.9rem; font-weight:700; line-height:1.3; }
+  .mini p { margin:.3rem 0 0; color:var(--muted); font-size:.8rem; line-height:1.45; }
+  .dot { display:inline-block; width:.68rem; height:.68rem; margin-right:.32rem; border:1px solid rgba(9,30,66,.14); border-radius:3px; vertical-align:-.03rem; }
+
+  .steps-n { display:grid; gap:.4rem; margin-top:.6rem; }
+  .step-n { display:grid; grid-template-columns:1.55rem minmax(0,1fr); gap:.55rem; align-items:start; border:1px solid var(--line); border-radius:10px; background:#fff; padding:.45rem .6rem; }
+  .step-n .n { display:grid; place-items:center; width:1.55rem; height:1.55rem; border-radius:50%; background:linear-gradient(135deg,#0b3d70,#0f766e); color:#a5f3fc; font-size:.72rem; font-weight:800; }
+  .step-n p { margin:0; color:var(--ink); font-size:.84rem; line-height:1.45; }
+
+  pre.sql { margin:.6rem 0 0; overflow-x:auto; border:1px solid #0b2a4a; border-radius:11px; background:#0b2a4a; padding:.6rem .8rem; color:#dbeafe; font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:.74rem; line-height:1.6; }
+  pre.sql .c { color:#7cc4e8; }
+  pre.sql .k { color:#a5f3fc; font-weight:700; }
+  @media (max-width:620px) { .uml { padding:.4rem; } .uml svg { min-width:820px; } }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="masthead">
+    <span class="brand"><span>Prueba técnica · Líder Técnico Java · Análisis y diseño</span></span>
+    <span class="links">
+      <a class="back" href="index.html">← Volver al índice</a> <a class="back" href="diagrama-de-estados.html">← Diagrama de estados</a>
+    </span>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">Análisis y diseño · UML · Modelo de datos</p>
+    <h1>Modelo de datos: tres tablas, dos bases y una relación lógica</h1>
+    <p class="lead">Tres tablas repartidas en dos bases PostgreSQL: <code>producto</code> en MS Productos, y <code>solicitud</code> y <code>evento_procesado</code> en MS Solicitudes. Cada tabla con sus columnas, tipos, clave primaria, índices y restricciones. Entre las dos bases no hay claves foráneas: la relación es lógica y la sostienen el código del producto y la instantánea que guarda la solicitud.</p>
+    <p class="notice"><strong>Del PDF al diagrama:</strong> DIA-02 pide «las tablas de cada microservicio y sus relaciones» y RT-02 una base por microservicio con scripts versionados; de ahí salen las tres figuras. RN-01, RN-05, SOL-01, PRD-01 y PA-04 son las reglas que se ven en el esquema.</p><p class="notice">Los diagramas están en SVG dentro de la página: se pueden ampliar y exportar sin perder calidad.</p>
+    <span class="badge">3 tablas</span><span class="badge">2 bases PostgreSQL</span><span class="badge">DIA-02 · RT-02</span><span class="badge">RN-05 · índice parcial</span>
+  </section>
+
+  <div class="doc-shell">
+    <aside class="doc-rail" aria-label="Índice de la página">
+      <div class="doc-rail__inner">
+        <p class="doc-rail__title">Contenido</p>
+        <nav class="doc-rail__nav">
+          <span class="doc-rail__group">Empezar</span>
+          <a href="#como-leer">Cómo leer el modelo</a>
+          <span class="doc-rail__group">Tablas</span>
+          <a href="#productos">1 · producto</a>
+          <a href="#solicitudes">2 · solicitud y evento_procesado</a>
+          <a href="#relaciones">3 · La relación entre bases</a>
+          <span class="doc-rail__group">Referencia</span>
+          <a href="#indices">Índices y restricciones</a>
+          <a href="#rn-05">RN-05 en la práctica</a>
+          <a href="#trazabilidad">Trazabilidad</a>
+          <a href="#decisiones">Decisiones y límites</a>
+        </nav>
+        <p class="doc-rail__foot">Análisis y diseño · Modelo de datos<br>3 tablas · 2 bases PostgreSQL<br>DIA-02 · RT-02 · RN-05</p>
+      </div>
+    </aside>
+
+    <div class="doc-main">
+
+      <nav class="quick" aria-label="Índice de la página">
+        <a href="#como-leer">Cómo leer el modelo</a>
+        <a href="#productos">1 · producto</a>
+        <a href="#solicitudes">2 · solicitud y evento_procesado</a>
+        <a href="#relaciones">3 · La relación entre bases</a>
+        <a href="#indices">Índices y restricciones</a>
+        <a href="#rn-05">RN-05 en la práctica</a>
+        <a href="#trazabilidad">Trazabilidad</a>
+        <a href="#decisiones">Decisiones y límites</a>
+      </nav>
+
+
+      <section id="como-leer">
+        <h2>Cómo leer este modelo de datos</h2>
+        <p>Cada microservicio es dueño de su base (RT-02): MS Productos guarda el catálogo y MS Solicitudes guarda las solicitudes y la bitácora de eventos consumidos. El modelo entero cabe en tres figuras.</p>
+        <div class="grid-cards">
+          <div class="mini"><h4>Figura 1</h4><span class="big">producto</span><p>La tabla del catálogo: 12 columnas, código único e inmutable y las reglas de tasa, monto y moneda como CHECK.</p></div>
+          <div class="mini"><h4>Figura 2</h4><span class="big">solicitud y evento_procesado</span><p>La solicitud con la instantánea del producto, el índice único parcial de RN-05 y la bitácora de idempotencia.</p></div>
+          <div class="mini"><h4>Figura 3</h4><span class="big">La relación</span><p>Las dos bases frente a frente: qué apunta a qué sin clave foránea y por qué.</p></div>
+        </div>
+        <div class="lit">
+          <ul>
+            <li><strong>Cabecera oscura:</strong> el nombre de la tabla y, a la derecha, el microservicio dueño. La figura 3 añade el contenedor de la base de datos.</li>
+            <li><strong>Cada fila es una columna:</strong> la marca a la izquierda, el nombre en la base y el tipo PostgreSQL a la derecha. Si el tipo no lleva <code>NULL</code>, la columna es NOT NULL; en todo el modelo solo <code>motivo_rechazo</code> admite NULL.</li>
+            <li><strong>Marcas:</strong> <span class="mark">PK</span> clave primaria, <span class="mark">UQ</span> valor único, <span class="mark">UX</span> índice único parcial, <span class="mark">LOG</span> referencia lógica a la otra base (no hay FK), <span class="mark">IX</span> índice y <span class="mark">CK</span> restricción CHECK.</li>
+            <li><strong>El compartimento inferior</strong> lista índices y restricciones con su nombre real: es lo que se escribe en la migración Flyway.</li>
+            <li><strong>Los nombres de columna son los de la base</strong> (snake_case). En las tablas de cada sección está, al lado, el atributo del <a href="diagrama-de-clases.html">diagrama de clases</a> al que corresponden.</li>
+          </ul>
+        </div>
+        <div class="note"><strong>Motor y migraciones (RT-02):</strong> PostgreSQL en las dos bases; el esquema lo versiona Flyway con una carpeta <code>db/migration</code> por microservicio. <code>V1</code> crea las tablas y <code>V2</code> añade el índice único parcial de RN-05 en MS Solicitudes. Los tipos son los de PostgreSQL: <code>uuid</code>, <code>varchar</code>, <code>numeric</code>, <code>boolean</code>, <code>timestamptz</code> y <code>bigint</code>.</div>
+      </section>
+
+
+      <section id="productos">
+        <h2>Figura 1 · La tabla <code>producto</code> (MS Productos)</h2>
+        <p>El catálogo entero vive en una tabla. Las doce columnas salen de los atributos de <code>Producto</code> en el <a href="diagrama-de-clases.html#dominio-productos">diagrama 1 de clases</a>: la identidad, los datos que se registran en PRD-01, el estado y las tres columnas de control.</p>
+        <figure class="uml"><svg class="uml__svg" viewBox="0 0 1200 708" role="img" aria-label="Tabla producto del microservicio de productos: columnas, tipos, clave primaria, unica y restricciones" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" shape-rendering="geometricPrecision">
+<defs>
+<linearGradient id="er1-gent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a3565"/><stop offset="1" stop-color="#11608f"/></linearGradient>
+<linearGradient id="er1-gsvc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4c8a"/><stop offset="1" stop-color="#1565a8"/></linearGradient>
+<marker id="er1-open" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#4b6d92" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="er1-openblue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#0f4c8a" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="er1-openamber" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="er1-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10.5" markerHeight="10.5" orient="auto-start-reverse"><path d="M1.2,1 L11,6 L1.2,11 Z" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25" stroke-linejoin="round"/></marker>
+<marker id="er1-dia" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="8.4" markerHeight="8.4" orient="auto"><path d="M0,6 L5,1.4 L10,6 L5,10.6 Z" fill="#0f4c8a" stroke="#0f4c8a" stroke-width="1"/></marker>
+<marker id="er1-diaopen" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,6 L5,1.4 L10,6 L5,10.6 Z" fill="#ffffff" stroke="#4b6d92" stroke-width="1.2"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="708" fill="#ffffff"/>
+<text x="40" y="32" text-anchor="start" font-size="11.0" font-weight="700" fill="#0f4c8a">MS Productos · tabla producto</text>
+<text x="40" y="50" text-anchor="start" font-size="9.6" fill="#53647a">El catálogo en una sola tabla: el código es único e inmutable y el estado decide si el producto se puede editar o vender.</text>
+<g class="uml-table"><rect x="54" y="81" width="492" height="604.2" rx="9" fill="#0b2a4a" opacity=".07"/><rect x="52" y="78" width="492" height="604.2" rx="9" fill="#ffffff" stroke="#a9bdd4" stroke-width="1.15"/><path d="M61,78 H535 A9,9 0 0 1 544,87 V114.0 H52 V87 A9,9 0 0 1 61,78 Z" fill="url(#er1-gent)"/><text x="65" y="102.5" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="14.0" font-weight="700" fill="#ffffff">producto</text><text x="531" y="101.5" text-anchor="end" font-size="8.4" font-weight="700" letter-spacing=".1em" fill="#a5f3fc">MS Productos</text><text x="64" y="129.1" font-size="8.2" font-weight="800" letter-spacing=".09em" fill="#7c8fa5">IDENTIDAD</text><line x1="123.2" y1="126.0" x2="532" y2="126.0" stroke="#e3ebf4" stroke-width="1"/><rect x="62.0" y="138.3" width="26" height="13.4" rx="3.5" fill="#0b3d70" stroke="#0b3d70" stroke-width="1"/><text x="75.0" y="148.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#ffffff">PK</text><text x="98.0" y="149.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">id</text><text x="532" y="149.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">uuid</text><line x1="53" y1="156.0" x2="543" y2="156.0" stroke="#edf3f9" stroke-width="1"/><rect x="62.0" y="160.3" width="26" height="13.4" rx="3.5" fill="#dff3ee" stroke="#8ed3ba" stroke-width="1"/><text x="75.0" y="170.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#0f6b5c">UQ</text><text x="98.0" y="171.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">codigo</text><text x="532" y="171.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(20)</text><line x1="53" y1="178.0" x2="543" y2="178.0" stroke="#edf3f9" stroke-width="1"/><text x="64" y="189.1" font-size="8.2" font-weight="800" letter-spacing=".09em" fill="#7c8fa5">DATOS DEL PRODUCTO</text><line x1="172.4" y1="186.0" x2="532" y2="186.0" stroke="#e3ebf4" stroke-width="1"/><text x="98.0" y="209.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">nombre</text><text x="532" y="209.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(120)</text><line x1="53" y1="216.0" x2="543" y2="216.0" stroke="#edf3f9" stroke-width="1"/><text x="98.0" y="231.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">tipo</text><text x="532" y="231.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(20)</text><line x1="53" y1="238.0" x2="543" y2="238.0" stroke="#edf3f9" stroke-width="1"/><text x="98.0" y="253.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">descripcion</text><text x="532" y="253.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(500)</text><line x1="53" y1="260.0" x2="543" y2="260.0" stroke="#edf3f9" stroke-width="1"/><text x="98.0" y="275.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">tasa_anual</text><text x="532" y="275.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">numeric(5,2)</text><line x1="53" y1="282.0" x2="543" y2="282.0" stroke="#edf3f9" stroke-width="1"/><text x="98.0" y="297.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">monto_minimo</text><text x="532" y="297.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">numeric(19,2)</text><line x1="53" y1="304.0" x2="543" y2="304.0" stroke="#edf3f9" stroke-width="1"/><text x="98.0" y="319.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">moneda</text><text x="532" y="319.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(3)</text><line x1="53" y1="326.0" x2="543" y2="326.0" stroke="#edf3f9" stroke-width="1"/><text x="64" y="337.1" font-size="8.2" font-weight="800" letter-spacing=".09em" fill="#7c8fa5">ESTADO, AUDITORÍA Y BLOQUEO</text><line x1="221.7" y1="334.0" x2="532" y2="334.0" stroke="#e3ebf4" stroke-width="1"/><text x="98.0" y="357.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">estado</text><text x="532" y="357.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(10)</text><line x1="53" y1="364.0" x2="543" y2="364.0" stroke="#edf3f9" stroke-width="1"/><text x="98.0" y="379.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">creado_en</text><text x="532" y="379.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">timestamptz</text><line x1="53" y1="386.0" x2="543" y2="386.0" stroke="#edf3f9" stroke-width="1"/><text x="98.0" y="401.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">actualizado_en</text><text x="532" y="401.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">timestamptz</text><line x1="53" y1="408.0" x2="543" y2="408.0" stroke="#edf3f9" stroke-width="1"/><text x="98.0" y="423.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">version</text><text x="532" y="423.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">bigint</text><path d="M52,434.0 H544 V673.2 A9,9 0 0 1 535,682.2 H61 A9,9 0 0 1 52,673.2 Z" fill="#f6f9fd"/><line x1="52" y1="434.0" x2="544" y2="434.0" stroke="#a9bdd4" stroke-width="1.15"/><text x="65" y="448.8" font-size="8.2" font-weight="800" letter-spacing=".1em" fill="#0f4c8a">ÍNDICES Y RESTRICCIONES</text><rect x="64.0" y="455.7" width="26" height="13.4" rx="3.5" fill="#0b3d70" stroke="#0b3d70" stroke-width="1"/><text x="77.0" y="465.6" text-anchor="middle" font-size="8.2" font-weight="800" fill="#ffffff">PK</text><text x="96" y="466.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#0f3559"><tspan font-weight="700">producto_pkey</tspan><tspan fill="#53647a" font-size="9.9"> (id)</tspan></text><rect x="64.0" y="474.3" width="26" height="13.4" rx="3.5" fill="#dff3ee" stroke="#8ed3ba" stroke-width="1"/><text x="77.0" y="484.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#0f6b5c">UQ</text><text x="96" y="484.6" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#0f3559"><tspan font-weight="700">uq_producto_codigo</tspan><tspan fill="#53647a" font-size="9.9"> (codigo)</tspan></text><rect x="64.0" y="492.9" width="26" height="13.4" rx="3.5" fill="#eef2f7" stroke="#c3cfdc" stroke-width="1"/><text x="77.0" y="502.8" text-anchor="middle" font-size="8.2" font-weight="800" fill="#475569">CK</text><text x="96" y="503.2" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#0f3559"><tspan font-weight="700">ck_producto_tasa</tspan><tspan fill="#53647a" font-size="9.9"> tasa_anual BETWEEN 0 AND 100</tspan></text><rect x="64.0" y="511.5" width="26" height="13.4" rx="3.5" fill="#eef2f7" stroke="#c3cfdc" stroke-width="1"/><text x="77.0" y="521.4" text-anchor="middle" font-size="8.2" font-weight="800" fill="#475569">CK</text><text x="96" y="521.8" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#0f3559"><tspan font-weight="700">ck_producto_monto</tspan><tspan fill="#53647a" font-size="9.9"> monto_minimo &gt;= 0</tspan></text><rect x="64.0" y="530.1" width="26" height="13.4" rx="3.5" fill="#eef2f7" stroke="#c3cfdc" stroke-width="1"/><text x="77.0" y="540.0" text-anchor="middle" font-size="8.2" font-weight="800" fill="#475569">CK</text><text x="96" y="540.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" font-weight="700" fill="#0f3559">ck_producto_usd</text><text x="96" y="556.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.9" fill="#53647a">moneda &lt;&gt; &#x27;USD&#x27; OR</text><text x="96" y="571.6" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.9" fill="#53647a">tipo IN (&#x27;CUENTA_AHORROS&#x27;,&#x27;CDT&#x27;)</text><rect x="64.0" y="579.9" width="26" height="13.4" rx="3.5" fill="#eef2f7" stroke="#c3cfdc" stroke-width="1"/><text x="77.0" y="589.8" text-anchor="middle" font-size="8.2" font-weight="800" fill="#475569">CK</text><text x="96" y="590.2" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" font-weight="700" fill="#0f3559">ck_producto_tipo</text><text x="96" y="605.8" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.9" fill="#53647a">tipo IN (&#x27;CUENTA_AHORROS&#x27;,&#x27;CUENTA_CORRIENTE&#x27;,&#x27;CDT&#x27;,</text><text x="96" y="621.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.9" fill="#53647a">&#x27;TARJETA_CREDITO&#x27;,&#x27;CREDITO_CONSUMO&#x27;)</text><rect x="64.0" y="629.7" width="26" height="13.4" rx="3.5" fill="#eef2f7" stroke="#c3cfdc" stroke-width="1"/><text x="77.0" y="639.6" text-anchor="middle" font-size="8.2" font-weight="800" fill="#475569">CK</text><text x="96" y="640.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#0f3559"><tspan font-weight="700">ck_producto_moneda</tspan><tspan fill="#53647a" font-size="9.9"> moneda IN (&#x27;COP&#x27;,&#x27;USD&#x27;)</tspan></text><rect x="64.0" y="648.3" width="26" height="13.4" rx="3.5" fill="#eef2f7" stroke="#c3cfdc" stroke-width="1"/><text x="77.0" y="658.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#475569">CK</text><text x="96" y="658.6" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#0f3559"><tspan font-weight="700">ck_producto_estado</tspan><tspan fill="#53647a" font-size="9.9"> estado IN (&#x27;ACTIVO&#x27;,&#x27;INACTIVO&#x27;)</tspan></text></g>
+<g class="uml-note"><path d="M574,78 H1127 L1140,91 V170.8 H574 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1127,78 V91 H1140" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="583" y="94.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">RN-01 · CÓDIGO ÚNICO E INMUTABLE</text><text x="583" y="111.0" font-size="10.8" fill="#78350f">uq_producto_codigo es la última línea de defensa: si dos</text><text x="583" y="126.2" font-size="10.8" fill="#78350f">altas con el mismo código llegan a la vez, la segunda choca</text><text x="583" y="141.4" font-size="10.8" fill="#78350f">contra el índice y el handler responde 409. actualizar() no</text><text x="583" y="156.6" font-size="10.8" fill="#78350f">toca la columna codigo: el código no cambia nunca.</text></g>
+<g class="uml-note"><path d="M574,182.8 H1127 L1140,195.8 V290.8 H574 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1127,182.8 V195.8 H1140" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="583" y="198.8" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">RN-02 · RN-03 · LA REGLA TAMBIÉN EN LA BASE</text><text x="583" y="215.8" font-size="10.8" fill="#78350f">La tasa (de 0 a 100) y el monto (no negativo) se validan en</text><text x="583" y="231.0" font-size="10.8" fill="#78350f">el dominio y se repiten como CHECK. El CHECK no da el</text><text x="583" y="246.2" font-size="10.8" fill="#78350f">mensaje: impide que una migración o un script dejen una fila</text><text x="583" y="261.4" font-size="10.8" fill="#78350f">que el dominio nunca habría aceptado. Si la moneda es USD,</text><text x="583" y="276.6" font-size="10.8" fill="#78350f">el tipo solo puede ser CUENTA_AHORROS o CDT: ck_producto_usd.</text></g>
+<g class="uml-note"><path d="M574,302.8 H1127 L1140,315.8 V410.8 H574 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1127,302.8 V315.8 H1140" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="583" y="318.8" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">AUDITORÍA Y BLOQUEO OPTIMISTA</text><text x="583" y="335.8" font-size="10.8" fill="#78350f">creado_en y actualizado_en son timestamptz: un instante en</text><text x="583" y="351.0" font-size="10.8" fill="#78350f">UTC, el mismo que maneja Java con Instant.</text><text x="583" y="366.2" font-size="10.8" fill="#78350f">version es el @Version de JPA: cada UPDATE compara la versión</text><text x="583" y="381.4" font-size="10.8" fill="#78350f">y la incrementa. Dos administradores no se pisan: el que</text><text x="583" y="396.6" font-size="10.8" fill="#78350f">llega tarde recibe 409 (PRD-04).</text></g>
+<g class="uml-note"><path d="M574,422.8 H1127 L1140,435.8 V530.8 H574 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1127,422.8 V435.8 H1140" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="583" y="438.8" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">¿POR QUÉ NO HAY MÁS ÍNDICES?</text><text x="583" y="455.8" font-size="10.8" fill="#78350f">PRD-03 lista con filtros por tipo, estado y rango de tasa. Ese</text><text x="583" y="471.0" font-size="10.8" fill="#78350f">listado se sirve de la caché (PA-02) y el catálogo son decenas</text><text x="583" y="486.2" font-size="10.8" fill="#78350f">de filas: recorrer la tabla es más barato que otro índice. Si</text><text x="583" y="501.4" font-size="10.8" fill="#78350f">creciera, el primer candidato sería (estado, tipo, tasa_anual).</text><text x="583" y="516.6" font-size="10.8" fill="#78350f">La búsqueda por código ya la cubre uq_producto_codigo (RN-06).</text></g>
+</svg><figcaption class="uml__cap"><span><b>Diagrama 1.</b> La tabla <code>producto</code> del MS Productos: identidad, datos, estado y control, con sus índices y restricciones en el compartimento inferior.</span><span>DIA-02 · RT-02 · RN-01 … RN-03</span></figcaption></figure>
+        <div class="lit">
+          <ul>
+            <li><strong>Dos identidades.</strong> <code>id</code> (uuid) es la clave técnica que usan las claves y el evento; <code>codigo</code> (varchar(20)) es la clave de negocio: los endpoints y la relación con solicitudes van por el código (RN-01).</li>
+            <li><strong>El código no se toca.</strong> <code>actualizar(datos)</code> cambia nombre, tipo, descripción, tasa, monto, moneda y estado, nunca <code>codigo</code>. El UNIQUE es lo que impide que existan dos productos con el mismo.</li>
+            <li><strong>Los tres CHECK de negocio.</strong> Tasa entre 0 y 100 y monto no negativo (RN-02); USD solo en cuentas de ahorros o CDT (RN-03). Los CHECK de tipo, moneda y estado limitan los valores de las enumeraciones.</li>
+            <li><strong>Desactivar es un UPDATE, no un DELETE</strong> (PRD-05). La fila sigue con estado INACTIVO: por eso una solicitud vieja puede seguir nombrando el producto y la validación responde <code>PRODUCTO_INACTIVO</code>.</li>
+            <li><strong>Control.</strong> Las fechas son <code>timestamptz</code> y <code>version</code> es el <code>@Version</code> de JPA: el bloqueo optimista que convierte dos ediciones simultáneas en un 409 (PRD-04).</li>
+          </ul>
+        </div>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Columna</th><th>Atributo en el diagrama de clases</th><th>Tipo en Java</th><th>Regla o requisito</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>id</code></td><td><code>UUID</code></td><td>Clave primaria técnica (<code>producto_pkey</code>). La genera el servicio al registrar.</td></tr>
+<tr><td><code>codigo</code></td><td><code>codigo</code></td><td><code>CodigoProducto</code></td><td>RN-01: único (<code>uq_producto_codigo</code>) e inmutable.</td></tr>
+<tr><td><code>nombre</code></td><td><code>nombre</code></td><td><code>String</code></td><td>PRD-01; hasta 120 caracteres.</td></tr>
+<tr><td><code>tipo</code></td><td><code>tipo</code></td><td><code>TipoProducto</code></td><td>PRD-01: cuenta de ahorros, cuenta corriente, CDT, tarjeta de crédito o crédito de consumo.</td></tr>
+<tr><td><code>descripcion</code></td><td><code>descripcion</code></td><td><code>String</code></td><td>PRD-01: texto libre; hasta 500 caracteres.</td></tr>
+<tr><td><code>tasa_anual</code></td><td><code>tasaAnual</code></td><td><code>TasaInteres</code></td><td>RN-02: entre 0 % y 100 %, con dos decimales.</td></tr>
+<tr><td><code>monto_minimo</code></td><td><code>montoMinimo</code></td><td><code>Monto</code></td><td>RN-02: no negativo; <code>numeric(19,2)</code>.</td></tr>
+<tr><td><code>moneda</code></td><td><code>moneda</code></td><td><code>Moneda</code></td><td>COP o USD. Si es USD, el tipo solo puede ser cuenta de ahorros o CDT (RN-03).</td></tr>
+<tr><td><code>estado</code></td><td><code>estado</code></td><td><code>EstadoProducto</code></td><td>ACTIVO o INACTIVO; desactivar no borra la fila (PRD-05).</td></tr>
+<tr><td><code>creado_en</code></td><td><code>creadoEn</code></td><td><code>Instant</code></td><td>Se fija al registrar (PRD-01).</td></tr>
+<tr><td><code>actualizado_en</code></td><td><code>actualizadoEn</code></td><td><code>Instant</code></td><td>Se renueva en cada actualización (PRD-01, PRD-04).</td></tr>
+<tr><td><code>version</code></td><td><code>version</code></td><td><code>long</code></td><td><code>@Version</code>: bloqueo optimista (PRD-04).</td></tr>
+</tbody></table></div>
+      </section>
+
+
+      <section id="solicitudes">
+        <h2>Figura 2 · Las tablas <code>solicitud</code> y <code>evento_procesado</code> (MS Solicitudes)</h2>
+        <p>La base de solicitudes tiene dos tablas que no se hablan entre sí por clave foránea. <code>solicitud</code> guarda el agregado completo, incluida la instantánea de lo que el catálogo respondió, y <code>evento_procesado</code> guarda un id por evento consumido: es lo que hace idempotente al consumidor (PA-04).</p>
+        <figure class="uml"><svg class="uml__svg" viewBox="0 0 1200 802" role="img" aria-label="Tablas solicitud y evento_procesado del microservicio de solicitudes: columnas, tipos, indices y restricciones" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" shape-rendering="geometricPrecision">
+<defs>
+<linearGradient id="er2-gent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a3565"/><stop offset="1" stop-color="#11608f"/></linearGradient>
+<linearGradient id="er2-gsvc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4c8a"/><stop offset="1" stop-color="#1565a8"/></linearGradient>
+<marker id="er2-open" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#4b6d92" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="er2-openblue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#0f4c8a" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="er2-openamber" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="er2-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10.5" markerHeight="10.5" orient="auto-start-reverse"><path d="M1.2,1 L11,6 L1.2,11 Z" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25" stroke-linejoin="round"/></marker>
+<marker id="er2-dia" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="8.4" markerHeight="8.4" orient="auto"><path d="M0,6 L5,1.4 L10,6 L5,10.6 Z" fill="#0f4c8a" stroke="#0f4c8a" stroke-width="1"/></marker>
+<marker id="er2-diaopen" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,6 L5,1.4 L10,6 L5,10.6 Z" fill="#ffffff" stroke="#4b6d92" stroke-width="1.2"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="802" fill="#ffffff"/>
+<text x="40" y="32" text-anchor="start" font-size="11.0" font-weight="700" fill="#0f4c8a">MS Solicitudes · tablas solicitud y evento_procesado</text>
+<text x="40" y="50" text-anchor="start" font-size="9.6" fill="#53647a">Una fila por solicitud, con la instantánea del producto consultado; una fila por evento consumido, para no procesarlo dos veces.</text>
+<g class="uml-table"><rect x="46" y="81" width="540" height="698.8" rx="9" fill="#0b2a4a" opacity=".07"/><rect x="44" y="78" width="540" height="698.8" rx="9" fill="#ffffff" stroke="#a9bdd4" stroke-width="1.15"/><path d="M53,78 H575 A9,9 0 0 1 584,87 V114.0 H44 V87 A9,9 0 0 1 53,78 Z" fill="url(#er2-gent)"/><text x="57" y="102.5" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="14.0" font-weight="700" fill="#ffffff">solicitud</text><text x="571" y="101.5" text-anchor="end" font-size="8.4" font-weight="700" letter-spacing=".1em" fill="#a5f3fc">MS Solicitudes</text><text x="56" y="129.1" font-size="8.2" font-weight="800" letter-spacing=".09em" fill="#7c8fa5">IDENTIDAD Y DATOS</text><line x1="159.0" y1="126.0" x2="572" y2="126.0" stroke="#e3ebf4" stroke-width="1"/><rect x="54.0" y="138.3" width="26" height="13.4" rx="3.5" fill="#0b3d70" stroke="#0b3d70" stroke-width="1"/><text x="67.0" y="148.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#ffffff">PK</text><text x="90.0" y="149.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">id</text><text x="572" y="149.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">uuid</text><line x1="45" y1="156.0" x2="583" y2="156.0" stroke="#edf3f9" stroke-width="1"/><text x="90.0" y="171.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">documento</text><text x="572" y="171.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(20)</text><line x1="45" y1="178.0" x2="583" y2="178.0" stroke="#edf3f9" stroke-width="1"/><rect x="54.0" y="182.3" width="26" height="13.4" rx="3.5" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1"/><text x="67.0" y="192.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#5b21b6">LOG</text><text x="90.0" y="193.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">codigo_producto</text><text x="572" y="193.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(20)</text><line x1="45" y1="200.0" x2="583" y2="200.0" stroke="#edf3f9" stroke-width="1"/><text x="90.0" y="215.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">monto_inicial</text><text x="572" y="215.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">numeric(19,2)</text><line x1="45" y1="222.0" x2="583" y2="222.0" stroke="#edf3f9" stroke-width="1"/><text x="90.0" y="237.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">moneda</text><text x="572" y="237.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(3)</text><line x1="45" y1="244.0" x2="583" y2="244.0" stroke="#edf3f9" stroke-width="1"/><text x="56" y="255.1" font-size="8.2" font-weight="800" letter-spacing=".09em" fill="#7c8fa5">ESTADO</text><line x1="98.8" y1="252.0" x2="572" y2="252.0" stroke="#e3ebf4" stroke-width="1"/><text x="90.0" y="275.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">estado</text><text x="572" y="275.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(10)</text><line x1="45" y1="282.0" x2="583" y2="282.0" stroke="#edf3f9" stroke-width="1"/><text x="90.0" y="297.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">motivo_rechazo</text><text x="572" y="297.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2"><tspan fill="#6b7f95">varchar(32)</tspan><tspan fill="#a3b1c2"> NULL</tspan></text><line x1="45" y1="304.0" x2="583" y2="304.0" stroke="#edf3f9" stroke-width="1"/><text x="56" y="315.1" font-size="8.2" font-weight="800" letter-spacing=".09em" fill="#7c8fa5">INSTANTÁNEA · ProductoConsultado</text><line x1="241.0" y1="312.0" x2="572" y2="312.0" stroke="#e3ebf4" stroke-width="1"/><text x="90.0" y="335.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">producto_nombre</text><text x="572" y="335.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(120)</text><line x1="45" y1="342.0" x2="583" y2="342.0" stroke="#edf3f9" stroke-width="1"/><text x="90.0" y="357.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">producto_moneda</text><text x="572" y="357.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(3)</text><line x1="45" y1="364.0" x2="583" y2="364.0" stroke="#edf3f9" stroke-width="1"/><text x="90.0" y="379.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">producto_monto_minimo</text><text x="572" y="379.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">numeric(19,2)</text><line x1="45" y1="386.0" x2="583" y2="386.0" stroke="#edf3f9" stroke-width="1"/><text x="90.0" y="401.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">producto_tasa_anual</text><text x="572" y="401.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">numeric(5,2)</text><line x1="45" y1="408.0" x2="583" y2="408.0" stroke="#edf3f9" stroke-width="1"/><text x="90.0" y="423.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">producto_activo</text><text x="572" y="423.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">boolean</text><line x1="45" y1="430.0" x2="583" y2="430.0" stroke="#edf3f9" stroke-width="1"/><text x="56" y="441.1" font-size="8.2" font-weight="800" letter-spacing=".09em" fill="#7c8fa5">AUDITORÍA Y BLOQUEO</text><line x1="169.9" y1="438.0" x2="572" y2="438.0" stroke="#e3ebf4" stroke-width="1"/><text x="90.0" y="461.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">creado_en</text><text x="572" y="461.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">timestamptz</text><line x1="45" y1="468.0" x2="583" y2="468.0" stroke="#edf3f9" stroke-width="1"/><text x="90.0" y="483.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">actualizado_en</text><text x="572" y="483.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">timestamptz</text><line x1="45" y1="490.0" x2="583" y2="490.0" stroke="#edf3f9" stroke-width="1"/><text x="90.0" y="505.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">version</text><text x="572" y="505.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">bigint</text><path d="M44,516.0 H584 V767.8 A9,9 0 0 1 575,776.8 H53 A9,9 0 0 1 44,767.8 Z" fill="#f6f9fd"/><line x1="44" y1="516.0" x2="584" y2="516.0" stroke="#a9bdd4" stroke-width="1.15"/><text x="57" y="530.8" font-size="8.2" font-weight="800" letter-spacing=".1em" fill="#0f4c8a">ÍNDICES Y RESTRICCIONES</text><rect x="56.0" y="537.7" width="26" height="13.4" rx="3.5" fill="#0b3d70" stroke="#0b3d70" stroke-width="1"/><text x="69.0" y="547.6" text-anchor="middle" font-size="8.2" font-weight="800" fill="#ffffff">PK</text><text x="88" y="548.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#0f3559"><tspan font-weight="700">solicitud_pkey</tspan><tspan fill="#53647a" font-size="9.9"> (id)</tspan></text><rect x="56.0" y="556.3" width="26" height="13.4" rx="3.5" fill="#ffe8c2" stroke="#e0b982" stroke-width="1"/><text x="69.0" y="566.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#8a4a06">UX</text><text x="88" y="566.6" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" font-weight="700" fill="#0f3559">ux_solicitud_pendiente</text><text x="88" y="582.2" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.9" fill="#53647a">(documento, codigo_producto)</text><text x="88" y="597.8" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.9" fill="#53647a">WHERE estado = &#x27;PENDIENTE&#x27;</text><rect x="56.0" y="606.1" width="26" height="13.4" rx="3.5" fill="#e8f2fb" stroke="#bcd6ec" stroke-width="1"/><text x="69.0" y="616.0" text-anchor="middle" font-size="8.2" font-weight="800" fill="#0f4c8a">IX</text><text x="88" y="616.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#0f3559"><tspan font-weight="700">ix_solicitud_documento</tspan><tspan fill="#53647a" font-size="9.9"> (documento, creado_en DESC)</tspan></text><rect x="56.0" y="624.7" width="26" height="13.4" rx="3.5" fill="#e8f2fb" stroke="#bcd6ec" stroke-width="1"/><text x="69.0" y="634.6" text-anchor="middle" font-size="8.2" font-weight="800" fill="#0f4c8a">IX</text><text x="88" y="635.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" font-weight="700" fill="#0f3559">ix_solicitud_producto</text><text x="88" y="650.6" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.9" fill="#53647a">(codigo_producto)</text><text x="88" y="666.2" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.9" fill="#53647a">WHERE estado = &#x27;PENDIENTE&#x27;</text><rect x="56.0" y="674.5" width="26" height="13.4" rx="3.5" fill="#eef2f7" stroke="#c3cfdc" stroke-width="1"/><text x="69.0" y="684.4" text-anchor="middle" font-size="8.2" font-weight="800" fill="#475569">CK</text><text x="88" y="684.8" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" font-weight="700" fill="#0f3559">ck_solicitud_motivo</text><text x="88" y="700.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.9" fill="#53647a">(estado = &#x27;RECHAZADA&#x27;) =</text><text x="88" y="716.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.9" fill="#53647a">(motivo_rechazo IS NOT NULL)</text><rect x="56.0" y="724.3" width="26" height="13.4" rx="3.5" fill="#eef2f7" stroke="#c3cfdc" stroke-width="1"/><text x="69.0" y="734.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#475569">CK</text><text x="88" y="734.6" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#0f3559"><tspan font-weight="700">ck_solicitud_estado</tspan><tspan fill="#53647a" font-size="9.9"> estado IN (&#x27;PENDIENTE&#x27;,&#x27;APROBADA&#x27;,&#x27;RECHAZADA&#x27;)</tspan></text><rect x="56.0" y="742.9" width="26" height="13.4" rx="3.5" fill="#eef2f7" stroke="#c3cfdc" stroke-width="1"/><text x="69.0" y="752.8" text-anchor="middle" font-size="8.2" font-weight="800" fill="#475569">CK</text><text x="88" y="753.2" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#0f3559"><tspan font-weight="700">ck_solicitud_moneda</tspan><tspan fill="#53647a" font-size="9.9"> moneda IN (&#x27;COP&#x27;,&#x27;USD&#x27;)</tspan></text></g>
+<g class="uml-table"><rect x="608" y="81" width="352" height="165.6" rx="9" fill="#0b2a4a" opacity=".07"/><rect x="606" y="78" width="352" height="165.6" rx="9" fill="#ffffff" stroke="#a9bdd4" stroke-width="1.15"/><path d="M615,78 H949 A9,9 0 0 1 958,87 V114.0 H606 V87 A9,9 0 0 1 615,78 Z" fill="url(#er2-gent)"/><text x="619" y="102.5" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="14.0" font-weight="700" fill="#ffffff">evento_procesado</text><text x="945" y="101.5" text-anchor="end" font-size="8.4" font-weight="700" letter-spacing=".1em" fill="#a5f3fc">MS Solicitudes</text><rect x="616.0" y="122.3" width="26" height="13.4" rx="3.5" fill="#0b3d70" stroke="#0b3d70" stroke-width="1"/><text x="629.0" y="132.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#ffffff">PK</text><text x="652.0" y="133.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">evento_id</text><text x="946" y="133.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">uuid</text><line x1="607" y1="140.0" x2="957" y2="140.0" stroke="#edf3f9" stroke-width="1"/><rect x="616.0" y="144.3" width="26" height="13.4" rx="3.5" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1"/><text x="629.0" y="154.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#5b21b6">LOG</text><text x="652.0" y="155.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">producto_id</text><text x="946" y="155.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">uuid</text><line x1="607" y1="162.0" x2="957" y2="162.0" stroke="#edf3f9" stroke-width="1"/><text x="652.0" y="177.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">procesado_en</text><text x="946" y="177.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">timestamptz</text><path d="M606,188.0 H958 V234.6 A9,9 0 0 1 949,243.6 H615 A9,9 0 0 1 606,234.6 Z" fill="#f6f9fd"/><line x1="606" y1="188.0" x2="958" y2="188.0" stroke="#a9bdd4" stroke-width="1.15"/><text x="619" y="202.8" font-size="8.2" font-weight="800" letter-spacing=".1em" fill="#0f4c8a">ÍNDICES Y RESTRICCIONES</text><rect x="618.0" y="209.7" width="26" height="13.4" rx="3.5" fill="#0b3d70" stroke="#0b3d70" stroke-width="1"/><text x="631.0" y="219.6" text-anchor="middle" font-size="8.2" font-weight="800" fill="#ffffff">PK</text><text x="650" y="220.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#0f3559"><tspan font-weight="700">evento_procesado_pkey</tspan><tspan fill="#53647a" font-size="9.9"> (evento_id)</tspan></text></g>
+<g class="uml-note"><path d="M606,257.6 H1159 L1172,270.6 V365.6 H606 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1159,257.6 V270.6 H1172" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="615" y="273.6" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">RN-05 · ÍNDICE ÚNICO PARCIAL</text><text x="615" y="290.6" font-size="10.8" fill="#78350f">ux_solicitud_pendiente es UNIQUE sobre (documento, codigo_producto)</text><text x="615" y="305.8" font-size="10.8" fill="#78350f">solo para las filas con estado = &#x27;PENDIENTE&#x27;. Un cliente puede tener</text><text x="615" y="321.0" font-size="10.8" fill="#78350f">muchas solicitudes del mismo producto, pero solo una pendiente a la</text><text x="615" y="336.2" font-size="10.8" fill="#78350f">vez; las APROBADA y RECHAZADA quedan fuera del índice. La sección de</text><text x="615" y="351.4" font-size="10.8" fill="#78350f">RN-05 lo recorre con filas de ejemplo.</text></g>
+<g class="uml-note"><path d="M606,377.6 H1159 L1172,390.6 V470.40000000000003 H606 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1159,377.6 V390.6 H1172" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="615" y="393.6" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">LAS CERRADAS NO OCUPAN EL CUPO</text><text x="615" y="410.6" font-size="10.8" fill="#78350f">El WHERE es lo que separa RN-05 de un UNIQUE a secas: el mismo cliente</text><text x="615" y="425.8" font-size="10.8" fill="#78350f">puede volver a solicitar el producto después de un rechazo o de una</text><text x="615" y="441.0" font-size="10.8" fill="#78350f">aprobación, y ese caso legítimo no choca. Solo bloquea la segunda</text><text x="615" y="456.2" font-size="10.8" fill="#78350f">PENDIENTE del mismo documento y producto.</text></g>
+<g class="uml-note"><path d="M606,482.40000000000003 H1159 L1172,495.40000000000003 V590.4000000000001 H606 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1159,482.40000000000003 V495.40000000000003 H1172" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="615" y="498.4" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">LA INSTANTÁNEA, COLUMNA A COLUMNA</text><text x="615" y="515.4" font-size="10.8" fill="#78350f">producto_* copia lo que el catálogo respondió al crear o al revalidar:</text><text x="615" y="530.6" font-size="10.8" fill="#78350f">nombre, moneda, monto mínimo, tasa y si estaba activo. Es un @Embedded</text><text x="615" y="545.8" font-size="10.8" fill="#78350f">de ProductoConsultado, no una relación: si el producto cambia después,</text><text x="615" y="561.0" font-size="10.8" fill="#78350f">la solicitud no se mueve. El codigo del snapshot es codigo_producto:</text><text x="615" y="576.2" font-size="10.8" fill="#78350f">no se guarda dos veces; el mapper lo reconstruye al leer la fila.</text></g>
+<g class="uml-note"><path d="M606,602.4000000000001 H1159 L1172,615.4000000000001 V695.2 H606 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1159,602.4000000000001 V615.4000000000001 H1172" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="615" y="618.4" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">EVENTO_PROCESADO · PA-04</text><text x="615" y="635.4" font-size="10.8" fill="#78350f">Tres columnas: el id del evento (PK), el id del producto que traía el</text><text x="615" y="650.6" font-size="10.8" fill="#78350f">mensaje y el instante en que se procesó. El INSERT va en la misma</text><text x="615" y="665.8" font-size="10.8" fill="#78350f">transacción que el UPDATE de las pendientes: o quedan las dos cosas,</text><text x="615" y="681.0" font-size="10.8" fill="#78350f">o no queda ninguna.</text></g>
+</svg><figcaption class="uml__cap"><span><b>Diagrama 2.</b> Las tablas <code>solicitud</code> y <code>evento_procesado</code> del MS Solicitudes: la instantánea <code>ProductoConsultado</code> como columnas <code>producto_*</code> y el índice único parcial de RN-05.</span><span>DIA-02 · RN-05 · PA-04</span></figcaption></figure>
+        <div class="lit">
+          <ul>
+            <li><strong>Quince columnas.</strong> Las siete primeras son la solicitud (SOL-01): documento del cliente, código del producto, monto inicial, moneda, estado y motivo. Las cinco <code>producto_*</code> son la instantánea; las tres últimas, control.</li>
+            <li><strong>Una sola columna admite NULL:</strong> <code>motivo_rechazo</code>. <code>ck_solicitud_motivo</code> la ata al estado: hay motivo si y solo si el estado es RECHAZADA.</li>
+            <li><strong>La instantánea es un objeto de valor incrustado</strong> (<code>@Embedded</code>), no una relación. Copia nombre, moneda, monto mínimo, tasa y activo; el código no se duplica: <code>codigo_producto</code> es a la vez la referencia lógica y el código de <code>ProductoConsultado</code>.</li>
+            <li><strong>Tres columnas en <code>evento_procesado</code>:</strong> <code>evento_id</code> es la PK (el <code>eventoId</code> del diagrama de clases), <code>producto_id</code> el id que traía el mensaje y <code>procesado_en</code> el instante. El INSERT choca si el evento se repite.</li>
+            <li><strong>Dos índices además del único parcial:</strong> <code>ix_solicitud_documento</code> para listar por cliente (SOL-03) e <code>ix_solicitud_producto</code> para que el evento encuentre las pendientes de un producto (COM-02).</li>
+          </ul>
+        </div>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Columna</th><th>Atributo en el diagrama de clases</th><th>Tipo en Java</th><th>Regla o requisito</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>id</code></td><td><code>UUID</code></td><td>Clave primaria técnica (<code>solicitud_pkey</code>).</td></tr>
+<tr><td><code>documento</code></td><td><code>documentoCliente.numero</code></td><td><code>DocumentoCliente</code></td><td>SOL-01: número de documento del cliente.</td></tr>
+<tr><td><code>codigo_producto</code></td><td><code>codigoProducto</code></td><td><code>CodigoProducto</code></td><td>Referencia lógica a <code>producto.codigo</code> (sin FK). Es también el <code>codigo</code> de la instantánea.</td></tr>
+<tr><td><code>monto_inicial</code></td><td><code>montoInicial</code></td><td><code>Monto</code></td><td>SOL-01: el monto que pidió el cliente.</td></tr>
+<tr><td><code>moneda</code></td><td><code>moneda</code></td><td><code>Moneda</code></td><td>SOL-01: COP o USD.</td></tr>
+<tr><td><code>estado</code></td><td><code>estado</code></td><td><code>EstadoSolicitud</code></td><td>PENDIENTE, APROBADA o RECHAZADA.</td></tr>
+<tr><td><code>motivo_rechazo</code></td><td><code>motivoRechazo</code></td><td><code>MotivoRechazo</code></td><td>NULL salvo en RECHAZADA (<code>ck_solicitud_motivo</code>); cinco valores posibles.</td></tr>
+<tr><td><code>producto_nombre</code></td><td><code>producto.nombre</code></td><td><code>String</code></td><td>Instantánea: nombre que tenía el producto al consultarlo.</td></tr>
+<tr><td><code>producto_moneda</code></td><td><code>producto.moneda</code></td><td><code>String</code></td><td>Instantánea: moneda del producto.</td></tr>
+<tr><td><code>producto_monto_minimo</code></td><td><code>producto.montoMinimo</code></td><td><code>BigDecimal</code></td><td>Instantánea: monto mínimo del producto.</td></tr>
+<tr><td><code>producto_tasa_anual</code></td><td><code>producto.tasaAnual</code></td><td><code>BigDecimal</code></td><td>Instantánea: tasa anual del producto.</td></tr>
+<tr><td><code>producto_activo</code></td><td><code>producto.activo</code></td><td><code>boolean</code></td><td>Instantánea: si estaba activo cuando se consultó.</td></tr>
+<tr><td><code>creado_en</code></td><td><code>creadoEn</code></td><td><code>Instant</code></td><td>Se fija al crear la solicitud.</td></tr>
+<tr><td><code>actualizado_en</code></td><td><code>actualizadoEn</code></td><td><code>Instant</code></td><td>Se renueva al aprobar o al rechazar.</td></tr>
+<tr><td><code>version</code></td><td><code>version</code></td><td><code>long</code></td><td><code>@Version</code>: bloqueo optimista (aprobación y evento).</td></tr>
+</tbody></table></div>
+        <p>La bitácora de idempotencia es más corta: tres columnas y una sola clave.</p>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Columna</th><th>Atributo en el diagrama de clases</th><th>Tipo en Java</th><th>Regla o requisito</th></tr></thead>
+<tbody>
+<tr><td><code>evento_id</code></td><td><code>eventoId</code></td><td><code>UUID</code></td><td>Clave primaria. El id del evento; si el INSERT choca, el mensaje ya se procesó (PA-04).</td></tr>
+<tr><td><code>producto_id</code></td><td><code>productoId</code></td><td><code>UUID</code></td><td>Id del producto que traía el evento; referencia lógica, sin FK.</td></tr>
+<tr><td><code>procesado_en</code></td><td><code>procesadoEn</code></td><td><code>Instant</code></td><td>Instante en que se procesó, en la misma transacción del rechazo.</td></tr>
+</tbody></table></div>
+      </section>
+
+
+      <section id="relaciones">
+        <h2>Figura 3 · La relación entre las dos bases</h2>
+        <p>DIA-02 pide «las tablas de cada microservicio y sus relaciones», y RT-02 prohíbe compartir base. Con esas dos condiciones la relación no puede ser una clave foránea: es un contrato entre servicios. La figura pone las dos bases frente a frente.</p>
+        <figure class="uml"><svg class="uml__svg" viewBox="0 0 1200 731" role="img" aria-label="Relacion logica entre la base de datos de productos y la de solicitudes: una por microservicio, sin claves foraneas" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" shape-rendering="geometricPrecision">
+<defs>
+<linearGradient id="er3-gent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a3565"/><stop offset="1" stop-color="#11608f"/></linearGradient>
+<linearGradient id="er3-gsvc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4c8a"/><stop offset="1" stop-color="#1565a8"/></linearGradient>
+<marker id="er3-open" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#4b6d92" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="er3-openblue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#0f4c8a" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="er3-openamber" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse"><path d="M1.4,1.2 L9,5 L1.4,8.8" fill="none" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/></marker>
+<marker id="er3-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10.5" markerHeight="10.5" orient="auto-start-reverse"><path d="M1.2,1 L11,6 L1.2,11 Z" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.25" stroke-linejoin="round"/></marker>
+<marker id="er3-dia" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="8.4" markerHeight="8.4" orient="auto"><path d="M0,6 L5,1.4 L10,6 L5,10.6 Z" fill="#0f4c8a" stroke="#0f4c8a" stroke-width="1"/></marker>
+<marker id="er3-diaopen" viewBox="0 0 12 12" refX="0" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,6 L5,1.4 L10,6 L5,10.6 Z" fill="#ffffff" stroke="#4b6d92" stroke-width="1.2"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="731" fill="#ffffff"/>
+<text x="40" y="32" text-anchor="start" font-size="11.0" font-weight="700" fill="#0f4c8a">Relación entre las dos bases: una por microservicio (RT-02)</text>
+<text x="40" y="50" text-anchor="start" font-size="9.6" fill="#53647a">No hay claves foráneas entre servicios. La relación es lógica: el código del producto en la solicitud y la instantánea que esta guarda.</text>
+<g class="uml-db"><rect x="36" y="78" width="430" height="282.0" rx="13" fill="#fbfdff" stroke="#b9cde2" stroke-width="1.3"/><path d="M52,95 v11.5 a7,3.2 0 0 0 14,0 v-11.5" fill="#e8f2fb" stroke="#0f4c8a" stroke-width="1.2"/><ellipse cx="59" cy="95" rx="7" ry="3.2" fill="#dbe9f7" stroke="#0f4c8a" stroke-width="1.2"/><text x="76" y="103.5" font-size="11.6" font-weight="800" fill="#0f3559">Base de datos · ms_productos</text><text x="452" y="103.0" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="8.8" font-weight="700" letter-spacing=".06em" fill="#6b7f95">POSTGRESQL</text><line x1="37" y1="116" x2="465" y2="116" stroke="#dbe6f2" stroke-width="1.1"/></g>
+<g class="uml-db"><rect x="686" y="78" width="478" height="474.0" rx="13" fill="#fbfdff" stroke="#b9cde2" stroke-width="1.3"/><path d="M702,95 v11.5 a7,3.2 0 0 0 14,0 v-11.5" fill="#e8f2fb" stroke="#0f4c8a" stroke-width="1.2"/><ellipse cx="709" cy="95" rx="7" ry="3.2" fill="#dbe9f7" stroke="#0f4c8a" stroke-width="1.2"/><text x="726" y="103.5" font-size="11.6" font-weight="800" fill="#0f3559">Base de datos · ms_solicitudes</text><text x="1150" y="103.0" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="8.8" font-weight="700" letter-spacing=".06em" fill="#6b7f95">POSTGRESQL</text><line x1="687" y1="116" x2="1163" y2="116" stroke="#dbe6f2" stroke-width="1.1"/></g>
+<g class="uml-table"><rect x="56" y="131" width="394" height="198.0" rx="9" fill="#0b2a4a" opacity=".07"/><rect x="54" y="128" width="394" height="198.0" rx="9" fill="#ffffff" stroke="#a9bdd4" stroke-width="1.15"/><path d="M63,128 H439 A9,9 0 0 1 448,137 V164.0 H54 V137 A9,9 0 0 1 63,128 Z" fill="url(#er3-gent)"/><text x="67" y="152.5" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="14.0" font-weight="700" fill="#ffffff">producto</text><text x="435" y="151.5" text-anchor="end" font-size="8.4" font-weight="700" letter-spacing=".1em" fill="#a5f3fc">MS Productos</text><rect x="64.0" y="172.3" width="26" height="13.4" rx="3.5" fill="#0b3d70" stroke="#0b3d70" stroke-width="1"/><text x="77.0" y="182.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#ffffff">PK</text><text x="100.0" y="183.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">id</text><text x="436" y="183.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">uuid</text><line x1="55" y1="190.0" x2="447" y2="190.0" stroke="#edf3f9" stroke-width="1"/><rect x="64.0" y="194.3" width="26" height="13.4" rx="3.5" fill="#dff3ee" stroke="#8ed3ba" stroke-width="1"/><text x="77.0" y="204.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#0f6b5c">UQ</text><text x="100.0" y="205.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">codigo</text><text x="436" y="205.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(20)</text><line x1="55" y1="212.0" x2="447" y2="212.0" stroke="#edf3f9" stroke-width="1"/><text x="100.0" y="227.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">nombre</text><text x="436" y="227.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(120)</text><line x1="55" y1="234.0" x2="447" y2="234.0" stroke="#edf3f9" stroke-width="1"/><text x="100.0" y="249.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">moneda</text><text x="436" y="249.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(3)</text><line x1="55" y1="256.0" x2="447" y2="256.0" stroke="#edf3f9" stroke-width="1"/><text x="100.0" y="271.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">monto_minimo</text><text x="436" y="271.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">numeric(19,2)</text><line x1="55" y1="278.0" x2="447" y2="278.0" stroke="#edf3f9" stroke-width="1"/><text x="100.0" y="293.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">tasa_anual</text><text x="436" y="293.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">numeric(5,2)</text><line x1="55" y1="300.0" x2="447" y2="300.0" stroke="#edf3f9" stroke-width="1"/><text x="100.0" y="315.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">estado</text><text x="436" y="315.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(10)</text></g>
+<g class="uml-table"><rect x="706" y="131" width="442" height="264.0" rx="9" fill="#0b2a4a" opacity=".07"/><rect x="704" y="128" width="442" height="264.0" rx="9" fill="#ffffff" stroke="#a9bdd4" stroke-width="1.15"/><path d="M713,128 H1137 A9,9 0 0 1 1146,137 V164.0 H704 V137 A9,9 0 0 1 713,128 Z" fill="url(#er3-gent)"/><text x="717" y="152.5" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="14.0" font-weight="700" fill="#ffffff">solicitud</text><text x="1133" y="151.5" text-anchor="end" font-size="8.4" font-weight="700" letter-spacing=".1em" fill="#a5f3fc">MS Solicitudes</text><rect x="714.0" y="172.3" width="26" height="13.4" rx="3.5" fill="#0b3d70" stroke="#0b3d70" stroke-width="1"/><text x="727.0" y="182.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#ffffff">PK</text><text x="750.0" y="183.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">id</text><text x="1134" y="183.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">uuid</text><line x1="705" y1="190.0" x2="1145" y2="190.0" stroke="#edf3f9" stroke-width="1"/><text x="750.0" y="205.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">documento</text><text x="1134" y="205.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(20)</text><line x1="705" y1="212.0" x2="1145" y2="212.0" stroke="#edf3f9" stroke-width="1"/><rect x="714.0" y="216.3" width="26" height="13.4" rx="3.5" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1"/><text x="727.0" y="226.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#5b21b6">LOG</text><text x="750.0" y="227.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">codigo_producto</text><text x="1134" y="227.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(20)</text><line x1="705" y1="234.0" x2="1145" y2="234.0" stroke="#edf3f9" stroke-width="1"/><text x="750.0" y="249.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">estado</text><text x="1134" y="249.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(10)</text><line x1="705" y1="256.0" x2="1145" y2="256.0" stroke="#edf3f9" stroke-width="1"/><text x="750.0" y="271.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">motivo_rechazo</text><text x="1134" y="271.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2"><tspan fill="#6b7f95">varchar(32)</tspan><tspan fill="#a3b1c2"> NULL</tspan></text><line x1="705" y1="278.0" x2="1145" y2="278.0" stroke="#edf3f9" stroke-width="1"/><text x="750.0" y="293.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">producto_nombre</text><text x="1134" y="293.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(120)</text><line x1="705" y1="300.0" x2="1145" y2="300.0" stroke="#edf3f9" stroke-width="1"/><text x="750.0" y="315.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">producto_moneda</text><text x="1134" y="315.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">varchar(3)</text><line x1="705" y1="322.0" x2="1145" y2="322.0" stroke="#edf3f9" stroke-width="1"/><text x="750.0" y="337.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">producto_monto_minimo</text><text x="1134" y="337.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">numeric(19,2)</text><line x1="705" y1="344.0" x2="1145" y2="344.0" stroke="#edf3f9" stroke-width="1"/><text x="750.0" y="359.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">producto_tasa_anual</text><text x="1134" y="359.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">numeric(5,2)</text><line x1="705" y1="366.0" x2="1145" y2="366.0" stroke="#edf3f9" stroke-width="1"/><text x="750.0" y="381.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">producto_activo</text><text x="1134" y="381.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">boolean</text></g>
+<g class="uml-table"><rect x="706" y="411.0" width="442" height="110.0" rx="9" fill="#0b2a4a" opacity=".07"/><rect x="704" y="408.0" width="442" height="110.0" rx="9" fill="#ffffff" stroke="#a9bdd4" stroke-width="1.15"/><path d="M713,408.0 H1137 A9,9 0 0 1 1146,417.0 V444.0 H704 V417.0 A9,9 0 0 1 713,408.0 Z" fill="url(#er3-gent)"/><text x="717" y="432.5" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="14.0" font-weight="700" fill="#ffffff">evento_procesado</text><text x="1133" y="431.5" text-anchor="end" font-size="8.4" font-weight="700" letter-spacing=".1em" fill="#a5f3fc">MS Solicitudes</text><rect x="714.0" y="452.3" width="26" height="13.4" rx="3.5" fill="#0b3d70" stroke="#0b3d70" stroke-width="1"/><text x="727.0" y="462.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#ffffff">PK</text><text x="750.0" y="463.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">evento_id</text><text x="1134" y="463.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">uuid</text><line x1="705" y1="470.0" x2="1145" y2="470.0" stroke="#edf3f9" stroke-width="1"/><rect x="714.0" y="474.3" width="26" height="13.4" rx="3.5" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1"/><text x="727.0" y="484.2" text-anchor="middle" font-size="8.2" font-weight="800" fill="#5b21b6">LOG</text><text x="750.0" y="485.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">producto_id</text><text x="1134" y="485.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">uuid</text><line x1="705" y1="492.0" x2="1145" y2="492.0" stroke="#edf3f9" stroke-width="1"/><text x="750.0" y="507.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="11.2" fill="#0f3559">procesado_en</text><text x="1134" y="507.2" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.2" fill="#6b7f95">timestamptz</text></g>
+<text x="54" y="347.0" font-size="9.4" fill="#6b7f95">Columnas completas en la figura 1.</text>
+<text x="704" y="539.0" font-size="9.4" fill="#6b7f95">Columnas completas en la figura 2.</text>
+<path d="M461.0,202.1 L689.1,221.7" fill="none" stroke="#b45309" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/><line x1="460.3" y1="210.1" x2="461.6" y2="194.1" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/><line x1="689.1" y1="221.7" x2="704.0" y2="216.0" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/><line x1="689.1" y1="221.7" x2="704.0" y2="223.0" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/><line x1="689.1" y1="221.7" x2="704.0" y2="230.0" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>
+<rect x="501.4" y="167.5" width="149.1" height="17.5" rx="4" fill="#ffffff"/>
+<text x="576.0" y="180.0" text-anchor="middle" font-size="11.0" font-weight="700" fill="#8a4a06">relación lógica 1 : N</text>
+<rect x="475.9" y="184.1" width="200.1" height="15.9" rx="4" fill="#ffffff"/>
+<text x="576.0" y="195.0" text-anchor="middle" font-size="9.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" fill="#78350f">codigo_producto = producto.codigo</text>
+<rect x="519.8" y="226.3" width="112.4" height="15.7" rx="4" fill="#ffffff"/>
+<text x="576.0" y="237.0" text-anchor="middle" font-size="9.2" fill="#8a4a06">sin FK · sin cascada</text>
+<g class="uml-note"><path d="M36,378.0 H453 L466,391.0 V501.2 H36 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M453,378.0 V391.0 H466" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="45" y="394.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">POR QUÉ NO HAY CLAVES FORÁNEAS</text><text x="45" y="411.0" font-size="10.8" fill="#78350f">Una FK solo existe dentro de una base. Estas dos viven en</text><text x="45" y="426.2" font-size="10.8" fill="#78350f">servidores distintos (RT-02), así que una FK sería una</text><text x="45" y="441.4" font-size="10.8" fill="#78350f">dependencia que ataría los despliegues y rompería la</text><text x="45" y="456.6" font-size="10.8" fill="#78350f">autonomía del servicio. La relación se mantiene con el</text><text x="45" y="471.8" font-size="10.8" fill="#78350f">código y con la instantánea: si el producto cambia, la</text><text x="45" y="487.0" font-size="10.8" fill="#78350f">solicitud sigue leyendo lo que se consultó al crearla.</text></g>
+<rect x="36" y="513.2" width="430" height="116" rx="9" fill="#ffffff" stroke="#dbe6f2" stroke-width="1.1"/><text x="48" y="532.2" font-size="8.8" font-weight="800" letter-spacing=".1em" fill="#0f4c8a">LEYENDA</text><line x1="45" y1="547.7" x2="80" y2="547.7" stroke="#b45309" stroke-width="1.6" stroke-dasharray="6 4"/><line x1="51" y1="541.7" x2="51" y2="553.7" stroke="#b45309" stroke-width="1.6"/><text x="92" y="551.2" font-size="10.6" fill="#3d5068">relación lógica: la base no la impone</text><line x1="45" y1="568.7" x2="72" y2="568.7" stroke="#b45309" stroke-width="1.6"/><path d="M72,568.7 L80,562.7 M72,568.7 L80,568.7 M72,568.7 L80,574.7" fill="none" stroke="#b45309" stroke-width="1.6"/><text x="92" y="572.2" font-size="10.6" fill="#3d5068">lado «muchos»: un producto, muchas solicitudes</text><rect x="48.0" y="583.0" width="26" height="13.4" rx="3.5" fill="#0b3d70" stroke="#0b3d70" stroke-width="1"/><text x="61.0" y="592.9" text-anchor="middle" font-size="8.2" font-weight="800" fill="#ffffff">PK</text><text x="92" y="593.2" font-size="10.6" fill="#3d5068">clave primaria de la tabla</text><rect x="48.0" y="604.0" width="26" height="13.4" rx="3.5" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1"/><text x="61.0" y="613.9" text-anchor="middle" font-size="8.2" font-weight="800" fill="#5b21b6">LOG</text><text x="92" y="614.2" font-size="10.6" fill="#3d5068">referencia lógica: apunta a la otra base</text>
+<g class="uml-note"><path d="M36,645.2 H1143 L1156,658.2 V707.6 H36 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1143,645.2 V658.2 H1156" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="45" y="661.2" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">EL EVENTO NO ES UNA RELACIÓN, ES UN MENSAJE</text><text x="45" y="678.2" font-size="10.8" fill="#78350f">producto_id, en evento_procesado, es otra referencia lógica: el id (UUID) del producto que traía el evento ProductoDesactivado. No se dibuja una línea hasta producto.id porque</text><text x="45" y="693.4" font-size="10.8" fill="#78350f">cruzaría la tabla solicitud, y ninguna consulta la necesita: el consumidor rechaza por codigo_producto, que el mensaje también trae.</text></g>
+</svg><figcaption class="uml__cap"><span><b>Diagrama 3.</b> Las dos bases frente a frente: un producto tiene muchas solicitudes y la relación entre las dos tablas se dibuja discontinua porque ninguna clave foránea cruza de una base a la otra.</span><span>RT-02 · DIA-02</span></figcaption></figure>
+        <div class="lit">
+          <ul>
+            <li><strong>Un producto, muchas solicitudes.</strong> <code>solicitud.codigo_producto</code> apunta a <code>producto.codigo</code>; el lado «muchos» está en la solicitud. Como no hay FK, la integridad la mantienen la validación al crear o revalidar y la instantánea.</li>
+            <li><strong>La instantánea hace la solicitud autónoma.</strong> Aprobar revalida contra el catálogo, pero leer una solicitud o listarla no necesita llamar a MS Productos: lo que se mostró al cliente está en la fila (COM-03).</li>
+            <li><strong>Si el producto cambia, la solicitud no.</strong> El nombre, la moneda, la tasa o el monto mínimo que se copiaron al crear siguen ahí aunque el catálogo se actualice o desactive el producto.</li>
+            <li><strong><code>evento_procesado.producto_id</code> es otra referencia lógica:</strong> el id (UUID) del producto que traía el evento. Ninguna consulta lo une con <code>producto.id</code>; viaja para trazabilidad.</li>
+            <li><strong>El evento no es una relación de datos, es un mensaje.</strong> Sale del topic <code>productos.eventos</code> con id, codigoProducto, ocurridoEn y correlationId (<a href="diagrama-de-secuencia.html#evento">diagrama 4 de secuencia</a>). MS Solicitudes lo usa para cerrar las pendientes y anota el id en <code>evento_procesado</code>.</li>
+          </ul>
+        </div>
+      </section>
+
+
+      <section id="indices">
+        <h2>Índices y restricciones, uno por uno</h2>
+        <p>Todo lo que el motor hace cumplir está en el compartimento inferior de las figuras 1 y 2. Aquí está reunido con la operación que usa cada índice y el requisito que lo pide. Un índice que ninguna consulta usa es peso muerto: por eso son tan pocos.</p>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Nombre</th><th>Tabla</th><th>Definición en PostgreSQL</th><th>Qué operación lo usa</th><th>Requisito</th></tr></thead>
+<tbody>
+<tr><td><code>producto_pkey</code></td><td><code>producto</code></td><td><code>PRIMARY KEY (id)</code></td><td>Buscar un producto por id</td><td>—</td></tr>
+<tr><td><code>uq_producto_codigo</code></td><td><code>producto</code></td><td><code>UNIQUE (codigo)</code></td><td>Buscar por código, alta y actualización (PRD-02)</td><td><span class="rid">RN-01</span> <span class="rid">RN-06</span></td></tr>
+<tr><td><code>ck_producto_tasa</code></td><td><code>producto</code></td><td><code>CHECK (tasa_anual BETWEEN 0 AND 100)</code></td><td>INSERT y UPDATE de producto</td><td><span class="rid">RN-02</span></td></tr>
+<tr><td><code>ck_producto_monto</code></td><td><code>producto</code></td><td><code>CHECK (monto_minimo &gt;= 0)</code></td><td>INSERT y UPDATE de producto</td><td><span class="rid">RN-02</span></td></tr>
+<tr><td><code>ck_producto_usd</code></td><td><code>producto</code></td><td><code>CHECK (moneda &lt;&gt; 'USD' OR tipo IN ('CUENTA_AHORROS','CDT'))</code></td><td>INSERT y UPDATE de producto</td><td><span class="rid">RN-03</span></td></tr>
+<tr><td><code>ck_producto_tipo</code></td><td><code>producto</code></td><td><code>CHECK (tipo IN ('CUENTA_AHORROS','CUENTA_CORRIENTE',<br>'CDT','TARJETA_CREDITO','CREDITO_CONSUMO'))</code></td><td>Dominio de <code>TipoProducto</code></td><td><span class="rid">PRD-01</span></td></tr>
+<tr><td><code>ck_producto_moneda</code></td><td><code>producto</code></td><td><code>CHECK (moneda IN ('COP','USD'))</code></td><td>Dominio de <code>Moneda</code></td><td><span class="rid">PRD-01</span></td></tr>
+<tr><td><code>ck_producto_estado</code></td><td><code>producto</code></td><td><code>CHECK (estado IN ('ACTIVO','INACTIVO'))</code></td><td>Dominio de <code>EstadoProducto</code></td><td><span class="rid">PRD-01</span> <span class="rid">PRD-05</span></td></tr>
+<tr><td><code>solicitud_pkey</code></td><td><code>solicitud</code></td><td><code>PRIMARY KEY (id)</code></td><td>Aprobar, rechazar o consultar por id (SOL-02, SOL-03)</td><td>—</td></tr>
+<tr><td><code>ux_solicitud_pendiente</code></td><td><code>solicitud</code></td><td><code>UNIQUE (documento, codigo_producto) WHERE estado = 'PENDIENTE'</code></td><td>Crear: la segunda pendiente del mismo cliente y producto choca</td><td><span class="rid">RN-05</span></td></tr>
+<tr><td><code>ix_solicitud_documento</code></td><td><code>solicitud</code></td><td><code>(documento, creado_en DESC)</code></td><td>Listar las solicitudes de un cliente (SOL-03)</td><td><span class="rid">SOL-03</span></td></tr>
+<tr><td><code>ix_solicitud_producto</code></td><td><code>solicitud</code></td><td><code>(codigo_producto) WHERE estado = 'PENDIENTE'</code></td><td>El UPDATE de <code>rechazarPendientes</code> al consumir el evento</td><td><span class="rid">COM-02</span></td></tr>
+<tr><td><code>ck_solicitud_motivo</code></td><td><code>solicitud</code></td><td><code>CHECK ((estado = 'RECHAZADA') = (motivo_rechazo IS NOT NULL))</code></td><td>INSERT y UPDATE de solicitud</td><td><span class="rid">SOL-01</span></td></tr>
+<tr><td><code>ck_solicitud_estado</code></td><td><code>solicitud</code></td><td><code>CHECK (estado IN ('PENDIENTE','APROBADA','RECHAZADA'))</code></td><td>Dominio de <code>EstadoSolicitud</code></td><td><span class="rid">SOL-01</span></td></tr>
+<tr><td><code>ck_solicitud_moneda</code></td><td><code>solicitud</code></td><td><code>CHECK (moneda IN ('COP','USD'))</code></td><td>Dominio de <code>Moneda</code></td><td><span class="rid">SOL-01</span></td></tr>
+<tr><td><code>evento_procesado_pkey</code></td><td><code>evento_procesado</code></td><td><code>PRIMARY KEY (evento_id)</code></td><td><code>procesarUnaVez</code>: el INSERT repetido choca</td><td><span class="rid">PA-04</span></td></tr>
+</tbody></table></div>
+        <div class="note"><strong>Lo que no está y por qué:</strong> no hay índice suelto sobre <code>estado</code> ni sobre <code>codigo_producto</code>. La consulta del evento ya la cubre <code>ix_solicitud_producto</code> con su WHERE, la de RN-05 la cubre <code>ux_solicitud_pendiente</code>, y no hay claves foráneas que indexar porque no hay claves foráneas.</div>
+      </section>
+
+
+      <section id="rn-05">
+        <h2>RN-05 en la práctica: el índice único parcial</h2>
+        <p>RN-05 no dice «un cliente no puede repetir producto»: dice que no puede tener dos solicitudes <em>pendientes</em> del mismo producto. Un UNIQUE a secas sería más fácil de escribir y estaría mal: impediría volver a solicitar un producto después de un rechazo o de una aprobación. El WHERE del índice es la regla escrita en SQL.</p>
+        <p>Un CHECK no sirve aquí: mira una fila y no puede ver si existe otra del mismo cliente. El índice único parcial sí: solo indexa las filas que cumplen el WHERE y, entre esas, exige que el par <code>(documento, codigo_producto)</code> no se repita.</p>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Paso</th><th>Operación</th><th>Filas de ese cliente y ese producto</th><th>Índice único parcial</th><th>Respuesta</th></tr></thead>
+<tbody>
+<tr><td><strong>1</strong></td><td><code>POST /api/solicitudes con un monto por debajo del mínimo</code></td><td>S1 = RECHAZADA (<code>MONTO_INSUFICIENTE</code>)</td><td>No entra: el WHERE solo indexa PENDIENTE</td><td><strong>201</strong> Created</td></tr>
+<tr><td><strong>2</strong></td><td><code>POST /api/solicitudes con un monto válido</code></td><td>S1 RECHAZADA · S2 = PENDIENTE</td><td>S2 ocupa (1032456789, AHO-01); la rechazada no estorba</td><td><strong>201</strong> Created</td></tr>
+<tr><td><strong>3</strong></td><td><code>POST /api/solicitudes otra vez</code></td><td>S1 RECHAZADA · S2 PENDIENTE · se intenta S3</td><td>S3 choca con S2 → <code>23505</code></td><td><strong>409</strong> Conflict, sin crear fila</td></tr>
+<tr><td><strong>4</strong></td><td><code>POST /api/solicitudes/{S2}/aprobacion</code></td><td>S1 RECHAZADA · S2 = APROBADA</td><td>S2 sale del índice: su estado ya no es PENDIENTE</td><td><strong>200</strong> OK</td></tr>
+<tr><td><strong>5</strong></td><td><code>POST /api/solicitudes</code></td><td>S1 RECHAZADA · S2 APROBADA · S4 = PENDIENTE</td><td>S4 ocupa el cupo sin chocar</td><td><strong>201</strong> Created</td></tr>
+</tbody></table></div>
+        <div class="lit">
+          <ul>
+            <li><strong>El paso 3 es el que importa.</strong> <code>existePendiente(doc, codigo)</code> ya respondió <code>true</code> antes de llamar al catálogo y el servicio devuelve 409 con el mensaje claro (diagrama 2 de secuencia, rama A).</li>
+            <li><strong>Si dos peticiones idénticas pasan ese control a la vez,</strong> la que inserta segunda choca contra el índice: PostgreSQL responde <code>23505</code>, el repositorio lo traduce a <code>DataIntegrityViolationException</code> y el handler devuelve el mismo 409 sin crear fila. La base es la última línea de defensa; el servicio es el que explica.</li>
+            <li><strong>Las cerradas nunca ocuparon el cupo.</strong> APROBADA y RECHAZADA no están en el índice: aprobar una solicitud o rechazarla la libera sin tocar el índice.</li>
+          </ul>
+        </div>
+        <pre class="sql"><span class="c">-- ms-solicitudes · V1__crear_solicitud.sql</span>
+<span class="k">ALTER TABLE</span> solicitud <span class="k">ADD CONSTRAINT</span> ck_solicitud_motivo
+    <span class="k">CHECK</span> ((estado = 'RECHAZADA') = (motivo_rechazo <span class="k">IS NOT NULL</span>));
+
+<span class="c">-- ms-solicitudes · V2__indice_pendiente.sql</span>
+<span class="k">CREATE UNIQUE INDEX</span> ux_solicitud_pendiente
+    <span class="k">ON</span> solicitud (documento, codigo_producto)
+    <span class="k">WHERE</span> estado = 'PENDIENTE';</pre>
+      </section>
+
+
+      <section id="trazabilidad">
+        <h2>Trazabilidad: de requisito a tabla, índice o restricción</h2>
+        <p>Los requisitos que tocan la persistencia y dónde se cumplen. Los códigos son los del PDF; los nombres de tablas, columnas y restricciones son los de estas figuras.</p>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Requisito</th><th>Qué exige</th><th>Dónde se cumple</th><th>Figura</th></tr></thead>
+<tbody>
+<tr><td><strong>DIA-02</strong></td><td>Las tablas de cada microservicio y sus relaciones</td><td><code>producto</code>, <code>solicitud</code> y <code>evento_procesado</code>; relación lógica por código</td><td>1, 2 y 3</td></tr>
+<tr><td><strong>RT-02</strong></td><td>Una base por microservicio, con scripts versionados</td><td>Dos bases PostgreSQL (<code>ms_productos</code>, <code>ms_solicitudes</code>) y migraciones Flyway</td><td>3</td></tr>
+<tr><td><strong>RN-01</strong></td><td>Código único e inmutable</td><td><code>uq_producto_codigo</code>; <code>actualizar()</code> no escribe <code>codigo</code></td><td>1</td></tr>
+<tr><td><strong>RN-02</strong></td><td>Tasa entre 0 y 100; monto no negativo</td><td><code>ck_producto_tasa</code> y <code>ck_producto_monto</code>, además del validador del dominio</td><td>1</td></tr>
+<tr><td><strong>RN-03</strong></td><td>USD solo en cuentas de ahorros o CDT</td><td><code>ck_producto_usd</code></td><td>1</td></tr>
+<tr><td><strong>RN-04</strong></td><td>Un producto inactivo no se actualiza hasta reactivarse</td><td>No es una restricción de tabla: lo impide <code>validarActualizable()</code>; la base guarda <code>estado</code> y <code>version</code></td><td>1</td></tr>
+<tr><td><strong>RN-05</strong></td><td>Un cliente, una sola pendiente por producto</td><td><code>ux_solicitud_pendiente</code>, más <code>existePendiente</code> en el servicio</td><td>2</td></tr>
+<tr><td><strong>RN-06</strong></td><td>La consulta por código debe responder rápido</td><td><code>uq_producto_codigo</code> para la búsqueda y la caché de PA-02 delante</td><td>1</td></tr>
+<tr><td><strong>PRD-01</strong></td><td>Registrar producto con todos sus datos y fechas</td><td>Las columnas de <code>producto</code> y sus CHECK de dominio</td><td>1</td></tr>
+<tr><td><strong>PRD-02</strong></td><td>Consultar un producto por su código</td><td>Búsqueda por <code>codigo</code> sobre <code>uq_producto_codigo</code></td><td>1</td></tr>
+<tr><td><strong>PRD-03</strong></td><td>Listar con filtros y paginación</td><td>Sin índice propio: el listado sale de la caché; el candidato futuro sería (estado, tipo, tasa_anual)</td><td>1</td></tr>
+<tr><td><strong>PRD-04</strong></td><td>Actualizar un producto</td><td><code>actualizado_en</code> y <code>version</code>: el bloqueo optimista evita pisar cambios</td><td>1</td></tr>
+<tr><td><strong>PRD-05</strong></td><td>Desactivar sin borrar</td><td><code>estado</code> pasa a INACTIVO; la fila no se elimina</td><td>1</td></tr>
+<tr><td><strong>SOL-01</strong></td><td>Solicitud con documento, código, monto y moneda; pendiente o rechazada con motivo</td><td>Columnas de <code>solicitud</code> y <code>ck_solicitud_motivo</code></td><td>2</td></tr>
+<tr><td><strong>SOL-02</strong></td><td>Aprobar una solicitud pendiente</td><td>El UPDATE filtra <code>estado = 'PENDIENTE'</code> y compara <code>version</code>; el índice parcial usa ese mismo filtro</td><td>2</td></tr>
+<tr><td><strong>SOL-03</strong></td><td>Consultar por id y listar las de un cliente</td><td><code>solicitud_pkey</code> e <code>ix_solicitud_documento</code></td><td>2</td></tr>
+<tr><td><strong>COM-02</strong></td><td>Evento al desactivar un producto</td><td><code>ix_solicitud_producto</code> sirve al UPDATE de <code>rechazarPendientes</code></td><td>2</td></tr>
+<tr><td><strong>COM-03</strong></td><td>Respuesta clara si el catálogo no responde</td><td>La instantánea permite leer y listar solicitudes sin llamar al catálogo</td><td>2 y 3</td></tr>
+<tr><td><strong>PA-04</strong></td><td>Consumidor idempotente</td><td><code>evento_procesado</code> con <code>evento_id</code> como PK</td><td>2</td></tr>
+<tr><td><strong>RT-07</strong></td><td>Errores claros y códigos HTTP correctos</td><td>La violación de <code>uq_producto_codigo</code> o <code>ux_solicitud_pendiente</code> termina en un 409 con mensaje</td><td>1 y 2</td></tr>
+</tbody></table></div>
+      </section>
+
+
+      <section id="decisiones">
+        <h2>Decisiones y límites del modelo</h2>
+        <p>Lo que hay detrás de cada tabla, en el orden en que lo explicaría en la entrevista, y lo que dejé fuera a propósito.</p>
+        <div class="steps-n">
+          <div class="step-n"><span class="n">1</span><p><strong>Una base por servicio, sin claves foráneas (RT-02).</strong> MS Productos es dueño de <code>producto</code>; MS Solicitudes, de <code>solicitud</code> y <code>evento_procesado</code>. Ninguna tabla apunta a la otra base: sería una FK entre servidores distintos. La relación se mantiene por contrato: el código del producto y la instantánea.</p></div>
+          <div class="step-n"><span class="n">2</span><p><strong>UUID como clave técnica y el código como clave de negocio.</strong> El <code>id</code> (uuid) es estable, no depende del negocio y es lo que viaja en el evento; el <code>codigo</code> es lo que usan el negocio y los endpoints (RN-01) y lleva el UNIQUE. La relación entre servicios viaja por el código, no por el id.</p></div>
+          <div class="step-n"><span class="n">3</span><p><strong>La instantánea es un <code>@Embedded</code>, no una relación (COM-03).</strong> <code>solicitud</code> guarda cinco columnas <code>producto_*</code> con lo que el catálogo respondió. Así leer o listar una solicitud no depende de MS Productos, y la aprobación puede revalidar contra el catálogo sin perder lo que vio el cliente. El <code>codigo</code> de <code>ProductoConsultado</code> es <code>codigo_producto</code>: no se duplica.</p></div>
+          <div class="step-n"><span class="n">4</span><p><strong>RN-05 vive en un índice único parcial.</strong> <code>UNIQUE (documento, codigo_producto) WHERE estado = 'PENDIENTE'</code> es la regla escrita en SQL. No sustituye a <code>existePendiente</code>: la comprobación del servicio da el 409 con mensaje claro; el índice cierra la carrera entre dos peticiones. Un CHECK no podía hacerlo: no ve otras filas.</p></div>
+          <div class="step-n"><span class="n">5</span><p><strong>El motivo es parte del estado, no un texto suelto.</strong> <code>ck_solicitud_motivo</code> obliga a que haya motivo si y solo si el estado es RECHAZADA. Una solicitud rechazada sin motivo no entra en la tabla (SOL-01).</p></div>
+          <div class="step-n"><span class="n">6</span><p><strong>Los enums se guardan como texto.</strong> <code>@Enumerated(EnumType.STRING)</code> en JPA y varchar con CHECK en la base: se lee en cualquier consulta y añadir un valor es cambiar el enum y la restricción, no renumerar. Los importes y la tasa van en <code>numeric</code> y <code>BigDecimal</code>, nunca en <code>double</code>; las fechas, en <code>timestamptz</code>, que es lo que mapea <code>Instant</code>.</p></div>
+          <div class="step-n"><span class="n">7</span><p><strong>Concurrencia: <code>version</code> en las dos tablas.</strong> <code>solicitud</code> también lleva <code>version</code>: dos asesores aprobando a la vez, o el asesor y el evento de desactivación, compiten por la misma fila. El UPDATE compara la versión y la incrementa; el que llega tarde no pisa nada y recibe 409.</p></div>
+          <div class="step-n"><span class="n">8</span><p><strong>Lo que no añadí a propósito.</strong> No hay tabla de usuarios ni de asesores: la identidad y el rol llegan en el JWT (PA-06), y la solicitud no guarda quién aprobó; si se pidiera, sería una columna <code>aprobado_por</code>. No hay borrado lógico con <code>deleted_at</code>: desactivar es <code>estado = INACTIVO</code>. No hay outbox: la secuencia publica tras el commit, con el riesgo que allí se declara. Y <code>evento_procesado</code> no se purga: crece un registro por evento; si el volumen lo pidiera, se le añadiría retención por <code>procesado_en</code>.</p></div>
+          <div class="step-n"><span class="n">9</span><p><strong>Los límites numéricos son decisiones, no requisitos.</strong> <code>varchar(20)</code> para el código y el documento, <code>varchar(120)</code> para el nombre o <code>varchar(500)</code> para la descripción son tamaños de diseño: se cambian en la migración sin tocar el dominio. <code>numeric(19,2)</code> aguanta un saldo bancario en COP; <code>numeric(5,2)</code> cubre la tasa de 0.00 a 100.00.</p></div>
+          <div class="step-n"><span class="n">10</span><p><strong>Un límite que dejo dicho: el documento se guarda tal cual llega.</strong> Si un cliente escribe <code>1032456789</code> y otro día <code>10.324.5678</code>, para la base son dos documentos distintos y RN-05 no los relaciona. Normalizar en la frontera (quitar puntos y espacios) sería la mejora; hoy la validación de formato decide qué se acepta.</p></div>
+        </div>
+        <div class="note"><strong>Si tuviera que defender una sola pieza del modelo,</strong> defendería el índice único parcial de RN-05: una regla de negocio escrita como restricción, con el WHERE justo para no castigar los casos legítimos. La segunda sería la instantánea: es lo que permite que las dos bases no se necesiten en caliente.</div>
+      </section>
+
+
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Modelo de datos · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a>.</p>
+  </footer>
+
+</main>
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.doc-rail__nav a[href^="#"]'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    var byId = {};
+    links.forEach(function (a) {
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el) byId[id] = a;
+    });
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var link = byId[e.target.id];
+        if (!link) return;
+        links.forEach(function (l) { l.classList.remove('is-active'); });
+        link.classList.add('is-active');
+      });
+    }, { rootMargin: '-8% 0px -72% 0px', threshold: 0 });
+    Object.keys(byId).forEach(function (id) { obs.observe(document.getElementById(id)); });
+  })();
+</script>
+</body>
+</html>

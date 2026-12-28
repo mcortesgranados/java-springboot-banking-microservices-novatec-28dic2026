@@ -134,6 +134,7 @@
       <a class="back" href="diagrama-de-clases.html">Diagrama de clases</a>
       <a class="back" href="diagrama-de-secuencia.html">Diagrama de secuencia</a>
       <a class="back" href="diagrama-de-estados.html">Diagrama de estados</a>
+      <a class="back" href="modelo-de-datos.html">Modelo de datos</a>
     </span>
   </header>
 
@@ -171,6 +172,7 @@
           <a href="diagrama-de-clases.html">Diagrama de clases</a>
           <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a>
           <a href="diagrama-de-estados.html">Diagrama de estados</a>
+          <a href="modelo-de-datos.html">Modelo de datos</a>
         </nav>
         <p class="doc-rail__foot">Dec 16, 2026<br>5 páginas · PDF original<br>Cada requisito lleva un ID único</p>
       </div>
@@ -380,6 +382,13 @@
               <p class="ask__t">Tres máquinas de estados: Solicitud (PENDIENTE, APROBADA y RECHAZADA), Producto (ACTIVO e INACTIVO, con RN-04 bloqueando la edición) y la del circuit breaker que protege la llamada al catálogo (PA-03), con sus guardas, efectos y trazabilidad.</p>
             </div>
           </a>
+          <a class="ask" href="modelo-de-datos.html" style="text-decoration:none">
+            <div class="ask__n">5</div>
+            <div>
+              <h3>Modelo de datos</h3>
+              <p class="ask__t">Tres tablas en dos bases PostgreSQL: producto en MS Productos, y solicitud con evento_procesado en MS Solicitudes. Columnas, tipos, claves, índices y restricciones, el índice único parcial de RN-05 y la relación lógica entre las dos bases, que no tiene claves foráneas (DIA-02, RT-02).</p>
+            </div>
+          </a>
         </div>
         <div class="note">Los códigos UC-nn son de este análisis; PRD, SOL, COM, RN, PA, VER y DIA siguen siendo los del documento original. Cada tabla de las páginas nuevas cita el requisito que corresponde.</div>
       </section>
@@ -388,7 +397,7 @@
   </div>
 
   <footer class="footer">
-    <p>Prueba técnica: Líder Técnico Java · Dec 16, 2026 · Martin. Documento original en <a href="Prueba%20t%C3%A9cnica%20L%C3%ADder%20T%C3%A9cnico%20Java.pdf">PDF</a> · <a href="index.md">Markdown</a>. Análisis UML: <a href="casos-de-uso.html">casos de uso</a> · <a href="diagrama-de-clases.html">diagrama de clases</a> · <a href="diagrama-de-secuencia.html">diagrama de secuencia</a> · <a href="diagrama-de-estados.html">diagrama de estados</a>.</p>
+    <p>Prueba técnica: Líder Técnico Java · Dec 16, 2026 · Martin. Documento original en <a href="Prueba%20t%C3%A9cnica%20L%C3%ADder%20T%C3%A9cnico%20Java.pdf">PDF</a> · <a href="index.md">Markdown</a>. Análisis UML: <a href="casos-de-uso.html">casos de uso</a> · <a href="diagrama-de-clases.html">diagrama de clases</a> · <a href="diagrama-de-secuencia.html">diagrama de secuencia</a> · <a href="diagrama-de-estados.html">diagrama de estados</a> · <a href="modelo-de-datos.html">modelo de datos</a>.</p>
   </footer>
 
 </main>
