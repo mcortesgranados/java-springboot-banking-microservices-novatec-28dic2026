@@ -5,7 +5,7 @@ import os
 import re
 
 DOC = r"E:\java-springboot-banking-microservices-novatec-28dic2026\docs"
-files = ['index.html', 'casos-de-uso.html', 'diagrama-de-clases.html', 'diagrama-de-secuencia.html', 'diagrama-de-estados.html', 'modelo-de-datos.html']
+files = ['index.html', 'casos-de-uso.html', 'diagrama-de-clases.html', 'diagrama-de-secuencia.html', 'diagrama-de-estados.html', 'modelo-de-datos.html', 'arquitectura.html']
 ids = {}
 for f in files:
     s = io.open(os.path.join(DOC, f), encoding='utf-8').read()

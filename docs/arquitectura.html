@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquitectura · Prueba técnica Líder Técnico Java</title>
+<style>
+  /* Sistema visual tomado de technovasoftware.website/articulos/nexsys-de-colombia/ */
+  :root { --navy:#071a35; --blue:#0f4c8a; --cyan:#22d3ee; --ink:#12223a; --muted:#53647a; --line:#d9e3ef; --bg:#eff5fb; --green:#047857; }
+
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; font-size:17px; }
+  body { margin:0; min-height:100vh; color:var(--ink); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:.94rem; line-height:1.55;
+    background:radial-gradient(circle at 96% 4%,rgba(34,211,238,.12),transparent 22rem),linear-gradient(180deg,#f7faff 0%,var(--bg) 100%); }
+  a { color:inherit; }
+
+  .page { width:min(1680px,calc(100% - 2.5rem)); margin:0 auto; padding:.25rem 0 1rem; }
+
+  .masthead { display:flex; justify-content:space-between; align-items:center; gap:.6rem; margin-bottom:.35rem; }
+  .brand { display:inline-flex; align-items:center; gap:.5rem; color:var(--blue); font-weight:800; text-decoration:none; }
+  .brand span { font-size:.88rem; }
+  .back { display:inline-flex; align-items:center; gap:.5rem; min-height:2rem; border:1px solid var(--line); border-radius:999px; background:#fff; padding:.35rem .7rem; color:var(--ink); font-size:.78rem; font-weight:800; text-decoration:none; }
+  .back:hover { border-color:var(--blue); color:var(--blue); }
+  .links { display:inline-flex; flex-wrap:wrap; gap:.4rem; }
+.masthead .links .back { padding:.35rem .55rem; font-size:.74rem; }
+
+  .hero { overflow:hidden; border-radius:16px; padding:clamp(.8rem,1.7vw,1.3rem); color:#f8fafc;
+    background:radial-gradient(circle at 88% 12%,rgba(34,211,238,.28),transparent 22%),radial-gradient(circle at 8% 95%,rgba(20,184,166,.22),transparent 28%),linear-gradient(135deg,#06152d,#0b3d70 63%,#0f766e);
+    box-shadow:0 12px 28px rgba(15,23,42,.18); }
+  .eyebrow { margin:0; color:#a5f3fc; font-size:.7rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+  h1 { max-width:40ch; margin:.3rem 0 0; font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.5rem,3vw,2.45rem); font-weight:700; line-height:1.04; letter-spacing:-.035em; }
+  .lead { max-width:105ch; margin:.55rem 0 0; color:#e2e8f0; font-size:.95rem; line-height:1.55; }
+  .notice { max-width:120ch; margin:.6rem 0 0; border-left:3px solid #a5f3fc; padding-left:.6rem; color:#dbeafe; font-size:.8rem; line-height:1.45; }
+  .badge { display:inline-flex; align-items:center; gap:.35rem; margin-top:.5rem; margin-right:.35rem; border:1px solid rgba(165,243,252,.5); border-radius:999px; padding:.22rem .55rem; color:#a5f3fc; font-size:.66rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; }
+
+  .doc-shell { display:grid; grid-template-columns:15.5rem minmax(0,1fr); gap:.9rem; margin-top:.35rem; }
+  .doc-rail { background:none; box-shadow:none; padding:0; }
+  .doc-rail__inner { position:sticky; top:.6rem; max-height:calc(100vh - 1.2rem); overflow:auto; border-radius:14px;
+    background:linear-gradient(180deg,#06152d,#0b2a4a); box-shadow:0 10px 26px rgba(7,26,53,.22); padding:.75rem .6rem .6rem; scrollbar-width:thin; }
+  .doc-rail__title { margin:0 0 .35rem; padding-left:.45rem; color:#a5f3fc; font-family:Georgia,"Times New Roman",serif; font-size:.9rem; letter-spacing:.02em; }
+  .doc-rail__nav { display:grid; gap:.08rem; }
+  .doc-rail__nav a { display:block; border-left:2px solid transparent; border-radius:7px; padding:.3rem .5rem; color:#c7d6e6; font-size:.77rem; font-weight:600; line-height:1.25; text-decoration:none; transition:background .15s ease,color .15s ease,border-color .15s ease; }
+  .doc-rail__nav a:hover { background:rgba(255,255,255,.07); color:#fff; }
+  .doc-rail__nav a.is-active { border-left-color:#22d3ee; background:rgba(34,211,238,.15); color:#fff; }
+  .doc-rail__group { display:block; margin:.55rem 0 .15rem; padding-left:.52rem; color:#7dd3fc; font-size:.58rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
+  .doc-rail__foot { margin-top:.6rem; border-top:1px solid rgba(165,243,252,.2); padding:.5rem .45rem 0; color:#9fb4cc; font-size:.68rem; line-height:1.4; }
+  .doc-main { min-width:0; }
+
+  .quick { display:none; flex-wrap:wrap; gap:.3rem; margin:.45rem 0 0; padding:.35rem; border:1px solid rgba(15,76,138,.12); border-radius:10px; background:rgba(255,255,255,.85); }
+  .quick a { border:1px solid var(--line); border-radius:999px; background:#fff; padding:.28rem .55rem; color:var(--blue); font-size:.75rem; font-weight:800; text-decoration:none; }
+
+  section { margin-top:.4rem; scroll-margin-top:.5rem; border:1px solid rgba(15,76,138,.12); border-radius:12px; background:rgba(255,255,255,.9); padding:clamp(.6rem,1.2vw,.95rem); box-shadow:0 5px 14px rgba(15,23,42,.05); }
+  .doc-main > section { border-top:3px solid var(--blue); }
+  .doc-main > section:target { border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.14); }
+
+  h2 { margin:0; font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.02rem,1.8vw,1.45rem); font-weight:700; line-height:1.14; letter-spacing:-.02em; }
+  h2.sub { font-size:clamp(.95rem,1.5vw,1.18rem); }
+  h3 { margin:1.15rem 0 0; font-size:.94rem; line-height:1.24; }
+  section > h3:first-of-type { margin-top:.95rem; }
+  h4 { margin:.55rem 0 0; font-size:.76rem; color:var(--blue); letter-spacing:.04em; text-transform:uppercase; }
+
+  p, li { line-height:1.52; font-size:.89rem; }
+  section p { margin:.5rem 0 0; }
+  section ul, section ol { margin:.5rem 0 0; padding-left:1.15rem; }
+  section li { margin:.22rem 0 0; }
+  .intro { max-width:120ch; color:var(--muted); }
+
+  .rid { display:inline-block; margin-right:.35rem; border:1px solid #d5e6f2; border-radius:999px; background:#eef6fb; color:var(--blue); font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:.66rem; font-weight:700; letter-spacing:.02em; line-height:1.55; padding:0 .38rem; vertical-align:.04em; white-space:nowrap; }
+  h3 .rid, .ask h3 .rid { font-size:.62rem; }
+  .note .rid { margin-right:.3rem; }
+  code { font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:.8em; background:#eef6fb; border:1px solid #d5e6f2; color:var(--blue); border-radius:6px; padding:.08rem .38rem; white-space:nowrap; }
+
+  .asks { display:grid; gap:.45rem; margin-top:.65rem; }
+  .ask { display:grid; grid-template-columns:2rem minmax(0,1fr); gap:.6rem; border:1px solid var(--line); border-radius:11px; background:#fff; padding:.55rem .65rem; }
+  .ask__n { display:grid; place-items:center; width:2rem; height:2rem; border-radius:50%; background:linear-gradient(135deg,#0b3d70,#0f766e); color:#a5f3fc; font-size:.82rem; font-weight:800; font-variant-numeric:tabular-nums; }
+  .ask h3 { margin:0; font-size:.9rem; }
+  .ask p { margin:.22rem 0 0; color:var(--muted); font-size:.84rem; }
+  .ask .ask__t { margin:0; color:var(--ink); font-size:.87rem; line-height:1.5; }
+  .ask b, .ask strong { color:var(--ink); }
+
+  .note { margin:.55rem 0 0; border-left:3px solid #f59e0b; border-radius:0 8px 8px 0; background:#fffbeb; padding:.5rem .65rem; color:#78350f; font-size:.82rem; line-height:1.45; }
+  .note strong { color:#78350f; }
+
+  .lit { margin:.55rem 0 0; border-left:3px solid var(--cyan); border-radius:0 10px 10px 0; background:#f8fbff; padding:.1rem .85rem .55rem; }
+  .lit ul { margin:.5rem 0 0; padding-left:1.1rem; }
+  .lit li { color:var(--ink); font-size:.88rem; }
+  .lit li { margin:.28rem 0 0; }
+  .lit li:first-child { margin-top:.45rem; }
+  .lit li:last-child { margin-bottom:.35rem; }
+
+  .checks { list-style:none; display:grid; gap:.4rem; margin:.6rem 0 0; padding:0; }
+  .checks li { display:grid; grid-template-columns:1.15rem minmax(0,1fr); gap:.55rem; align-items:start; margin:0; border:1px solid var(--line); border-radius:9px; background:#fff; padding:.5rem .65rem; }
+  .checks .box { width:1.05rem; height:1.05rem; margin-top:.16rem; border:1.5px solid #9fb6d0; border-radius:5px; background:#f8fbff; }
+  .checks .txt { color:var(--ink); font-size:.86rem; line-height:1.45; }
+
+  .footer { margin-top:.45rem; border-radius:10px; background:var(--navy); padding:.7rem; color:#dbeafe; text-align:center; font-size:.82rem; }
+  .footer p { margin:0; font-size:.82rem; line-height:1.45; }
+  .footer a { color:#a5f3fc; font-weight:800; text-decoration:none; }
+
+  @media (min-width:981px) { .quick { display:none; } }
+  @media (max-width:980px) {
+    .doc-shell { grid-template-columns:minmax(0,1fr); }
+    .doc-rail { display:none; }
+    .quick { display:flex; }
+  }
+  @media (max-width:620px) {
+    html { font-size:16px; }
+    .page { width:calc(100% - .8rem); }
+    .masthead { flex-direction:column; align-items:stretch; }
+    .back { justify-content:center; }
+    .ask { grid-template-columns:1fr; }
+    .ask__n { width:1.7rem; height:1.7rem; font-size:.75rem; }
+    .lit { padding:.1rem .6rem .5rem; }
+    code { white-space:normal; }
+  }
+  @media print {
+    body { background:#fff; }
+    .masthead, .quick, .doc-rail, .checks .box { display:none; }
+    .doc-shell { display:block; }
+    .hero { box-shadow:none; }
+    section { break-inside:avoid; box-shadow:none; }
+    .page { width:100%; padding:0; }
+  }
+/* --- añadidos para las páginas de análisis y diseño --- */
+  .uml { margin:.65rem 0 0; padding:.55rem .6rem .5rem; border:1px solid var(--line); border-radius:11px;
+    background:linear-gradient(180deg,#fbfdff,#f4f9fd); overflow-x:auto; }
+  .uml svg { display:block; width:100%; height:auto; min-width:900px; }
+  .uml__cap { display:flex; justify-content:space-between; gap:.6rem; flex-wrap:wrap; margin:.45rem .15rem 0; color:var(--muted); font-size:.76rem; line-height:1.4; }
+  .uml__cap b { color:var(--blue); }
+  .uml__cap span { max-width:75ch; }
+
+  .table-wrap { margin:.6rem 0 0; overflow-x:auto; border:1px solid var(--line); border-radius:11px; background:#fff; }
+  table { width:100%; border-collapse:collapse; }
+  th { padding:.5rem .6rem; border-bottom:1px solid var(--line); background:#f2f8fd; color:var(--blue); font-size:.66rem; font-weight:800; letter-spacing:.08em; text-align:left; text-transform:uppercase; vertical-align:bottom; white-space:nowrap; }
+  td { padding:.5rem .6rem; border-bottom:1px solid #e8eff7; color:#2b3d53; font-size:.8rem; line-height:1.45; vertical-align:top; }
+  tr:last-child td { border-bottom:none; }
+  td code { white-space:nowrap; }
+  td .rid { margin-right:0; }
+  .table-wrap table.compact td, .table-wrap table.compact th { padding:.38rem .5rem; }
+  table.matrix td, table.matrix th { text-align:center; }
+  table.matrix td:first-child, table.matrix th:first-child { text-align:left; }
+  table.matrix td:first-child { font-weight:700; color:var(--ink); }
+  .mark { display:inline-block; min-width:1.15rem; border-radius:5px; background:#e8f4fb; color:var(--blue); font-size:.68rem; font-weight:800; line-height:1.5; padding:0 .22rem; }
+  .mark--soft { background:#f1f5f9; color:#64748b; }
+  .yes { color:#047857; font-weight:800; }
+
+  .grid-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(14.5rem,1fr)); gap:.5rem; margin-top:.65rem; }
+  .mini { border:1px solid var(--line); border-radius:11px; background:#fff; padding:.55rem .65rem .6rem; }
+  .mini h4 { margin:0; font-size:.66rem; letter-spacing:.09em; }
+  .mini .big { display:block; margin-top:.15rem; color:var(--ink); font-size:.9rem; font-weight:700; line-height:1.3; }
+  .mini p { margin:.3rem 0 0; color:var(--muted); font-size:.8rem; line-height:1.45; }
+  .dot { display:inline-block; width:.68rem; height:.68rem; margin-right:.32rem; border:1px solid rgba(9,30,66,.14); border-radius:3px; vertical-align:-.03rem; }
+
+  .steps-n { display:grid; gap:.4rem; margin-top:.6rem; }
+  .step-n { display:grid; grid-template-columns:1.55rem minmax(0,1fr); gap:.55rem; align-items:start; border:1px solid var(--line); border-radius:10px; background:#fff; padding:.45rem .6rem; }
+  .step-n .n { display:grid; place-items:center; width:1.55rem; height:1.55rem; border-radius:50%; background:linear-gradient(135deg,#0b3d70,#0f766e); color:#a5f3fc; font-size:.72rem; font-weight:800; }
+  .step-n p { margin:0; color:var(--ink); font-size:.84rem; line-height:1.45; }
+
+  pre.sql { margin:.6rem 0 0; overflow-x:auto; border:1px solid #0b2a4a; border-radius:11px; background:#0b2a4a; padding:.6rem .8rem; color:#dbeafe; font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:.74rem; line-height:1.6; }
+  pre.sql .c { color:#7cc4e8; }
+  pre.sql .k { color:#a5f3fc; font-weight:700; }
+  @media (max-width:620px) { .uml { padding:.4rem; } .uml svg { min-width:820px; } }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="masthead">
+    <span class="brand"><span>Prueba técnica · Líder Técnico Java · Análisis y diseño</span></span>
+    <span class="links">
+      <a class="back" href="index.html">← Volver al índice</a> <a class="back" href="modelo-de-datos.html">← Modelo de datos</a>
+    </span>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">Análisis y diseño · UML · Arquitectura</p>
+    <h1>Arquitectura: dos microservicios, dos bases, un broker y un gateway</h1>
+    <p class="lead">DIA-01 pide los dos microservicios, sus bases de datos, el broker de mensajería y cómo se comunican. La respuesta está en dos figuras: la vista de componentes (frontend Angular, API Gateway, ms-productos, ms-solicitudes, sus dos PostgreSQL y Kafka) y los dos canales: REST síncrono para consultar el catálogo y eventos para avisar de una desactivación.</p>
+    <p class="notice"><strong>Del PDF al diagrama:</strong> DIA-01 pide la arquitectura; RT-02 una base por microservicio; RT-03 REST y eventos; RT-06 docker compose; PA-05 el gateway; PA-01 la hexagonal. Cada caja de la figura 1 sale de una de esas reglas.</p><p class="notice">Los diagramas están en SVG dentro de la página: se pueden ampliar y exportar sin perder calidad.</p>
+    <span class="badge">2 servicios</span><span class="badge">2 bases PostgreSQL</span><span class="badge">Kafka · 1 topic</span><span class="badge">DIA-01 · RT-02 · RT-06</span>
+  </section>
+
+  <div class="doc-shell">
+    <aside class="doc-rail" aria-label="Índice de la página">
+      <div class="doc-rail__inner">
+        <p class="doc-rail__title">Contenido</p>
+        <nav class="doc-rail__nav">
+          <span class="doc-rail__group">Empezar</span>
+          <a href="#como-leer">Cómo leer la arquitectura</a>
+          <span class="doc-rail__group">Arquitectura</span>
+          <a href="#vista">1 · Vista de componentes (DIA-01)</a>
+          <a href="#comunicacion">2 · Cómo se comunican</a>
+          <a href="#despliegue">Despliegue y configuración</a>
+          <span class="doc-rail__group">Referencia</span>
+          <a href="#trazabilidad">Trazabilidad</a>
+          <a href="#decisiones">Decisiones y límites</a>
+        </nav>
+        <p class="doc-rail__foot">Análisis y diseño · Arquitectura<br>2 servicios · 2 bases · 1 broker<br>DIA-01 · RT-02 · PA-05</p>
+      </div>
+    </aside>
+
+    <div class="doc-main">
+
+      <nav class="quick" aria-label="Índice de la página">
+        <a href="#como-leer">Cómo leer la arquitectura</a>
+        <a href="#vista">1 · Vista de componentes (DIA-01)</a>
+        <a href="#comunicacion">2 · Cómo se comunican</a>
+        <a href="#despliegue">Despliegue y configuración</a>
+        <a href="#trazabilidad">Trazabilidad</a>
+        <a href="#decisiones">Decisiones y límites</a>
+      </nav>
+
+
+      <section id="como-leer">
+        <h2>Cómo leer la arquitectura</h2>
+        <p>La arquitectura está en dos figuras. La primera enseña qué hay y quién habla con quién; la segunda, cómo se hablan los dos microservicios entre sí. Todo lo que aparece sale de una regla del PDF: DIA-01 pide la vista, RT-02 una base por servicio, RT-03 REST y eventos, RT-06 docker compose, PA-05 el gateway y PA-01 la hexagonal.</p>
+        <div class="grid-cards">
+          <div class="mini"><h4>Figura 1</h4><span class="big">Vista de componentes</span><p>Navegador → frontend (Angular, :4200) → api-gateway (:8080) → ms-productos (:8081) y ms-solicitudes (:8082), cada uno con su PostgreSQL, y Kafka entre ambos.</p></div>
+          <div class="mini"><h4>Figura 2</h4><span class="big">Los dos canales</span><p>REST síncrono para consultar el producto (con timeout, reintentos y circuit breaker) y un evento por Kafka para avisar de la desactivación.</p></div>
+        </div>
+        <div class="lit">
+          <ul>
+            <li><strong>Cabeceras de color:</strong> gris el frontend, azul oscuro el gateway, azul los microservicios, verde agua las bases y ámbar Kafka. La píldora del ángulo superior derecho de cada caja es el puerto.</li>
+            <li><strong>Flechas azules:</strong> peticiones REST (del navegador al gateway, del gateway a los servicios y la llamada interna de ms-solicitudes al catálogo). <strong>Flechas ámbar:</strong> el evento, que es asíncrono y va por Kafka.</li>
+            <li><strong>Dos capas de seguridad (PA-06):</strong> el gateway valida el token y decide el rol; cada servicio vuelve a exigir el rol en el endpoint.</li>
+            <li><strong>Los puertos son valores de diseño</strong>, no del PDF: 8080 publica el gateway, 8081 y 8082 son internos, 5432 es el de cada PostgreSQL, 9092 el de Kafka y 4200 el del frontend.</li>
+          </ul>
+        </div>
+        <div class="note"><strong>Lo que no hay:</strong> ni servidor de descubrimiento (Eureka, Consul) ni service mesh; con dos servicios, las rutas estáticas de <code>application.yml</code> alcanzan. Tampoco hay outbox ni un segundo topic: esos dos riesgos quedan declarados en el <a href="diagrama-de-secuencia.html#evento">diagrama 4 de secuencia</a> y en las decisiones.</div>
+      </section>
+
+
+      <section id="vista">
+        <h2>Figura 1 · Vista de componentes (DIA-01)</h2>
+        <p>El usuario entra por una sola puerta: el frontend sirve la SPA y hace de proxy de <code>/api/**</code> hacia el gateway. El gateway enruta por prefijo a los dos servicios, que no publican su puerto al host. Cada servicio es dueño de su base y de sus tablas; el único camino entre ellos es la llamada REST o el evento.</p>
+        <figure class="uml"><svg class="uml__svg" viewBox="0 0 1200 728" role="img" aria-label="Arquitectura: frontend Angular, API Gateway, microservicios de productos y de solicitudes, sus bases de datos y Kafka" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" shape-rendering="geometricPrecision">
+<defs>
+<linearGradient id="ar1-gent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a3565"/><stop offset="1" stop-color="#11608f"/></linearGradient>
+<linearGradient id="ar1-gsvc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4c8a"/><stop offset="1" stop-color="#1565a8"/></linearGradient>
+<marker id="ar1-a" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#1f3a56"/></marker>
+<marker id="ar1-b" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#0f4c8a"/></marker>
+<marker id="ar1-r" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#b45309"/></marker>
+<marker id="ar1-g" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#047857"/></marker>
+<marker id="ar1-o" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto"><path d="M1.2,1.1 L9,5 L1.2,8.9" fill="none" stroke="#4b6d92" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="728" fill="#ffffff"/>
+<text x="40" y="32" text-anchor="start" font-size="11.0" font-weight="700" fill="#0f4c8a">Arquitectura · vista de componentes (DIA-01)</text>
+<text x="40" y="50" text-anchor="start" font-size="9.6" fill="#53647a">Dos microservicios con su base de datos, el broker de mensajería, el API Gateway como entrada única y la SPA Angular. Los puertos son los del docker compose.</text>
+<g class="uml-comp"><rect x="30" y="119" width="128" height="77.4" rx="9" fill="#0b2a4a" opacity=".07"/><rect x="28" y="116" width="128" height="77.4" rx="9" fill="#ffffff" stroke="#c8d3e0" stroke-width="1.15"/><path d="M37,116 H147 A9,9 0 0 1 156,125 V147.0 H28 V125 A9,9 0 0 1 37,116 Z" fill="#475569"/><text x="41" y="137.6" font-size="13.0" font-weight="700" fill="#ffffff">Navegador</text><text x="40" y="165.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">cliente · asesor</text><text x="40" y="179.2" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">· administrador</text></g>
+<g class="uml-comp"><rect x="198" y="99" width="262" height="114.8" rx="9" fill="#0b2a4a" opacity=".07"/><rect x="196" y="96" width="262" height="114.8" rx="9" fill="#ffffff" stroke="#a8b6c6" stroke-width="1.15"/><path d="M205,96 H449 A9,9 0 0 1 458,105 V136.0 H196 V105 A9,9 0 0 1 205,96 Z" fill="#3f4f63"/><text x="209" y="110.6" font-size="8.4" font-weight="700" letter-spacing=".09em" fill="#cfe0ee">ANGULAR · NGINX</text><text x="209" y="128.2" font-size="13.4" font-weight="700" fill="#ffffff">frontend</text><rect x="405.0" y="107.5" width="45.0" height="17" rx="8.5" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/><text x="427.5" y="119.5" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.0" font-weight="700" fill="#ffffff">:4200</text><text x="208" y="154.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">CatalogoComponent</text><text x="208" y="168.2" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">SolicitudFormComponent</text><text x="208" y="182.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">AuthInterceptor</text><text x="208" y="196.6" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">ProductoService · SolicitudService</text></g>
+<g class="uml-comp"><rect x="520" y="99" width="296" height="86.4" rx="9" fill="#0b2a4a" opacity=".07"/><rect x="518" y="96" width="296" height="86.4" rx="9" fill="#ffffff" stroke="#0b3d70" stroke-width="1.15"/><path d="M527,96 H805 A9,9 0 0 1 814,105 V136.0 H518 V105 A9,9 0 0 1 527,96 Z" fill="url(#ar1-gent)"/><text x="531" y="110.6" font-size="8.4" font-weight="700" letter-spacing=".09em" fill="#a5f3fc">SPRING CLOUD GATEWAY</text><text x="531" y="128.2" font-size="13.4" font-weight="700" fill="#ffffff">api-gateway</text><rect x="761.0" y="107.5" width="45.0" height="17" rx="8.5" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/><text x="783.5" y="119.5" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.0" font-weight="700" fill="#ffffff">:8080</text><text x="530" y="154.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">RutasGateway (application.yml)</text><text x="530" y="168.2" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">JwtGlobalFilter → valida firma y rol</text></g>
+<g class="uml-note"><path d="M862,96 H1151 L1164,109 V204.0 H862 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1151,96 V109 H1164" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="871" y="112.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">PA-06 · JWT EN DOS CAPAS</text><text x="871" y="129.0" font-size="10.8" fill="#78350f">El gateway valida firma, vigencia y emisor,</text><text x="871" y="144.2" font-size="10.8" fill="#78350f">y el rol con JwtGlobalFilter. Cada servicio</text><text x="871" y="159.4" font-size="10.8" fill="#78350f">vuelve a exigir el rol en el endpoint:</text><text x="871" y="174.6" font-size="10.8" fill="#78350f">@PreAuthorize(&quot;hasRole(&#x27;ADMINISTRADOR&#x27;)&quot;)</text><text x="871" y="189.8" font-size="10.8" fill="#78350f">en productos y ASESOR en la aprobación.</text></g>
+<g class="uml-comp"><rect x="112" y="333" width="390" height="129.0" rx="9" fill="#0b2a4a" opacity=".07"/><rect x="110" y="330" width="390" height="129.0" rx="9" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.15"/><path d="M119,330 H491 A9,9 0 0 1 500,339 V370.0 H110 V339 A9,9 0 0 1 119,330 Z" fill="url(#ar1-gsvc)"/><text x="123" y="344.6" font-size="8.4" font-weight="700" letter-spacing=".09em" fill="#bfe0ff">MS PRODUCTOS · SPRING BOOT 3</text><text x="123" y="362.2" font-size="13.4" font-weight="700" fill="#ffffff">ms-productos</text><rect x="447.0" y="341.5" width="45.0" height="17" rx="8.5" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/><text x="469.5" y="353.5" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.0" font-weight="700" fill="#ffffff">:8081</text><text x="122" y="388.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">ProductoController</text><text x="122" y="402.2" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">GestionProductosServicio</text><text x="122" y="416.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">ProductoJpaAdapter</text><text x="122" y="430.6" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">KafkaEventoPublisher</text><text x="122" y="444.8" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">CacheConfig · SeguridadConfig</text></g>
+<g class="uml-comp"><rect x="702" y="333" width="420" height="143.2" rx="9" fill="#0b2a4a" opacity=".07"/><rect x="700" y="330" width="420" height="143.2" rx="9" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.15"/><path d="M709,330 H1111 A9,9 0 0 1 1120,339 V370.0 H700 V339 A9,9 0 0 1 709,330 Z" fill="url(#ar1-gsvc)"/><text x="713" y="344.6" font-size="8.4" font-weight="700" letter-spacing=".09em" fill="#bfe0ff">MS SOLICITUDES · SPRING BOOT 3</text><text x="713" y="362.2" font-size="13.4" font-weight="700" fill="#ffffff">ms-solicitudes</text><rect x="1067.0" y="341.5" width="45.0" height="17" rx="8.5" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/><text x="1089.5" y="353.5" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.0" font-weight="700" fill="#ffffff">:8082</text><text x="712" y="388.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">SolicitudController</text><text x="712" y="402.2" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">ProductoDesactivadoListener</text><text x="712" y="416.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">GestionSolicitudesServicio</text><text x="712" y="430.6" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">SolicitudJpaAdapter</text><text x="712" y="444.8" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">ProductoClienteRest (RestClient + CB)</text><text x="712" y="459.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">IdempotenciaStore</text></g>
+<path d="M156.0,154.0 L196.0,154.0" fill="none" stroke="#1f3a56" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ar1-b)"/>
+<rect x="161.8" y="134.9" width="28.4" height="13.8" rx="4" fill="#ffffff"/><text x="176.0" y="145.0" text-anchor="middle" font-size="8.6" fill="#3d5068">HTTP</text>
+<path d="M458.0,150.0 L518.0,150.0" fill="none" stroke="#1f3a56" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ar1-b)"/>
+<rect x="464.9" y="130.9" width="46.1" height="13.8" rx="4" fill="#ffffff"/><text x="488.0" y="141.0" text-anchor="middle" font-size="8.6" fill="#3d5068" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace">/api/**</text>
+<path d="M666.0,182.0 L666.0,290.0 L305.0,290.0 L305.0,330.0" fill="none" stroke="#1f3a56" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ar1-b)"/>
+<path d="M666.0,290.0 L910.0,290.0 L910.0,330.0" fill="none" stroke="#1f3a56" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ar1-b)"/>
+<rect x="428.1" y="271.7" width="99.8" height="14.0" rx="4" fill="#ffffff"/><text x="478.0" y="282.0" text-anchor="middle" font-size="8.8" fill="#3d5068" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace">/api/productos/**</text>
+<rect x="734.8" y="271.7" width="110.3" height="14.0" rx="4" fill="#ffffff"/><text x="790.0" y="282.0" text-anchor="middle" font-size="8.8" fill="#3d5068" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace">/api/solicitudes/**</text>
+<path d="M700.0,434.0 L500.0,434.0" fill="none" stroke="#0f4c8a" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ar1-b)"/>
+<rect x="509.3" y="362.1" width="181.4" height="13.6" rx="4" fill="#ffffff"/><text x="600.0" y="372.0" text-anchor="middle" font-size="8.4" fill="#3d5068" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace">REST · GET /api/productos/{codigo}</text>
+<rect x="532.0" y="375.6" width="136.0" height="13.6" rx="4" fill="#ffffff"/><text x="600.0" y="385.5" text-anchor="middle" font-size="8.4" fill="#3d5068" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace">cabecera X-Correlation-Id</text>
+<rect x="536.6" y="389.1" width="126.8" height="13.6" rx="4" fill="#ffffff"/><text x="600.0" y="399.0" text-anchor="middle" font-size="8.4" fill="#3d5068">timeout 2 s · 2 reintentos</text>
+<rect x="523.1" y="402.6" width="153.8" height="13.6" rx="4" fill="#ffffff"/><text x="600.0" y="412.5" text-anchor="middle" font-size="8.4" fill="#3d5068">circuit breaker · fallback → 503</text>
+<path d="M300.0,459.0 L300.0,560.0" fill="none" stroke="#1f3a56" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ar1-b)"/>
+<rect x="303.0" y="501.7" width="57.1" height="14.0" rx="4" fill="#ffffff"/><text x="308.0" y="512.0" text-anchor="start" font-size="8.8" fill="#3d5068">JPA · JDBC</text>
+<path d="M905.0,473.2 L905.0,560.0" fill="none" stroke="#1f3a56" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ar1-b)"/>
+<rect x="908.0" y="511.7" width="57.1" height="14.0" rx="4" fill="#ffffff"/><text x="913.0" y="522.0" text-anchor="start" font-size="8.8" fill="#3d5068">JPA · JDBC</text>
+<g class="uml-store"><rect x="172" y="563" width="250" height="66.0" rx="9.5" fill="#0b2a4a" opacity=".07"/><path d="M170,569.5 V616.5 A125.0,9.5 0 0 0 420,616.5 V569.5 Z" fill="#f2fbf8" stroke="#0f766e" stroke-width="1.2"/><ellipse cx="295.0" cy="569.5" rx="125.0" ry="9.5" fill="#d5f0e8" stroke="#0f766e" stroke-width="1.2"/><text x="295.0" y="591.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#0b4f49">db-productos</text><text x="295.0" y="605.5" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="8.6" fill="#3f7a72">PostgreSQL 16 · :5432</text></g>
+<g class="uml-store"><rect x="767" y="563" width="250" height="66.0" rx="9.5" fill="#0b2a4a" opacity=".07"/><path d="M765,569.5 V616.5 A125.0,9.5 0 0 0 1015,616.5 V569.5 Z" fill="#f2fbf8" stroke="#0f766e" stroke-width="1.2"/><ellipse cx="890.0" cy="569.5" rx="125.0" ry="9.5" fill="#d5f0e8" stroke="#0f766e" stroke-width="1.2"/><text x="890.0" y="591.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#0b4f49">db-solicitudes</text><text x="890.0" y="605.5" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="8.6" fill="#3f7a72">PostgreSQL 16 · :5432</text></g>
+<g class="uml-store"><rect x="488" y="569" width="186" height="66.0" rx="9.5" fill="#0b2a4a" opacity=".07"/><path d="M486,575.5 V622.5 A93.0,9.5 0 0 0 672,622.5 V575.5 Z" fill="#fff8ec" stroke="#a15c07" stroke-width="1.2"/><ellipse cx="579.0" cy="575.5" rx="93.0" ry="9.5" fill="#fbe6c4" stroke="#a15c07" stroke-width="1.2"/><text x="579.0" y="597.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#7a3f05">kafka</text><text x="579.0" y="611.5" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="8.6" fill="#8a6a3d">productos.eventos</text></g>
+<path d="M430.0,459.0 L430.0,500.0 L550.0,500.0 L550.0,566.0" fill="none" stroke="#a15c07" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ar1-r)"/>
+<rect x="433.0" y="482.9" width="42.2" height="13.8" rx="4" fill="#ffffff"/><text x="438.0" y="493.0" text-anchor="start" font-size="8.6" fill="#8a4a06">publica</text>
+<path d="M610.0,566.0 L610.0,500.0 L800.0,500.0 L800.0,473.2" fill="none" stroke="#a15c07" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ar1-r)"/>
+<rect x="683.9" y="482.9" width="42.2" height="13.8" rx="4" fill="#ffffff"/><text x="705.0" y="493.0" text-anchor="middle" font-size="8.6" fill="#8a4a06">consume</text>
+<rect x="110.0" y="669.0" width="11" height="11" rx="3" fill="#3f4f63"/><text x="127.0" y="678.0" font-size="9.6" fill="#3d5068">Frontend</text><rect x="190.1" y="669.0" width="11" height="11" rx="3" fill="#0b3d70"/><text x="207.1" y="678.0" font-size="9.6" fill="#3d5068">API Gateway</text><rect x="285.6" y="669.0" width="11" height="11" rx="3" fill="#0f4c8a"/><text x="302.6" y="678.0" font-size="9.6" fill="#3d5068">Microservicio</text><rect x="391.4" y="669.0" width="11" height="11" rx="3" fill="#0f766e"/><text x="408.4" y="678.0" font-size="9.6" fill="#3d5068">Base de datos</text><rect x="497.1" y="669.0" width="11" height="11" rx="3" fill="#a15c07"/><text x="514.1" y="678.0" font-size="9.6" fill="#3d5068">Broker Kafka</text>
+</svg><figcaption class="uml__cap"><span><b>Diagrama 1.</b> De izquierda a derecha: navegador, frontend Angular, API Gateway, los dos microservicios con su base de datos y Kafka entre ambos. La píldora de cada caja es el puerto.</span><span>DIA-01 · RT-02 · PA-05</span></figcaption></figure>
+        <div class="lit">
+          <ul>
+            <li><strong>Entrada única (PA-05).</strong> El navegador solo conoce <code>localhost:4200</code>; nginx sirve la SPA y reenvía <code>/api/**</code> a <code>api-gateway:8080</code>. El frontend no sabe en qué puerto vive cada servicio.</li>
+            <li><strong>El gateway hace dos cosas:</strong> valida el token (<code>JwtGlobalFilter</code>: firma, vigencia, emisor y rol) y enruta con <code>RutasGateway</code>. Un token ausente o inválido da 401; un rol insuficiente, 403.</li>
+            <li><strong>Cada servicio es una aplicación Spring Boot 3 con arquitectura hexagonal (PA-01):</strong> el controlador entra por el puerto <code>Gestion*UseCase</code>; la persistencia y la mensajería salen por puertos propios.</li>
+            <li><strong>Cada servicio con su base (RT-02).</strong> <code>ms-productos</code> escribe solo en <code>db-productos</code>; <code>ms-solicitudes</code>, solo en <code>db-solicitudes</code>. Ningún servicio lee la base del otro: lo que necesita viaja por REST o por el evento.</li>
+            <li><strong>Caché del catálogo (PA-02):</strong> <code>@Cacheable("productos")</code> con TTL de 10 minutos y <code>@CacheEvict(allEntries = true)</code> en cada escritura.</li>
+            <li><strong>La llamada al catálogo no pasa por el gateway:</strong> <code>ProductoClienteRest</code> va directo a <code>http://ms-productos:8081/api/productos/{codigo}</code>, con el corte de 2 s, dos reintentos y circuit breaker (PA-03).</li>
+          </ul>
+        </div>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Método y ruta (por el gateway)</th><th>Servicio</th><th>Rol</th><th>Respuesta</th></tr></thead>
+<tbody>
+<tr><td><code>POST /api/productos</code></td><td><code>ms-productos</code></td><td>ADMINISTRADOR</td><td>201 ficha creada · 400 reglas · 409 código repetido</td></tr>
+<tr><td><code>GET /api/productos?tipo=&amp;estado=&amp;tasaMin=&amp;tasaMax=&amp;page=&amp;size=</code></td><td><code>ms-productos</code></td><td>ADMINISTRADOR, CLIENTE</td><td>200 página · el cliente solo ve los activos</td></tr>
+<tr><td><code>GET /api/productos/{codigo}</code></td><td><code>ms-productos</code></td><td>ADMINISTRADOR, ASESOR, CLIENTE</td><td>200 ficha · 404</td></tr>
+<tr><td><code>PUT /api/productos/{codigo}</code></td><td><code>ms-productos</code></td><td>ADMINISTRADOR</td><td>200 · 400 · 404 · 409 (inactivo o versión)</td></tr>
+<tr><td><code>DELETE /api/productos/{codigo}</code></td><td><code>ms-productos</code></td><td>ADMINISTRADOR</td><td>204 · 404 (pasa a INACTIVO y publica el evento)</td></tr>
+<tr><td><code>POST /api/solicitudes</code></td><td><code>ms-solicitudes</code></td><td>CLIENTE</td><td>201 PENDIENTE o RECHAZADA con motivo · 400 cuerpo inválido · 409 RN-05 · 503 catálogo</td></tr>
+<tr><td><code>POST /api/solicitudes/{id}/aprobacion</code></td><td><code>ms-solicitudes</code></td><td>ASESOR</td><td>200 APROBADA · 404 · 409 estado o revalidación · 503 catálogo</td></tr>
+<tr><td><code>GET /api/solicitudes/{id}</code></td><td><code>ms-solicitudes</code></td><td>ASESOR, CLIENTE</td><td>200 · 404</td></tr>
+<tr><td><code>GET /api/solicitudes?documento=&amp;page=&amp;size=</code></td><td><code>ms-solicitudes</code></td><td>ASESOR, CLIENTE</td><td>200 página · el cliente solo ve las suyas</td></tr>
+</tbody></table></div>
+      </section>
+
+
+      <section id="comunicacion">
+        <h2>Figura 2 · Cómo se comunican los dos servicios</h2>
+        <p>Son dos canales con contratos distintos y no son intercambiables. Consultar el producto es una pregunta que necesita respuesta ahora: va por REST, con timeout, reintentos y un fallback que responde 503. Avisar que un producto se desactivó es un hecho que puede esperar: va por Kafka y el consumidor es idempotente.</p>
+        <figure class="uml"><svg class="uml__svg" viewBox="0 0 1200 790" role="img" aria-label="Comunicacion entre microservicios: llamada REST sincrona al catalogo con circuit breaker y evento de desactivacion por Kafka con consumo idempotente" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" shape-rendering="geometricPrecision">
+<defs>
+<linearGradient id="ar2-gent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a3565"/><stop offset="1" stop-color="#11608f"/></linearGradient>
+<linearGradient id="ar2-gsvc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4c8a"/><stop offset="1" stop-color="#1565a8"/></linearGradient>
+<marker id="ar2-a" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#1f3a56"/></marker>
+<marker id="ar2-b" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#0f4c8a"/></marker>
+<marker id="ar2-r" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#b45309"/></marker>
+<marker id="ar2-g" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#047857"/></marker>
+<marker id="ar2-o" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto"><path d="M1.2,1.1 L9,5 L1.2,8.9" fill="none" stroke="#4b6d92" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="790" fill="#ffffff"/>
+<text x="40" y="32" text-anchor="start" font-size="11.0" font-weight="700" fill="#0f4c8a">Cómo se comunican: REST para consultar, eventos para avisar</text>
+<text x="40" y="50" text-anchor="start" font-size="9.6" fill="#53647a">Dos canales con contratos distintos: la consulta al catálogo es síncrona y tiene fallback; la desactivación viaja como evento y se consume una sola vez.</text>
+<rect x="36" y="74" width="1128" height="240" rx="14" fill="#fbfdff" stroke="#c3d4e6" stroke-width="1.3"/><text x="56" y="99" font-size="10.2" font-weight="800" letter-spacing=".07em" fill="#0f4c8a">CANAL 1 · REST síncrono · consultar el producto (COM-01)</text><text x="1144" y="99" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="8.8" font-weight="700" letter-spacing=".04em" fill="#6b7f95">PA-03 · PA-07</text>
+<g class="uml-comp"><rect x="60" y="121" width="258" height="91.6" rx="9" fill="#0b2a4a" opacity=".07"/><rect x="58" y="118" width="258" height="91.6" rx="9" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.15"/><path d="M67,118 H307 A9,9 0 0 1 316,127 V149.0 H58 V127 A9,9 0 0 1 67,118 Z" fill="url(#ar2-gsvc)"/><text x="71" y="139.6" font-size="13.0" font-weight="700" fill="#ffffff">ms-solicitudes</text><rect x="263.0" y="125.0" width="45.0" height="17" rx="8.5" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/><text x="285.5" y="137.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.0" font-weight="700" fill="#ffffff">:8082</text><text x="70" y="167.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">ProductoClienteRest</text><text x="70" y="181.2" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">RestClient + CircuitBreakerFactory</text><text x="70" y="195.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">RetryRegistry</text></g>
+<g class="uml-comp"><rect x="886" y="121" width="258" height="91.6" rx="9" fill="#0b2a4a" opacity=".07"/><rect x="884" y="118" width="258" height="91.6" rx="9" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.15"/><path d="M893,118 H1133 A9,9 0 0 1 1142,127 V149.0 H884 V127 A9,9 0 0 1 893,118 Z" fill="url(#ar2-gsvc)"/><text x="897" y="139.6" font-size="13.0" font-weight="700" fill="#ffffff">ms-productos</text><rect x="1089.0" y="125.0" width="45.0" height="17" rx="8.5" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/><text x="1111.5" y="137.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.0" font-weight="700" fill="#ffffff">:8081</text><text x="896" y="167.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">ProductoController</text><text x="896" y="181.2" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">GestionProductosServicio</text><text x="896" y="195.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">@Cacheable(&quot;productos&quot;)</text></g>
+<path d="M316.0,152.0 L884.0,152.0" fill="none" stroke="#0f4c8a" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ar2-b)"/>
+<rect x="520.5" y="132.3" width="159.0" height="14.4" rx="4" fill="#fbfdff"/><text x="600.0" y="143.0" text-anchor="middle" font-size="9.2" fill="#3d5068" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace">GET /api/productos/{codigo}</text>
+<rect x="464.0" y="164.1" width="272.1" height="13.6" rx="4" fill="#fbfdff"/><text x="600.0" y="174.0" text-anchor="middle" font-size="8.4" fill="#3d5068" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace">cabecera X-Correlation-Id (CorrelationIdInterceptor)</text>
+<path d="M884.0,194.0 L316.0,194.0" fill="none" stroke="#0f4c8a" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ar2-b)"/>
+<rect x="413.3" y="201.9" width="373.5" height="13.8" rx="4" fill="#fbfdff"/><text x="600.0" y="212.0" text-anchor="middle" font-size="8.6" fill="#3d5068">200 · Producto { codigo, nombre, tipo, moneda, montoMinimo, tasaAnual, estado }</text>
+<text x="58" y="254" text-anchor="start" font-size="9.0" fill="#3d5068">200 → el caso de uso valida las reglas y copia la instantánea   ·   404 → motivo PRODUCTO_NO_EXISTE: se guarda RECHAZADA   ·   5xx, timeout de 2 s o circuito abierto → fallback: 503 (COM-03)</text>
+<text x="58" y="270" text-anchor="start" font-size="9.0" fill="#3d5068">PA-03: 2 reintentos con espera dentro de la llamada; circuit breaker con ventana de 10 llamadas, umbral 50 %, 30 s en abierto y 3 sondas en semiabierto (valores de diseño, configurables en</text>
+<text x="58" y="286" text-anchor="start" font-size="9.0" fill="#3d5068">ResilienciaConfig). La ventana cuenta llamadas lógicas, no intentos; un 4xx es una respuesta y no abre el circuito. El fallback responde 503 con el id de correlación.</text>
+<rect x="36" y="328" width="1128" height="316" rx="14" fill="#fbfdff" stroke="#c3d4e6" stroke-width="1.3"/><text x="56" y="353" font-size="10.2" font-weight="800" letter-spacing=".07em" fill="#0f4c8a">CANAL 2 · Eventos · avisar que un producto se desactivó (COM-02)</text><text x="1144" y="353" text-anchor="end" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="8.8" font-weight="700" letter-spacing=".04em" fill="#6b7f95">PA-04 · PA-07</text>
+<g class="uml-comp"><rect x="60" y="373" width="268" height="91.6" rx="9" fill="#0b2a4a" opacity=".07"/><rect x="58" y="370" width="268" height="91.6" rx="9" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.15"/><path d="M67,370 H317 A9,9 0 0 1 326,379 V401.0 H58 V379 A9,9 0 0 1 67,370 Z" fill="url(#ar2-gsvc)"/><text x="71" y="391.6" font-size="13.0" font-weight="700" fill="#ffffff">ms-productos</text><rect x="273.0" y="377.0" width="45.0" height="17" rx="8.5" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/><text x="295.5" y="389.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.0" font-weight="700" fill="#ffffff">:8081</text><text x="70" y="419.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">GestionProductosServicio</text><text x="70" y="433.2" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">desactivar() → estado INACTIVO</text><text x="70" y="447.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">KafkaEventoPublisher.publicar</text></g>
+<g class="uml-store"><rect x="510" y="385" width="200" height="66.0" rx="9.5" fill="#0b2a4a" opacity=".07"/><path d="M508,391.5 V438.5 A100.0,9.5 0 0 0 708,438.5 V391.5 Z" fill="#fff8ec" stroke="#a15c07" stroke-width="1.2"/><ellipse cx="608.0" cy="391.5" rx="100.0" ry="9.5" fill="#fbe6c4" stroke="#a15c07" stroke-width="1.2"/><text x="608.0" y="413.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#7a3f05">kafka</text><text x="608.0" y="427.5" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="8.6" fill="#8a6a3d">topic productos.eventos</text></g>
+<g class="uml-comp"><rect x="878" y="373" width="268" height="91.6" rx="9" fill="#0b2a4a" opacity=".07"/><rect x="876" y="370" width="268" height="91.6" rx="9" fill="#ffffff" stroke="#0f4c8a" stroke-width="1.15"/><path d="M885,370 H1135 A9,9 0 0 1 1144,379 V401.0 H876 V379 A9,9 0 0 1 885,370 Z" fill="url(#ar2-gsvc)"/><text x="889" y="391.6" font-size="13.0" font-weight="700" fill="#ffffff">ms-solicitudes</text><rect x="1091.0" y="377.0" width="45.0" height="17" rx="8.5" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/><text x="1113.5" y="389.0" text-anchor="middle" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.0" font-weight="700" fill="#ffffff">:8082</text><text x="888" y="419.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">ProductoDesactivadoListener</text><text x="888" y="433.2" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">IdempotenciaStore.procesarUnaVez</text><text x="888" y="447.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="10.0" fill="#1f3a56">rechazarPendientes(codigo)</text></g>
+<path d="M326.0,416.0 L508.0,416.0" fill="none" stroke="#a15c07" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ar2-r)"/>
+<rect x="361.4" y="396.9" width="111.2" height="13.8" rx="4" fill="#fbfdff"/><text x="417.0" y="407.0" text-anchor="middle" font-size="8.6" fill="#8a4a06">publica tras el commit</text>
+<path d="M708.0,416.0 L876.0,416.0" fill="none" stroke="#a15c07" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ar2-r)"/>
+<rect x="738.7" y="396.9" width="106.6" height="13.8" rx="4" fill="#fbfdff"/><text x="792.0" y="407.0" text-anchor="middle" font-size="8.6" fill="#8a4a06">entrega al consumidor</text>
+<rect x="452" y="492" width="300" height="116.4" rx="10" fill="#0b2a4a"/><text x="464" y="508.0" font-size="8.2" font-weight="700" letter-spacing=".08em" fill="#7cc4e8">ProductoDesactivado · payload JSON</text><text x="464" y="525.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.0" fill="#dbeafe">{</text><text x="464" y="538.4" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.0" fill="#dbeafe">  &quot;id&quot;: &quot;9f1c2a7e-…&quot;,</text><text x="464" y="551.8" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.0" fill="#dbeafe">  &quot;codigoProducto&quot;: &quot;AHO-01&quot;,</text><text x="464" y="565.2" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.0" fill="#dbeafe">  &quot;ocurridoEn&quot;: &quot;2026-12-16T15:04:05Z&quot;,</text><text x="464" y="578.6" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.0" fill="#dbeafe">  &quot;correlationId&quot;: &quot;b7e2c9…&quot;</text><text x="464" y="592.0" font-family="'Cascadia Mono','SFMono-Regular',Consolas,monospace" font-size="9.0" fill="#dbeafe">}</text>
+<text x="58" y="512" text-anchor="start" font-size="9.2" fill="#3d5068">El evento no lleva el producto entero: id,</text>
+<text x="58" y="527" text-anchor="start" font-size="9.2" fill="#3d5068">código, ocurridoEn y correlationId. Con eso</text>
+<text x="58" y="542" text-anchor="start" font-size="9.2" fill="#3d5068">el consumidor cierra las pendientes por código.</text>
+<text x="776" y="512" text-anchor="start" font-size="9.2" fill="#3d5068">Una transacción: INSERT en evento_procesado +</text>
+<text x="776" y="527" text-anchor="start" font-size="9.2" fill="#3d5068">UPDATE de las pendientes. Si el INSERT choca con</text>
+<text x="776" y="542" text-anchor="start" font-size="9.2" fill="#3d5068">la PK, el evento ya se procesó y no se toca nada.</text>
+<g class="uml-note"><path d="M36,664 H383 L396,677 V756.8 H36 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M383,664 V677 H396" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="45" y="680.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">DESPUÉS DEL COMMIT</text><text x="45" y="697.0" font-size="10.8" fill="#78350f">Si la transacción falla no hay evento; si el</text><text x="45" y="712.2" font-size="10.8" fill="#78350f">broker está caído cuando se publica, el commit</text><text x="45" y="727.4" font-size="10.8" fill="#78350f">ya ocurrió y el evento se pierde. Es el riesgo</text><text x="45" y="742.6" font-size="10.8" fill="#78350f">que se declara en la secuencia 4: sin outbox.</text></g>
+<g class="uml-note"><path d="M420,664 H767 L780,677 V756.8 H420 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M767,664 V677 H780" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="429" y="680.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">IDEMPOTENCIA (PA-04)</text><text x="429" y="697.0" font-size="10.8" fill="#78350f">La PK de evento_procesado es el id del evento:</text><text x="429" y="712.2" font-size="10.8" fill="#78350f">el primer INSERT gana y el reenvío choca con la</text><text x="429" y="727.4" font-size="10.8" fill="#78350f">clave. El INSERT y el rechazo de las pendientes</text><text x="429" y="742.6" font-size="10.8" fill="#78350f">van en la misma transacción.</text></g>
+<g class="uml-note"><path d="M804,664 H1151 L1164,677 V756.8 H804 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1151,664 V677 H1164" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="813" y="680.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">CORRELACIÓN (PA-07)</text><text x="813" y="697.0" font-size="10.8" fill="#78350f">correlationId viaja dentro del evento y se</text><text x="813" y="712.2" font-size="10.8" fill="#78350f">escribe en el MDC del consumidor: el mismo id</text><text x="813" y="727.4" font-size="10.8" fill="#78350f">aparece en los logs de los dos servicios y en</text><text x="813" y="742.6" font-size="10.8" fill="#78350f">el 503 del fallback.</text></g>
+</svg><figcaption class="uml__cap"><span><b>Diagrama 2.</b> Dos canales: arriba, la consulta REST síncrona al catálogo con su timeout, reintentos y fallback; abajo, el evento de desactivación por Kafka con su payload y el consumo idempotente.</span><span>COM-01 · COM-02 · PA-03 · PA-04</span></figcaption></figure>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Canal</th><th>Protocolo</th><th>Quién llama → quién responde</th><th>Contrato</th><th>Si falla</th><th>Requisito</th></tr></thead>
+<tbody>
+<tr><td><strong>Entrada</strong></td><td>HTTP/JSON con JWT</td><td>navegador → frontend → api-gateway → servicio</td><td>RutasGateway por prefijo; <code>Authorization: Bearer</code>; <code>X-Correlation-Id</code></td><td>401 sin token válido · 403 sin rol</td><td><span class="rid">PA-05</span> <span class="rid">PA-06</span> <span class="rid">PA-07</span></td></tr>
+<tr><td><strong>Consulta</strong></td><td>REST sobre HTTP</td><td>ms-solicitudes → ms-productos (directo, :8081)</td><td><code>GET /api/productos/{codigo}</code> con <code>X-Correlation-Id</code>; responde el producto o 404</td><td>404 → motivo; 5xx, timeout de 2 s o circuito abierto → fallback: 503</td><td><span class="rid">COM-01</span> <span class="rid">PA-03</span></td></tr>
+<tr><td><strong>Aviso</strong></td><td>Kafka · topic <code>productos.eventos</code></td><td>ms-productos → ms-solicitudes</td><td><code>ProductoDesactivado</code> con id, codigoProducto, ocurridoEn y correlationId; se publica después del commit</td><td>Kafka caído al publicar: el evento se pierde (sin outbox)</td><td><span class="rid">COM-02</span> <span class="rid">PA-04</span></td></tr>
+<tr><td><strong>Persistencia</strong></td><td>JDBC con JPA/Hibernate</td><td>cada servicio → su PostgreSQL</td><td>Tablas propias; ninguna consulta a la base del otro</td><td>La base es la última línea de defensa: UNIQUE, CHECK, versión</td><td><span class="rid">RT-02</span> <span class="rid">RT-03</span></td></tr>
+</tbody></table></div>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Contrato</th><th>Campos</th><th>Dónde vive</th></tr></thead>
+<tbody>
+<tr><td>Respuesta 200 de la consulta</td><td><code>codigo, nombre, tipo, descripcion, tasaAnual, montoMinimo, moneda, estado, creadoEn, actualizadoEn</code></td><td>DTO de salida de ms-productos; <code>ProductoClienteRest</code> toma lo que necesita</td></tr>
+<tr><td>Evento <code>ProductoDesactivado</code></td><td><code>id (UUID), codigoProducto, ocurridoEn (ISO-8601), correlationId</code></td><td><code>Evento</code> en ms-productos y <code>EventoProductoDesactivado</code> en ms-solicitudes: cada servicio su copia, sin librería compartida</td></tr>
+<tr><td>Errores</td><td><code>mensaje siempre; codigo cuando el error lo tiene (RN-05, RN-04…); correlationId en el 503</code></td><td>Manejador de errores de cada servicio, con el mismo JSON en los dos</td></tr>
+</tbody></table></div>
+      </section>
+
+
+      <section id="despliegue">
+        <h2>Despliegue y configuración (RT-06)</h2>
+        <p>Siete contenedores en un <code>docker-compose.yml</code>: el frontend, el gateway, los dos servicios, las dos bases y Kafka. Solo el frontend y el gateway publican puerto al host.</p>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Contenedor</th><th>Imagen o build</th><th>Puerto</th><th>Depende de</th><th>Volumen</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><code>frontend</code></td><td>build ./frontend (nginx)</td><td>4200:80</td><td>api-gateway</td><td>—</td><td>Sirve la SPA y reenvía <code>/api/**</code> al gateway</td></tr>
+<tr><td><code>api-gateway</code></td><td>build ./api-gateway</td><td>8080:8080</td><td>ms-productos, ms-solicitudes</td><td>—</td><td>Entrada única; rutas y validación del JWT</td></tr>
+<tr><td><code>ms-productos</code></td><td>build ./ms-productos</td><td>interno 8081</td><td>db-productos, kafka</td><td>—</td><td>Catálogo; Flyway V1</td></tr>
+<tr><td><code>ms-solicitudes</code></td><td>build ./ms-solicitudes</td><td>interno 8082</td><td>db-solicitudes, kafka</td><td>—</td><td>Solicitudes; Flyway V1 y V2</td></tr>
+<tr><td><code>db-productos</code></td><td>postgres:16-alpine</td><td>interno 5432</td><td>—</td><td>pg-productos</td><td>Base <code>ms_productos</code></td></tr>
+<tr><td><code>db-solicitudes</code></td><td>postgres:16-alpine</td><td>interno 5432</td><td>—</td><td>pg-solicitudes</td><td>Base <code>ms_solicitudes</code></td></tr>
+<tr><td><code>kafka</code></td><td>apache/kafka (KRaft)</td><td>interno 9092</td><td>—</td><td>kafka-data</td><td>Broker; topic <code>productos.eventos</code></td></tr>
+</tbody></table></div>
+        <div class="lit">
+          <ul>
+            <li><strong>Solo dos puertos se publican:</strong> 4200 (frontend) y 8080 (gateway). 8081, 8082, 5432 y 9092 viven en la red interna del compose: desde fuera no se llega ni a las bases ni a los servicios.</li>
+            <li><strong>Arranque ordenado:</strong> <code>docker compose up</code> levanta primero las bases y Kafka; el gateway y los servicios esperan a que su dependencia esté <code>healthy</code> (<code>pg_isready</code>, <code>/actuator/health</code>). Flyway migra al arrancar y el topic <code>productos.eventos</code> se crea al iniciar ms-productos (o con un script de arranque del broker).</li>
+            <li><strong>Secretos por entorno (VER-06):</strong> <code>JWT_SECRET</code>, <code>JWT_ISSUER</code>, <code>POSTGRES_PASSWORD</code> y las URL salen de un <code>.env</code> que no se versiona, con un <code>.env.example</code> al lado. Ninguna contraseña vive en el código.</li>
+            <li><strong>Sin Docker, en desarrollo:</strong> <code>ng serve</code> en 4200 con proxy a <code>http://localhost:8080</code>, y los servicios con un perfil local que apunta a <code>localhost</code>.</li>
+            <li><strong>Salud y documentación:</strong> cada servicio expone <code>/actuator/health</code> para el healthcheck y su Swagger en <code>/swagger-ui.html</code> (PA-08); el gateway publica la especificación agregada.</li>
+          </ul>
+        </div>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Propiedad</th><th>Valor por defecto</th><th>Dónde</th></tr></thead>
+<tbody>
+<tr><td><code>server.port</code></td><td>8080 api-gateway · 8081 ms-productos · 8082 ms-solicitudes</td><td><code>application.yml</code> de cada uno</td></tr>
+<tr><td>Rutas del gateway</td><td><code>/api/productos/** → http://ms-productos:8081</code><br><code>/api/solicitudes/** → http://ms-solicitudes:8082</code></td><td><code>application.yml</code> de api-gateway</td></tr>
+<tr><td><code>spring.datasource.url</code></td><td><code>jdbc:postgresql://db-productos:5432/ms_productos</code><br><code>jdbc:postgresql://db-solicitudes:5432/ms_solicitudes</code></td><td>cada microservicio</td></tr>
+<tr><td><code>spring.flyway.enabled</code></td><td><code>true</code>: V1 en productos; V1 y V2 en solicitudes</td><td>cada microservicio</td></tr>
+<tr><td><code>spring.kafka.bootstrap-servers</code></td><td><code>kafka:9092</code></td><td>los dos servicios</td></tr>
+<tr><td><code>productos.eventos.topic</code></td><td><code>productos.eventos</code></td><td><code>KafkaEventoPublisher</code> y el listener</td></tr>
+<tr><td><code>productos.catalogo.url</code></td><td><code>http://ms-productos:8081</code></td><td>ms-solicitudes</td></tr>
+<tr><td>Caché</td><td>nombre <code>productos</code> · TTL 10 min · <code>CaffeineCacheManager</code></td><td><code>CacheConfig</code></td></tr>
+<tr><td>Resiliencia</td><td>timeout 2 s · 2 reintentos · CB: 10 llamadas, 50 %, 30 s abierto, 3 sondas</td><td><code>ResilienciaConfig</code></td></tr>
+<tr><td><code>jwt.secret</code> · <code>jwt.issuer</code></td><td>desde <code>JWT_SECRET</code> y <code>JWT_ISSUER</code> del entorno</td><td><code>SeguridadConfig</code> · <code>JwtGlobalFilter</code></td></tr>
+<tr><td><code>management.endpoints.web.exposure.include</code></td><td><code>health,info</code></td><td>cada servicio</td></tr>
+<tr><td><code>springdoc.swagger-ui.path</code></td><td><code>/swagger-ui.html</code></td><td>cada servicio</td></tr>
+</tbody></table></div>
+      </section>
+
+
+      <section id="trazabilidad">
+        <h2>Trazabilidad: de requisito a componente o decisión</h2>
+        <p>Los requisitos que hablan de arquitectura y dónde se cumplen. Los códigos son los del PDF; los nombres de clases y contenedores son los de estas figuras y las del <a href="diagrama-de-clases.html">diagrama de clases</a>.</p>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Requisito</th><th>Qué exige</th><th>Dónde se cumple</th><th>Figura</th></tr></thead>
+<tbody>
+<tr><td><strong>DIA-01</strong></td><td>Los dos microservicios, sus bases, el broker y cómo se comunican</td><td>Figuras 1 y 2; tablas de rutas, canales y contenedores</td><td>1 y 2</td></tr>
+<tr><td><strong>RT-02</strong></td><td>Una base por microservicio</td><td><code>db-productos</code> y <code>db-solicitudes</code>; ningún acceso cruzado</td><td>1</td></tr>
+<tr><td><strong>RT-03</strong></td><td>REST entre servicios y eventos</td><td><code>ProductoClienteRest</code> y <code>KafkaEventoPublisher</code> / <code>ProductoDesactivadoListener</code></td><td>1 y 2</td></tr>
+<tr><td><strong>RT-06</strong></td><td>docker compose levanta servicios, bases y broker</td><td>7 contenedores, dos puertos publicados, healthchecks</td><td>tabla de contenedores</td></tr>
+<tr><td><strong>PA-01</strong></td><td>Arquitectura hexagonal</td><td>Cada servicio con su controller, caso de uso y adaptadores JPA y REST</td><td>1</td></tr>
+<tr><td><strong>PA-02</strong></td><td>Caché que se invalida al cambiar el producto</td><td><code>CacheConfig</code>: <code>@Cacheable</code> y <code>@CacheEvict</code> en ms-productos</td><td>1</td></tr>
+<tr><td><strong>PA-03</strong></td><td>Resiliencia en la llamada al catálogo</td><td><code>ProductoClienteRest</code>: 2 s, dos reintentos, circuit breaker y fallback 503</td><td>1 y 2</td></tr>
+<tr><td><strong>PA-04</strong></td><td>Consumidor idempotente</td><td><code>IdempotenciaStore</code> y <code>evento_procesado</code> en ms-solicitudes</td><td>2</td></tr>
+<tr><td><strong>PA-05</strong></td><td>API Gateway como entrada única</td><td><code>RutasGateway</code>; 8081 y 8082 no se publican al host</td><td>1</td></tr>
+<tr><td><strong>PA-06</strong></td><td>Spring Security y JWT</td><td><code>JwtGlobalFilter</code> en el gateway; <code>SeguridadConfig</code>, <code>JwtAuthenticationFilter</code> y <code>@PreAuthorize</code> en los servicios</td><td>1</td></tr>
+<tr><td><strong>PA-07</strong></td><td>Id de correlación entre servicios y logs</td><td><code>CorrelationIdFilter</code> (entrada), <code>CorrelationIdInterceptor</code> (salida REST) y correlationId en el evento</td><td>1 y 2</td></tr>
+<tr><td><strong>PA-08</strong></td><td>Documentación OpenAPI</td><td><code>/swagger-ui.html</code> por servicio y especificación agregada en el gateway</td><td>tabla de propiedades</td></tr>
+<tr><td><strong>PA-11</strong></td><td>Frontend Angular</td><td><code>frontend</code>: catálogo, formulario y <code>AuthInterceptor</code></td><td>1</td></tr>
+<tr><td><strong>COM-01</strong></td><td>Comunicación REST entre servicios</td><td>Canal 1 de la figura 2</td><td>2</td></tr>
+<tr><td><strong>COM-02</strong></td><td>Eventos obligatorios</td><td>Canal 2: topic <code>productos.eventos</code></td><td>2</td></tr>
+<tr><td><strong>COM-03</strong></td><td>Respuesta clara si el catálogo no responde</td><td>Fallback del canal 1: 503 con mensaje y correlationId</td><td>2</td></tr>
+</tbody></table></div>
+      </section>
+
+
+      <section id="decisiones">
+        <h2>Decisiones y límites de la arquitectura</h2>
+        <p>Lo que hay detrás de cada caja y de cada flecha, en el orden en que lo defendería en la entrevista, y lo que dejé fuera a propósito.</p>
+        <div class="steps-n">
+          <div class="step-n"><span class="n">1</span><p><strong>Entrada única y dos capas de seguridad (PA-05, PA-06).</strong> El gateway valida el token y enruta; cada servicio vuelve a exigir el rol con <code>@PreAuthorize</code>. Si alguien alcanzara el puerto 8081 desde la red interna, seguiría necesitando un token con el rol correcto. En el compose esos puertos ni siquiera se publican.</p></div>
+          <div class="step-n"><span class="n">2</span><p><strong>Servicios sin descubrimiento.</strong> Las rutas del gateway son estáticas: <code>http://ms-productos:8081</code> y <code>http://ms-solicitudes:8082</code>, los nombres de servicio del compose. Eureka o Consul serían complejidad sin retorno para dos servicios; si el sistema creciera, el gateway con descubrimiento es el siguiente paso, no un requisito del PDF.</p></div>
+          <div class="step-n"><span class="n">3</span><p><strong>La llamada entre servicios no pasa por el gateway.</strong> <code>ProductoClienteRest</code> va directo a <code>http://ms-productos:8081</code>: un salto menos y un punto de fallo menos. El precio es que la seguridad del servicio no puede depender del gateway, y por eso existe la segunda capa.</p></div>
+          <div class="step-n"><span class="n">4</span><p><strong>Token relay y correlación.</strong> <code>ProductoClienteRest</code> reenvía la cabecera <code>Authorization</code> recibida y <code>CorrelationIdInterceptor</code> añade <code>X-Correlation-Id</code>. Consecuencia práctica: <code>GET /api/productos/{codigo}</code> admite también al ASESOR, porque al aprobar revalida con su token. Es el único añadido a la matriz de actores de UC-02 y no abre ninguna escritura.</p></div>
+          <div class="step-n"><span class="n">5</span><p><strong>JWT HS256 con secreto compartido para que el compose arranque solo.</strong> El gateway y los dos servicios validan firma, vigencia y emisor con <code>JWT_SECRET</code>; el rol viaja en una claim. Para producción, RS256 con JWKS: cambia el <code>JwtDecoder</code>, no el código de negocio. Los usuarios de prueba (un ADMINISTRADOR, un ASESOR y un CLIENTE) van documentados en el README (RD-04).</p></div>
+          <div class="step-n"><span class="n">6</span><p><strong>Kafka obligatorio (COM-02) y un solo topic.</strong> <code>productos.eventos</code> con un productor (ms-productos, tras el commit) y un consumidor (ms-solicitudes, grupo propio). La idempotencia de <code>evento_procesado</code> hace seguro un reenvío; lo que no hay es outbox, así que un broker caído en el momento de publicar pierde el aviso. Es la deuda declarada.</p></div>
+          <div class="step-n"><span class="n">7</span><p><strong>Cada base con su dueño.</strong> Un usuario de base por servicio, sin permisos cruzados. Lo que ms-solicitudes necesita del catálogo lo guarda como instantánea; lo que ms-productos necesita de las solicitudes no lo necesita: publica y se olvida.</p></div>
+          <div class="step-n"><span class="n">8</span><p><strong>Compose para que <code>docker compose up</code> baste (RT-06, VER-02).</strong> Healthchecks en bases y servicios, <code>depends_on</code> con condición de sano, volúmenes nombrados para no perder datos entre reinicios y ningún secreto en el YAML versionado.</p></div>
+          <div class="step-n"><span class="n">9</span><p><strong>Observabilidad mínima, sin inventar.</strong> El <code>X-Correlation-Id</code> viaja en el MDC y el patrón de log lo incluye; <code>/actuator/health</code> para compose; Swagger por servicio. No hay trazas distribuidas (Micrometer Tracing) ni métricas de negocio: no las pide el PDF y añadirlas sin consumidores sería decoración.</p></div>
+          <div class="step-n"><span class="n">10</span><p><strong>Riesgos que quedan dichos.</strong> Sin outbox: un evento puede perderse tras el commit. Sin límite de tasa en el gateway. Sin mTLS dentro de la red. Sin proveedor de identidad real en el compose. Los cuatro son mejoras de producción, no huecos del diseño.</p></div>
+        </div>
+        <div class="note"><strong>Si tuviera que defender una sola decisión,</strong> defendería la doble capa: el gateway autentica y enruta, pero cada servicio vuelve a exigir el rol en el endpoint. Con los puertos internos cerrados y un token de verdad, el sistema no depende de que la red sea de confianza.</div>
+      </section>
+
+
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Arquitectura · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="modelo-de-datos.html">Modelo de datos</a>.</p>
+  </footer>
+
+</main>
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.doc-rail__nav a[href^="#"]'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    var byId = {};
+    links.forEach(function (a) {
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el) byId[id] = a;
+    });
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var link = byId[e.target.id];
+        if (!link) return;
+        links.forEach(function (l) { l.classList.remove('is-active'); });
+        link.classList.add('is-active');
+      });
+    }, { rootMargin: '-8% 0px -72% 0px', threshold: 0 });
+    Object.keys(byId).forEach(function (id) { obs.observe(document.getElementById(id)); });
+  })();
+</script>
+</body>
+</html>

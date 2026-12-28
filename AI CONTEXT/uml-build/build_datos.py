@@ -273,9 +273,9 @@ html = page.page(
     badges=['3 tablas', '2 bases PostgreSQL', 'DIA-02 · RT-02', 'RN-05 · índice parcial'],
     rail=rail,
     sections=sections,
-    foot='Modelo de datos · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a>.',
+    foot='Modelo de datos · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="arquitectura.html">Arquitectura</a>.',
     rail_foot='Análisis y diseño · Modelo de datos<br>3 tablas · 2 bases PostgreSQL<br>DIA-02 · RT-02 · RN-05',
-    extra_links='<a class="back" href="diagrama-de-estados.html">← Diagrama de estados</a>',
+    extra_links='<a class="back" href="diagrama-de-estados.html">← Diagrama de estados</a> <a class="back" href="arquitectura.html">Arquitectura →</a>',
 )
 
 io.open(OUT, 'w', encoding='utf-8').write(html)

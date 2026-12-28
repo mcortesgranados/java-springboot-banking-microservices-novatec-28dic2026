@@ -247,7 +247,7 @@ html = page.page(
     badges=['4 secuencias', 'DIA-03', 'COM-01 · COM-02 · COM-03', 'PA-03 · PA-04 · PA-07'],
     rail=rail,
     sections=sections,
-    foot='Diagramas de secuencia · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="modelo-de-datos.html">Modelo de datos</a>.',
+    foot='Diagramas de secuencia · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="modelo-de-datos.html">Modelo de datos</a> · <a href="arquitectura.html">Arquitectura</a>.',
     rail_foot='Análisis y diseño · UML<br>4 secuencias en SVG<br>DIA-03 · COM-01 … COM-03',
     extra_links='<a class="back" href="diagrama-de-clases.html">← Diagrama de clases</a> <a class="back" href="diagrama-de-estados.html">Diagrama de estados →</a>',
 )

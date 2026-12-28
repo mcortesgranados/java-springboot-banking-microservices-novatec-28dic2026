@@ -22,6 +22,7 @@
   .back { display:inline-flex; align-items:center; gap:.5rem; min-height:2rem; border:1px solid var(--line); border-radius:999px; background:#fff; padding:.35rem .7rem; color:var(--ink); font-size:.78rem; font-weight:800; text-decoration:none; }
   .back:hover { border-color:var(--blue); color:var(--blue); }
   .links { display:inline-flex; flex-wrap:wrap; gap:.4rem; }
+.masthead .links .back { padding:.35rem .55rem; font-size:.74rem; }
 
   .hero { overflow:hidden; border-radius:16px; padding:clamp(.8rem,1.7vw,1.3rem); color:#f8fafc;
     background:radial-gradient(circle at 88% 12%,rgba(34,211,238,.28),transparent 22%),radial-gradient(circle at 8% 95%,rgba(20,184,166,.22),transparent 28%),linear-gradient(135deg,#06152d,#0b3d70 63%,#0f766e);
@@ -135,6 +136,7 @@
       <a class="back" href="diagrama-de-secuencia.html">Diagrama de secuencia</a>
       <a class="back" href="diagrama-de-estados.html">Diagrama de estados</a>
       <a class="back" href="modelo-de-datos.html">Modelo de datos</a>
+      <a class="back" href="arquitectura.html">Arquitectura</a>
     </span>
   </header>
 
@@ -173,6 +175,7 @@
           <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a>
           <a href="diagrama-de-estados.html">Diagrama de estados</a>
           <a href="modelo-de-datos.html">Modelo de datos</a>
+          <a href="arquitectura.html">Arquitectura</a>
         </nav>
         <p class="doc-rail__foot">Dec 16, 2026<br>5 páginas · PDF original<br>Cada requisito lleva un ID único</p>
       </div>
@@ -389,6 +392,13 @@
               <p class="ask__t">Tres tablas en dos bases PostgreSQL: producto en MS Productos, y solicitud con evento_procesado en MS Solicitudes. Columnas, tipos, claves, índices y restricciones, el índice único parcial de RN-05 y la relación lógica entre las dos bases, que no tiene claves foráneas (DIA-02, RT-02).</p>
             </div>
           </a>
+          <a class="ask" href="arquitectura.html" style="text-decoration:none">
+            <div class="ask__n">6</div>
+            <div>
+              <h3>Arquitectura</h3>
+              <p class="ask__t">Frontend Angular, API Gateway y dos microservicios Spring Boot con su PostgreSQL cada uno, más Kafka para el evento de desactivación. Los dos canales de comunicación, los contratos, los contenedores, los puertos y las propiedades de configuración (DIA-01, RT-02, RT-06, PA-05).</p>
+            </div>
+          </a>
         </div>
         <div class="note">Los códigos UC-nn son de este análisis; PRD, SOL, COM, RN, PA, VER y DIA siguen siendo los del documento original. Cada tabla de las páginas nuevas cita el requisito que corresponde.</div>
       </section>
@@ -397,7 +407,7 @@
   </div>
 
   <footer class="footer">
-    <p>Prueba técnica: Líder Técnico Java · Dec 16, 2026 · Martin. Documento original en <a href="Prueba%20t%C3%A9cnica%20L%C3%ADder%20T%C3%A9cnico%20Java.pdf">PDF</a> · <a href="index.md">Markdown</a>. Análisis UML: <a href="casos-de-uso.html">casos de uso</a> · <a href="diagrama-de-clases.html">diagrama de clases</a> · <a href="diagrama-de-secuencia.html">diagrama de secuencia</a> · <a href="diagrama-de-estados.html">diagrama de estados</a> · <a href="modelo-de-datos.html">modelo de datos</a>.</p>
+    <p>Prueba técnica: Líder Técnico Java · Dec 16, 2026 · Martin. Documento original en <a href="Prueba%20t%C3%A9cnica%20L%C3%ADder%20T%C3%A9cnico%20Java.pdf">PDF</a> · <a href="index.md">Markdown</a>. Análisis UML: <a href="casos-de-uso.html">casos de uso</a> · <a href="diagrama-de-clases.html">diagrama de clases</a> · <a href="diagrama-de-secuencia.html">diagrama de secuencia</a> · <a href="diagrama-de-estados.html">diagrama de estados</a> · <a href="modelo-de-datos.html">modelo de datos</a> · <a href="arquitectura.html">arquitectura</a>.</p>
   </footer>
 
 </main>
