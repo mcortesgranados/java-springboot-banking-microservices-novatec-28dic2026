@@ -9,17 +9,18 @@ Actualizado: 2026-12-28. Idioma de trabajo y de todos los artefactos: **español
 
 Raíz del proyecto: `E:\java-springboot-banking-microservices-novatec-28dic2026` (repo Git en `main`, con remoto en GitHub). La carpeta `docs/` es la que publica GitHub Pages: **el nombre en plural es obligatorio**, porque Pages solo acepta `/` o `/docs`. Lleva `.nojekyll` para que Jekyll no procese `index.md` ni pise el `index.html`.
 
-Publicado en GitHub Pages (fuente `main` / `docs`): <https://mcortesgranados.github.io/java-springboot-banking-microservices-novatec-28dic2026/>. El build que fallaba (`No such file or directory @ dir_chdir0 - /github/workspace/docs`) se debía a que el commit publicado aún tenía `doc/` en singular; se corrigió con el commit `2336a6c` (renombrado `doc/` → `docs/`, `.nojekyll` y rutas de `page.py`/`check.py`). El run `pages build and deployment` #2 terminó en `success` y las tres páginas respondían 200. La página de secuencia se publicó en el commit `0edcef6`: run #4 en `success` y las cuatro páginas responden 200 (comprobado el 2026-12-28).
+Publicado en GitHub Pages (fuente `main` / `docs`): <https://mcortesgranados.github.io/java-springboot-banking-microservices-novatec-28dic2026/>. El build que fallaba (`No such file or directory @ dir_chdir0 - /github/workspace/docs`) se debía a que el commit publicado aún tenía `doc/` en singular; se corrigió con el commit `2336a6c` (renombrado `doc/` → `docs/`, `.nojekyll` y rutas de `page.py`/`check.py`). El run `pages build and deployment` #2 terminó en `success` y las tres páginas respondían 200. La página de secuencia se publicó en el commit `0edcef6`: run #4 en `success` y las cuatro páginas responden 200 (comprobado el 2026-12-28). La página de estados se publicó en el commit `02d4a11`: run #6 en `success` y las cinco páginas responden 200 (comprobado el 2026-12-28).
 
 | Archivo | Tamaño | Qué es |
 |---|---|---|
 | `docs/Prueba técnica Líder Técnico Java.pdf` | 48.944 B | Fuente original (5 páginas, Dec 16 2026, Martin). No se modifica. |
-| `docs/index.html` | ~31 KB | Transcripción **literal** del PDF con el sistema de estilos de Technova. 62 identificadores. Incluye sección añadida `#uml` y enlaces a las tres páginas de análisis. |
+| `docs/index.html` | ~31 KB | Transcripción **literal** del PDF con el sistema de estilos de Technova. 62 identificadores. Incluye sección añadida `#uml` y enlaces a las cuatro páginas de análisis. |
 | `docs/index.md` | ~10 KB | Misma transcripción en Markdown, con los mismos 62 IDs (prefijos en negrita, `- [ ]` para VER). **Sin** los enlaces al análisis UML. |
 | `docs/casos-de-uso.html` | ~104 KB | Análisis UML: 5 diagramas de casos de uso, 27 casos (UC-01…UC-27), actores, catálogo y trazabilidad. |
 | `docs/diagrama-de-clases.html` | ~165 KB | Análisis UML: 6 diagramas de clases (dominio, hexagonal, transversales, Angular), decisiones de diseño, cobertura PA y RN. |
 | `docs/diagrama-de-secuencia.html` | ~116 KB | Análisis UML: 4 diagramas de secuencia (crear con éxito, errores de creación, aprobación, evento e idempotencia), trazabilidad, participantes y decisiones. |
-| `AI CONTEXT/uml-build/` | 26 scripts Python | Generadores de las tres páginas anteriores. **Cualquier cambio en los diagramas se hace aquí y se regenera** (ver §5). |
+| `docs/diagrama-de-estados.html` | ~67 KB | Análisis UML: 3 máquinas de estados (`Solicitud`, `Producto` y el circuit breaker de PA-03), trazabilidad, tabla de estados y decisiones. |
+| `AI CONTEXT/uml-build/` | 29 scripts Python | Generadores de las cuatro páginas anteriores. **Cualquier cambio en los diagramas se hace aquí y se regenera** (ver §5). |
 
 Los HTML son autocontenidos: CSS embebido, SVG inline, sin CDN ni recursos externos. Se abren con doble clic (`file://`).
 
@@ -61,6 +62,7 @@ Total 27 (11 negocio + 6 transversales + 10 detalle).
 - `casos-de-uso.html`: `#como-leer` `#general` `#actores` `#productos` `#solicitudes` `#transversales` `#catalogo` `#trazabilidad`
 - `diagrama-de-clases.html`: `#como-leer` `#dominio-productos` `#dominio-solicitudes` `#hexagonal-productos` `#hexagonal-solicitudes` `#transversales` `#decisiones` `#pa` `#rn`
 - `diagrama-de-secuencia.html`: `#como-leer` `#creacion` `#errores` `#aprobacion` `#evento` `#trazabilidad` `#participantes` `#decisiones`
+- `diagrama-de-estados.html`: `#como-leer` `#solicitud` `#producto` `#circuito` `#trazabilidad` `#estados` `#decisiones`
 
 ---
 
@@ -68,7 +70,7 @@ Total 27 (11 negocio + 6 transversales + 10 detalle).
 
 1. **Estilos**: se copió el bloque `<style>` real de `https://technovasoftware.website/articulos/nexsys-de-colombia/` (paleta navy/blue/cyan, Georgia en títulos, sidebar `.doc-rail`, tarjetas `section`). Las páginas nuevas **reutilizan** ese `<style>` leyéndolo de `docs/index.html` (función `page.base_style()`), así que si cambia el index hay que regenerar.
 2. **Marca**: no se incluyó el logo de Technova ni sus KPIs; el documento es de una prueba técnica de un banco. Sí se mantiene la estética.
-3. **Numeración de diagramas**: 1 = vista general, 2 = productos, 3 = crear solicitud, 4 = aprobar/consultar/evento, 5 = transversales (casos de uso). En clases: 1-2 dominio, 3-4 hexagonal, 5 transversales, 6 Angular. En secuencia: 1 = crear con éxito (DIA-03), 2 = los tres errores de la creación, 3 = aprobación con revalidación, 4 = evento de desactivación e idempotencia. El texto de las páginas cita esos números.
+3. **Numeración de diagramas**: 1 = vista general, 2 = productos, 3 = crear solicitud, 4 = aprobar/consultar/evento, 5 = transversales (casos de uso). En clases: 1-2 dominio, 3-4 hexagonal, 5 transversales, 6 Angular. En secuencia: 1 = crear con éxito (DIA-03), 2 = los tres errores de la creación, 3 = aprobación con revalidación, 4 = evento de desactivación e idempotencia. En estados: 1 = `Solicitud`, 2 = `Producto`, 3 = circuit breaker (PA-03). El texto de las páginas cita esos números.
 4. **Trazabilidad**: cada caso de uso cita requisitos con píldoras `.rid`; los PA-01, PA-09 y PA-10 no tienen caso de uso (no son funcionales) y se derivan al diagrama de clases / entrega.
 5. **Supuestos de diseño asumidos** (declarados en las páginas, por si el entrevistador pregunta):
    - UC-06 Reactivar existe porque RN-04 lo implica.
@@ -77,6 +79,9 @@ Total 27 (11 negocio + 6 transversales + 10 detalle).
    - Cada microservicio tiene su propio `Monto`/`Moneda` (sin librería compartida).
    - La caché se invalida con `@CacheEvict(allEntries = true)` (PA-02).
    - `Solicitud` guarda una instantánea `ProductoConsultado` en vez de una referencia.
+   - El alta de un producto puede nacer ACTIVO o INACTIVO: PRD-01 incluye `estado` entre los datos de registro. Por eso la máquina de `Producto` empieza con un rombo de elección (y no con una flecha fija) y la de `Solicitud` también (`crear` termina PENDIENTE o RECHAZADA según `validar()`).
+   - La máquina del circuito no está en el PDF: es la lectura de PA-03 con Resilience4j. Parámetros de diseño, configurables en `ResilienciaConfig`: ventana de 10 llamadas, umbral 50 %, 30 s en ABIERTO y 3 sondas en SEMI_ABIERTO. El circuit breaker envuelve la llamada con sus dos reintentos: la ventana cuenta llamadas lógicas, no intentos. Un 4xx cuenta como éxito (hubo respuesta); 5xx, error de conexión o timeout agotado cuentan como fallo.
+   - La reactivación de `Producto` (UC-06) existe en el dominio y en el caso de uso (`reactivar()`), pero el `ProductoController` publicado en el diagrama de clases solo tiene cinco operaciones (POST, GET por código, GET con filtros, PUT, DELETE). La ruta HTTP de reactivación queda declarada como deuda en la página de estados.
 6. **Idioma y tono**: español, técnico, frases directas; sin superlativos ni relleno. Encabezados en`<h2>` con `class="sub"` cuando son secundarios.
 7. **Git**: los commits se hacen y se suben a `origin/main` (GitHub). El commit `2336a6c` publica la carpeta `docs/` y activa GitHub Pages. Para publicar cualquier cambio de las páginas basta con commit + `git push origin main`; el build de Pages tarda ~1 minuto.
 
@@ -94,17 +99,18 @@ Total 27 (11 negocio + 6 transversales + 10 detalle).
 
 ## 5. Cómo se generan las páginas
 
-Todo el HTML de `casos-de-uso.html`, `diagrama-de-clases.html` y `diagrama-de-secuencia.html` es **generado**: no editar esos archivos a mano (se pierde al regenerar). Editar los scripts y ejecutar:
+Todo el HTML de `casos-de-uso.html`, `diagrama-de-clases.html`, `diagrama-de-secuencia.html` y `diagrama-de-estados.html` es **generado**: no editar esos archivos a mano (se pierde al regenerar). Editar los scripts y ejecutar:
 
 ```powershell
 cd "E:\java-springboot-banking-microservices-novatec-28dic2026\AI CONTEXT\uml-build"
 python build_casos.py      # escribe docs\casos-de-uso.html
 python build_clases.py     # escribe docs\diagrama-de-clases.html
 python build_secuencia.py  # escribe docs\diagrama-de-secuencia.html
+python build_estados.py    # escribe docs\diagrama-de-estados.html
 python check.py            # enlaces/anclas, nº de SVG, filas del catálogo, mojibake
 ```
 
-Para ver diagramas aislados: `python t_svg.py uc_d2` (clases y casos de uso) o `python t_sd.py sd1 sd2 sd3 sd4` (secuencia) → escriben HTML en `%TEMP%\umlbuild\`; capturar con Chrome (ver §6).
+Para ver diagramas aislados: `python t_svg.py uc_d2` (clases y casos de uso), `python t_sd.py sd1 sd2 sd3 sd4` (secuencia) o `python t_st.py st1 st2 st3` (estados) → escriben HTML en `%TEMP%\umlbuild\`; capturar con Chrome (ver §6).
 
 ### Mapa de scripts
 
@@ -112,15 +118,17 @@ Para ver diagramas aislados: `python t_svg.py uc_d2` (clases y casos de uso) o `
 |---|---|
 | `svgkit.py` | Primitivas: `cbox` (caja de clase con compartimentos), `usecase` (elipse), `actor`, `conn`, `label`, `note`, `legend`, `ell_edge`, `defs` (marcadores), `WARNINGS` (avisos de desbordamiento de texto). |
 | `sdkit.py` | Primitivas de secuencia: `participant` (cabecera de línea de vida), `lifeline`, `act` (barra de activación), `msg` (mensaje/retorno), `selfmsg` (autollamada, `side='left'` para etiquetas largas), `frame`/`else_bar` (marcos `alt`), `band`, `mark` (commit/ack), `defs`. |
+| `stkit.py` | Primitivas de estados: `state` (caja redondeada con nombre y línea de apoyo; `final=True` añade la diana), `initial`, `final_mark`, `choice` (rombo), `arrow`, `loop` (autotransición en arco sobre la caja), `tlabel` (etiqueta de transición por líneas, con tipos `t` disparador / `g` guarda / `e` efecto / `p` texto). Reutiliza `defs` de `sdkit`. |
 | `ucrel.py` | `rel(a,b,...)` dibuja «include»/«extend» entre elipses con la punta correcta. |
 | `uc_d1..d4.py` | Los 5 diagramas de casos de uso (`build(uid)` devuelve el `<svg>`). |
 | `cd1..cd6.py` | Los 6 diagramas de clases. |
 | `sd1..sd4.py` | Las 4 secuencias: crear con éxito, errores de creación, aprobación y evento idempotente. Cada una fija `W`, `H`, `XS` (centros de las líneas de vida) y las `y` de cada mensaje. |
+| `st1..st3.py` | Las 3 máquinas de estados: `Solicitud`, `Producto` y circuit breaker. Cada una fija `W`, `H` y las coordenadas de estados, pseudostados, flechas y notas. |
 | `htmlkit.py` | `rid()`, `table()`, `uml()` (figura + leyenda). |
 | `page.py` | Plantilla de página: lee el `<style>` de `docs/index.html`, añade `EXTRA_CSS`, arma masthead/hero/rail/quick/footer y el JS de scroll-spy. **Ruta `DOC` hardcodeada** al proyecto. |
-| `build_casos.py` / `build_clases.py` / `build_secuencia.py` | Textos de las secciones + tablas + llamadas a los `build()`. |
-| `check.py` | Verificación estructural de las cuatro páginas. |
-| `t_svg.py` / `t_sd.py` | Render aislado de un diagrama para revisarlo con Chrome. |
+| `build_casos.py` / `build_clases.py` / `build_secuencia.py` / `build_estados.py` | Textos de las secciones + tablas + llamadas a los `build()`. |
+| `check.py` | Verificación estructural de las cinco páginas. |
+| `t_svg.py` / `t_sd.py` / `t_st.py` | Render aislado de un diagrama para revisarlo con Chrome. |
 
 ### Convenciones de los diagramas SVG
 
@@ -134,8 +142,9 @@ Para ver diagramas aislados: `python t_svg.py uc_d2` (clases y casos de uso) o `
 
 ## 6. Verificación hecha y cómo repetirla
 
-- `check.py`: 0 anclas rotas, 5 SVG en casos de uso, 6 en clases, 4 en secuencia, 27 filas de catálogo, 0 `mojibake`. El único aviso (`Prueba%20t...pdf` inexistente) es **falso positivo**: la ruta va URL-encoded; `urllib.parse.unquote` confirma que el PDF existe.
+- `check.py`: 0 anclas rotas, 5 SVG en casos de uso, 6 en clases, 4 en secuencia, 3 en estados, 27 filas de catálogo, 0 `mojibake`. El único aviso (`Prueba%20t...pdf` inexistente) es **falso positivo**: la ruta va URL-encoded; `urllib.parse.unquote` confirma que el PDF existe.
 - `diagrama-de-secuencia.html` revisada con capturas: 4 SVG sin `WARNINGS`, página completa a 1440 px (`sec_full3.png`, alto real ≈ 9.950 px) y cada diagrama aislado a tamaño real (`shot_sd1..4.png`).
+- `diagrama-de-estados.html` revisada con capturas: 3 SVG sin `WARNINGS`, diagramas aislados a tamaño real (`shot_st1_a.png`, `shot_st2_a.png`, `shot_st3_a.png`) y página completa a 1440 px (`est_full2.png`, alto real ≈ 7.100 px; barra de pie en 6.972–7.015 px; franjas `est_p_0..7.png`, `est_tail1.png`). Tarjeta 4 de `#uml` y masthead del index comprobados en `idx_est_uml2.png` e `idx_est_top.png`.
 - Capturas con Chrome headless (ruta fija): `C:\Program Files\Google\Chrome\Application\chrome.exe --headless=new --disable-gpu --hide-scrollbars --user-data-dir=<perfil> --screenshot=<ruta absoluta> --window-size=1440,9000 "file:///E:/.../docs/xxx.html"`. Luego recortar con PIL por franjas para revisar.
 - **Ojo**: Chrome headless en esta máquina no baja de ~500 px de ancho de layout; a 390 px se ve cortado incluso el `index.html` original. No es un bug de las páginas. La vista móvil se valida a 500 px.
 - Capturas de referencia (temporales, en `C:\Users\user\AppData\Local\Temp\umlbuild\`): `p1_s*.png`, `p2_s*.png`, `idx_bottom3.png`, `m500.png`.
@@ -153,6 +162,8 @@ Para ver diagramas aislados: `python t_svg.py uc_d2` (clases y casos de uso) o `
 7. Contar bien: 27 = 11 + 6 + 10. Ya se corrigió un "once de detalle" que era "diez".
 8. En secuencia, las autollamadas de la última línea de vida (Kafka, ProductoClienteRest) no caben a la derecha: `selfmsg(..., side='left')`. Las etiquetas de mensaje largas llevan un rectángulo blanco detrás que tapa la línea de vida o la barra que cruzan; es intencional.
 9. Las etiquetas de las notas (`note()`): el ancho útil es `w - 22` y cada carácter pesa ≈ 5,78 px a 10,8. Si no cabe, recortar texto; `WARNINGS` lo avisa.
+10. En estados, `tlabel()` pinta un rectángulo blanco detrás de cada etiqueta: si una flecha pasa por debajo, la tapa. Por eso las dos verticales de PENDIENTE a RECHAZADA van separadas (x=400 y x=560) y cada etiqueta se ancla al lado exterior de su flecha (`anchor='end'` / `'start'`). Si se mueve una caja, revisar que ninguna etiqueta cruce la flecha vecina.
+11. Un estado final se marca con `state(..., final=True)` (diana en la esquina), no con un pseudostado de fin aparte: la página es más compacta y `esFinal()` se lee en la caja. Los estados que el PDF no pide no se dibujan.
 
 ---
 
@@ -165,11 +176,11 @@ Para ver diagramas aislados: `python t_svg.py uc_d2` (clases y casos de uso) o `
 
 **Hecho el 2026-12-28 (no repetir):** GitHub Pages publicado desde `docs/` con `.nojekyll`; sitio verificado en línea. Página **`docs/diagrama-de-secuencia.html`** creada con `sdkit.py` + `sd1..sd4.py` + `build_secuencia.py`: 4 secuencias (creación con éxito DIA-03; tres errores de creación con marco `alt`; aprobación con revalidación y ramas 409/503; evento de desactivación con idempotencia y ramas primera entrega/reenvío). Enlazada desde `index.html` (masthead, rail, tarjeta 3 de `#uml`, footer), `casos-de-uso.html` (footer + viñeta en el diagrama 3/4) y `diagrama-de-clases.html` (masthead y footer). `check.py` incluye ya la cuarta página.
 
+Página **`docs/diagrama-de-estados.html`** creada con `stkit.py` + `st1..st3.py` + `build_estados.py`: 3 máquinas (Solicitud con alta por rombo, aprobar, rechazar al revalidar y cierre por evento; Producto con alta por rombo, actualizar, desactivar y reactivar; circuit breaker CERRADO/ABIERTO/SEMI_ABIERTO), sección `#estados` y tabla de trazabilidad. Enlazada desde `index.html` (masthead, rail, tarjeta 4 de `#uml`, footer), `casos-de-uso.html` (footer + viñeta), `diagrama-de-clases.html` y `diagrama-de-secuencia.html` (footers y enlaces de cabecera; la frase que remitía la máquina del circuito al diagrama de clases 5 ahora apunta a `diagrama-de-estados.html#circuito`). `check.py` incluye las cinco páginas.
+
 **Siguientes diagramas UML:**
-1. **Diagrama de estados** de `Solicitud` (PENDIENTE → APROBADA / RECHAZADA) y de `Producto` (ACTIVO ⇄ INACTIVO).
-2. **Modelo de datos / entidad-relación** de cada microservicio (DIA-02): tablas `producto`, `solicitud`, `evento_procesado`, índices y único parcial de RN-05.
-3. **Diagrama de arquitectura / componentes** (DIA-01): los dos servicios, sus BD, el broker, el gateway y el frontend.
-4. Opcional: **máquina de estados del circuito** (Resilience4j). El consumo idempotente del evento ya está en el diagrama 4 de secuencia.
+1. **Modelo de datos / entidad-relación** de cada microservicio (DIA-02): tablas `producto`, `solicitud`, `evento_procesado`, índices y único parcial de RN-05.
+2. **Diagrama de arquitectura / componentes** (DIA-01): los dos servicios, sus BD, el broker, el gateway y el frontend.
 
 Cada uno, en su propio HTML en `docs/`, con el mismo patrón: `hero` + rail + `figure.uml` + tablas de trazabilidad, y **enlazado desde `index.html`** (grupo "Análisis y diseño · UML" del rail, `.links` del masthead, footer y la sección `#uml`). Recordar actualizar también `#uml` y, si aplica, la tarjeta de la página nueva.
 
@@ -180,5 +191,5 @@ Cada uno, en su propio HTML en `docs/`, con el mismo patrón: `hero` + rail + `f
 ## 9. Cómo retomar
 
 1. Leer este README y abrir `docs/index.html` para ver el estado visual.
-2. Para tocar un diagrama: editar `AI CONTEXT/uml-build/uc_d*.py`, `cd*.py` o `sd*.py` (coordenadas y textos están en los `build()`), regenerar con `build_casos.py` / `build_clases.py` / `build_secuencia.py`, y revisar que `WARNINGS` salga vacío y que `check.py` siga sin problemas.
-3. Si el cambio es de estilo del index (no debería), reejecutar los tres builds: el `<style>` se copia en cada generación.
+2. Para tocar un diagrama: editar `AI CONTEXT/uml-build/uc_d*.py`, `cd*.py`, `sd*.py` o `st*.py` (coordenadas y textos están en los `build()`), regenerar con `build_casos.py` / `build_clases.py` / `build_secuencia.py` / `build_estados.py`, y revisar que `WARNINGS` salga vacío y que `check.py` siga sin problemas.
+3. Si el cambio es de estilo del index (no debería), reejecutar los cuatro builds: el `<style>` se copia en cada generación.
