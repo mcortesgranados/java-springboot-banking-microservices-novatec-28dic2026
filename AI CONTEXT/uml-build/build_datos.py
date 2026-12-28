@@ -28,7 +28,7 @@ s_como = """
         <div class="lit">
           <ul>
             <li><strong>Cabecera oscura:</strong> el nombre de la tabla y, a la derecha, el microservicio dueño. La figura 3 añade el contenedor de la base de datos.</li>
-            <li><strong>Cada fila es una columna:</strong> la marca a la izquierda, el nombre en la base y el tipo PostgreSQL a la derecha. Si el tipo no lleva <code>NULL</code>, la columna es NOT NULL; en todo el modelo solo <code>motivo_rechazo</code> admite NULL.</li>
+            <li><strong>Cada fila es una columna:</strong> la marca a la izquierda, el nombre en la base y el tipo PostgreSQL a la derecha. Si el tipo no lleva <code>NULL</code>, la columna es NOT NULL. Solo seis columnas admiten NULL: <code>motivo_rechazo</code> y las cinco <code>producto_*</code>; cuándo se permite lo dicen <code>ck_solicitud_sin_producto</code> y <code>ck_solicitud_instantanea</code>.</li>
             <li><strong>Marcas:</strong> <span class="mark">PK</span> clave primaria, <span class="mark">UQ</span> valor único, <span class="mark">UX</span> índice único parcial, <span class="mark">LOG</span> referencia lógica a la otra base (no hay FK), <span class="mark">IX</span> índice y <span class="mark">CK</span> restricción CHECK.</li>
             <li><strong>El compartimento inferior</strong> lista índices y restricciones con su nombre real: es lo que se escribe en la migración Flyway.</li>
             <li><strong>Los nombres de columna son los de la base</strong> (snake_case). En las tablas de cada sección está, al lado, el atributo del <a href="diagrama-de-clases.html">diagrama de clases</a> al que corresponden.</li>
@@ -64,7 +64,7 @@ s_solicitudes = """
         <div class="lit">
           <ul>
             <li><strong>Quince columnas.</strong> Las siete primeras son la solicitud (SOL-01): documento del cliente, código del producto, monto inicial, moneda, estado y motivo. Las cinco <code>producto_*</code> son la instantánea; las tres últimas, control.</li>
-            <li><strong>Una sola columna admite NULL:</strong> <code>motivo_rechazo</code>. <code>ck_solicitud_motivo</code> la ata al estado: hay motivo si y solo si el estado es RECHAZADA.</li>
+            <li><strong>Las seis columnas que admiten NULL van atadas a reglas.</strong> <code>motivo_rechazo</code> es nulo salvo en RECHAZADA (<code>ck_solicitud_motivo</code>), y la instantánea solo falta cuando el motivo es <code>PRODUCTO_NO_EXISTE</code>: SOL-01 pide guardar la solicitud rechazada aunque el producto no exista, y en ese caso no hubo nada que copiar. <code>ck_solicitud_instantanea</code> obliga a que las cinco columnas vayan juntas y <code>ck_solicitud_sin_producto</code> a que solo falten en ese motivo.</li>
             <li><strong>La instantánea es un objeto de valor incrustado</strong> (<code>@Embedded</code>), no una relación. Copia nombre, moneda, monto mínimo, tasa y activo; el código no se duplica: <code>codigo_producto</code> es a la vez la referencia lógica y el código de <code>ProductoConsultado</code>.</li>
             <li><strong>Tres columnas en <code>evento_procesado</code>:</strong> <code>evento_id</code> es la PK (el <code>eventoId</code> del diagrama de clases), <code>producto_id</code> el id que traía el mensaje y <code>procesado_en</code> el instante. El INSERT choca si el evento se repite.</li>
             <li><strong>Dos índices además del único parcial:</strong> <code>ix_solicitud_documento</code> para listar por cliente (SOL-03) e <code>ix_solicitud_producto</code> para que el evento encuentre las pendientes de un producto (COM-02).</li>
@@ -134,7 +134,7 @@ s_decisiones = """
         <div class="steps-n">
           <div class="step-n"><span class="n">1</span><p><strong>Una base por servicio, sin claves foráneas (RT-02).</strong> MS Productos es dueño de <code>producto</code>; MS Solicitudes, de <code>solicitud</code> y <code>evento_procesado</code>. Ninguna tabla apunta a la otra base: sería una FK entre servidores distintos. La relación se mantiene por contrato: el código del producto y la instantánea.</p></div>
           <div class="step-n"><span class="n">2</span><p><strong>UUID como clave técnica y el código como clave de negocio.</strong> El <code>id</code> (uuid) es estable, no depende del negocio y es lo que viaja en el evento; el <code>codigo</code> es lo que usan el negocio y los endpoints (RN-01) y lleva el UNIQUE. La relación entre servicios viaja por el código, no por el id.</p></div>
-          <div class="step-n"><span class="n">3</span><p><strong>La instantánea es un <code>@Embedded</code>, no una relación (COM-03).</strong> <code>solicitud</code> guarda cinco columnas <code>producto_*</code> con lo que el catálogo respondió. Así leer o listar una solicitud no depende de MS Productos, y la aprobación puede revalidar contra el catálogo sin perder lo que vio el cliente. El <code>codigo</code> de <code>ProductoConsultado</code> es <code>codigo_producto</code>: no se duplica.</p></div>
+          <div class="step-n"><span class="n">3</span><p><strong>La instantánea es un <code>@Embedded</code>, no una relación (COM-03).</strong> <code>solicitud</code> guarda cinco columnas <code>producto_*</code> con lo que el catálogo respondió. Así leer o listar una solicitud no depende de MS Productos, y la aprobación puede revalidar contra el catálogo sin perder lo que vio el cliente. El <code>codigo</code> de <code>ProductoConsultado</code> es <code>codigo_producto</code>: no se duplica. Y si el producto no existía, la fila se guarda igual —SOL-01 pide la solicitud rechazada— pero sin instantánea: <code>ck_solicitud_instantanea</code> y <code>ck_solicitud_sin_producto</code> obligan a que las cinco columnas vayan juntas y a que solo falten con motivo <code>PRODUCTO_NO_EXISTE</code>.</p></div>
           <div class="step-n"><span class="n">4</span><p><strong>RN-05 vive en un índice único parcial.</strong> <code>UNIQUE (documento, codigo_producto) WHERE estado = 'PENDIENTE'</code> es la regla escrita en SQL. No sustituye a <code>existePendiente</code>: la comprobación del servicio da el 409 con mensaje claro; el índice cierra la carrera entre dos peticiones. Un CHECK no podía hacerlo: no ve otras filas.</p></div>
           <div class="step-n"><span class="n">5</span><p><strong>El motivo es parte del estado, no un texto suelto.</strong> <code>ck_solicitud_motivo</code> obliga a que haya motivo si y solo si el estado es RECHAZADA. Una solicitud rechazada sin motivo no entra en la tabla (SOL-01).</p></div>
           <div class="step-n"><span class="n">6</span><p><strong>Los enums se guardan como texto.</strong> <code>@Enumerated(EnumType.STRING)</code> en JPA y varchar con CHECK en la base: se lee en cualquier consulta y añadir un valor es cambiar el enum y la restricción, no renumerar. Los importes y la tasa van en <code>numeric</code> y <code>BigDecimal</code>, nunca en <code>double</code>; las fechas, en <code>timestamptz</code>, que es lo que mapea <code>Instant</code>.</p></div>
@@ -170,11 +170,11 @@ TBL_SOL = [
     ('moneda', 'moneda', 'Moneda', 'SOL-01: COP o USD.'),
     ('estado', 'estado', 'EstadoSolicitud', 'PENDIENTE, APROBADA o RECHAZADA.'),
     ('motivo_rechazo', 'motivoRechazo', 'MotivoRechazo', 'NULL salvo en RECHAZADA (<code>ck_solicitud_motivo</code>); cinco valores posibles.'),
-    ('producto_nombre', 'producto.nombre', 'String', 'Instantánea: nombre que tenía el producto al consultarlo.'),
-    ('producto_moneda', 'producto.moneda', 'String', 'Instantánea: moneda del producto.'),
-    ('producto_monto_minimo', 'producto.montoMinimo', 'BigDecimal', 'Instantánea: monto mínimo del producto.'),
-    ('producto_tasa_anual', 'producto.tasaAnual', 'BigDecimal', 'Instantánea: tasa anual del producto.'),
-    ('producto_activo', 'producto.activo', 'boolean', 'Instantánea: si estaba activo cuando se consultó.'),
+    ('producto_nombre', 'producto.nombre', 'String', 'Instantánea: nombre que tenía el producto al consultarlo. NULL solo con motivo PRODUCTO_NO_EXISTE.'),
+    ('producto_moneda', 'producto.moneda', 'String', 'Instantánea: moneda del producto. NULL con PRODUCTO_NO_EXISTE.'),
+    ('producto_monto_minimo', 'producto.montoMinimo', 'BigDecimal', 'Instantánea: monto mínimo del producto. NULL con PRODUCTO_NO_EXISTE.'),
+    ('producto_tasa_anual', 'producto.tasaAnual', 'BigDecimal', 'Instantánea: tasa anual del producto. NULL con PRODUCTO_NO_EXISTE.'),
+    ('producto_activo', 'producto.activo', 'boolean', 'Instantánea: si estaba activo cuando se consultó. NULL con PRODUCTO_NO_EXISTE.'),
     ('creado_en', 'creadoEn', 'Instant', 'Se fija al crear la solicitud.'),
     ('actualizado_en', 'actualizadoEn', 'Instant', 'Se renueva al aprobar o al rechazar.'),
     ('version', 'version', 'long', '<code>@Version</code>: bloqueo optimista (aprobación y evento).'),
@@ -200,6 +200,8 @@ TBL_IDX = [
     ('<code>ix_solicitud_documento</code>', 'solicitud', '<code>(documento, creado_en DESC)</code>', 'Listar las solicitudes de un cliente (SOL-03)', R('SOL-03')),
     ('<code>ix_solicitud_producto</code>', 'solicitud', "<code>(codigo_producto) WHERE estado = 'PENDIENTE'</code>", 'El UPDATE de <code>rechazarPendientes</code> al consumir el evento', R('COM-02')),
     ('<code>ck_solicitud_motivo</code>', 'solicitud', "<code>CHECK ((estado = 'RECHAZADA') = (motivo_rechazo IS NOT NULL))</code>", 'INSERT y UPDATE de solicitud', R('SOL-01')),
+    ('<code>ck_solicitud_instantanea</code>', 'solicitud', '<code>CHECK (num_nonnulls(producto_nombre, producto_moneda, producto_monto_minimo, producto_tasa_anual, producto_activo) IN (0, 5))</code>', 'Las cinco columnas de la instantánea van juntas o no van', R('SOL-01')),
+    ('<code>ck_solicitud_sin_producto</code>', 'solicitud', "<code>CHECK ((producto_nombre IS NULL) = (motivo_rechazo IS NOT DISTINCT FROM 'PRODUCTO_NO_EXISTE'))</code>", 'Una solicitud solo puede quedarse sin instantánea si el producto no existía', R('SOL-01')),
     ('<code>ck_solicitud_estado</code>', 'solicitud', "<code>CHECK (estado IN ('PENDIENTE','APROBADA','RECHAZADA'))</code>", 'Dominio de <code>EstadoSolicitud</code>', R('SOL-01')),
     ('<code>ck_solicitud_moneda</code>', 'solicitud', "<code>CHECK (moneda IN ('COP','USD'))</code>", 'Dominio de <code>Moneda</code>', R('SOL-01')),
     ('<code>evento_procesado_pkey</code>', 'evento_procesado', '<code>PRIMARY KEY (evento_id)</code>', '<code>procesarUnaVez</code>: el INSERT repetido choca', R('PA-04')),
@@ -227,7 +229,7 @@ TRAZ = [
     ('PRD-03', 'Listar con filtros y paginación', 'Sin índice propio: el listado sale de la caché; el candidato futuro sería (estado, tipo, tasa_anual)', '1'),
     ('PRD-04', 'Actualizar un producto', '<code>actualizado_en</code> y <code>version</code>: el bloqueo optimista evita pisar cambios', '1'),
     ('PRD-05', 'Desactivar sin borrar', '<code>estado</code> pasa a INACTIVO; la fila no se elimina', '1'),
-    ('SOL-01', 'Solicitud con documento, código, monto y moneda; pendiente o rechazada con motivo', 'Columnas de <code>solicitud</code> y <code>ck_solicitud_motivo</code>', '2'),
+    ('SOL-01', 'Solicitud con documento, código, monto y moneda; pendiente o rechazada con motivo', 'Columnas de <code>solicitud</code>, <code>ck_solicitud_motivo</code> y los CHECK de la instantánea', '2'),
     ('SOL-02', 'Aprobar una solicitud pendiente', "El UPDATE filtra <code>estado = 'PENDIENTE'</code> y compara <code>version</code>; el índice parcial usa ese mismo filtro", '2'),
     ('SOL-03', 'Consultar por id y listar las de un cliente', '<code>solicitud_pkey</code> e <code>ix_solicitud_documento</code>', '2'),
     ('COM-02', 'Evento al desactivar un producto', '<code>ix_solicitud_producto</code> sirve al UPDATE de <code>rechazarPendientes</code>', '2'),

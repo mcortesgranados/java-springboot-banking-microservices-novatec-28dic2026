@@ -25,11 +25,11 @@ SOL = [
     ('LOG', 'codigo_producto', 'varchar(20)'),
     (None, 'estado', 'varchar(10)'),
     (None, 'motivo_rechazo', 'varchar(32)', True),
-    (None, 'producto_nombre', 'varchar(120)'),
-    (None, 'producto_moneda', 'varchar(3)'),
-    (None, 'producto_monto_minimo', 'numeric(19,2)'),
-    (None, 'producto_tasa_anual', 'numeric(5,2)'),
-    (None, 'producto_activo', 'boolean'),
+    (None, 'producto_nombre', 'varchar(120)', True),
+    (None, 'producto_moneda', 'varchar(3)', True),
+    (None, 'producto_monto_minimo', 'numeric(19,2)', True),
+    (None, 'producto_tasa_anual', 'numeric(5,2)', True),
+    (None, 'producto_activo', 'boolean', True),
 ]
 
 EV = [
