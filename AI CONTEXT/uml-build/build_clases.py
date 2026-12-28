@@ -258,9 +258,9 @@ html = page.page(
     badges=['6 diagramas', 'Agregados y objetos de valor', 'Puertos y adaptadores', 'PA-01 … PA-11'],
     rail=rail,
     sections=sections,
-    foot='Diagrama de clases · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a>.',
+    foot='Diagrama de clases · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a>.',
     rail_foot='Análisis y diseño · UML<br>6 diagramas de clases<br>PA-01 … PA-11 cubiertos',
-    extra_links='<a class="back" href="casos-de-uso.html">← Casos de uso</a>',
+    extra_links='<a class="back" href="casos-de-uso.html">← Casos de uso</a> <a class="back" href="diagrama-de-secuencia.html">Diagrama de secuencia →</a>',
 )
 
 io.open(OUT, 'w', encoding='utf-8').write(html)

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagrama de secuencia · Prueba técnica Líder Técnico Java</title>
+<style>
+  /* Sistema visual tomado de technovasoftware.website/articulos/nexsys-de-colombia/ */
+  :root { --navy:#071a35; --blue:#0f4c8a; --cyan:#22d3ee; --ink:#12223a; --muted:#53647a; --line:#d9e3ef; --bg:#eff5fb; --green:#047857; }
+
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; font-size:17px; }
+  body { margin:0; min-height:100vh; color:var(--ink); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:.94rem; line-height:1.55;
+    background:radial-gradient(circle at 96% 4%,rgba(34,211,238,.12),transparent 22rem),linear-gradient(180deg,#f7faff 0%,var(--bg) 100%); }
+  a { color:inherit; }
+
+  .page { width:min(1680px,calc(100% - 2.5rem)); margin:0 auto; padding:.25rem 0 1rem; }
+
+  .masthead { display:flex; justify-content:space-between; align-items:center; gap:.6rem; margin-bottom:.35rem; }
+  .brand { display:inline-flex; align-items:center; gap:.5rem; color:var(--blue); font-weight:800; text-decoration:none; }
+  .brand span { font-size:.88rem; }
+  .back { display:inline-flex; align-items:center; gap:.5rem; min-height:2rem; border:1px solid var(--line); border-radius:999px; background:#fff; padding:.35rem .7rem; color:var(--ink); font-size:.78rem; font-weight:800; text-decoration:none; }
+  .back:hover { border-color:var(--blue); color:var(--blue); }
+  .links { display:inline-flex; flex-wrap:wrap; gap:.4rem; }
+
+  .hero { overflow:hidden; border-radius:16px; padding:clamp(.8rem,1.7vw,1.3rem); color:#f8fafc;
+    background:radial-gradient(circle at 88% 12%,rgba(34,211,238,.28),transparent 22%),radial-gradient(circle at 8% 95%,rgba(20,184,166,.22),transparent 28%),linear-gradient(135deg,#06152d,#0b3d70 63%,#0f766e);
+    box-shadow:0 12px 28px rgba(15,23,42,.18); }
+  .eyebrow { margin:0; color:#a5f3fc; font-size:.7rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+  h1 { max-width:40ch; margin:.3rem 0 0; font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.5rem,3vw,2.45rem); font-weight:700; line-height:1.04; letter-spacing:-.035em; }
+  .lead { max-width:105ch; margin:.55rem 0 0; color:#e2e8f0; font-size:.95rem; line-height:1.55; }
+  .notice { max-width:120ch; margin:.6rem 0 0; border-left:3px solid #a5f3fc; padding-left:.6rem; color:#dbeafe; font-size:.8rem; line-height:1.45; }
+  .badge { display:inline-flex; align-items:center; gap:.35rem; margin-top:.5rem; margin-right:.35rem; border:1px solid rgba(165,243,252,.5); border-radius:999px; padding:.22rem .55rem; color:#a5f3fc; font-size:.66rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; }
+
+  .doc-shell { display:grid; grid-template-columns:15.5rem minmax(0,1fr); gap:.9rem; margin-top:.35rem; }
+  .doc-rail { background:none; box-shadow:none; padding:0; }
+  .doc-rail__inner { position:sticky; top:.6rem; max-height:calc(100vh - 1.2rem); overflow:auto; border-radius:14px;
+    background:linear-gradient(180deg,#06152d,#0b2a4a); box-shadow:0 10px 26px rgba(7,26,53,.22); padding:.75rem .6rem .6rem; scrollbar-width:thin; }
+  .doc-rail__title { margin:0 0 .35rem; padding-left:.45rem; color:#a5f3fc; font-family:Georgia,"Times New Roman",serif; font-size:.9rem; letter-spacing:.02em; }
+  .doc-rail__nav { display:grid; gap:.08rem; }
+  .doc-rail__nav a { display:block; border-left:2px solid transparent; border-radius:7px; padding:.3rem .5rem; color:#c7d6e6; font-size:.77rem; font-weight:600; line-height:1.25; text-decoration:none; transition:background .15s ease,color .15s ease,border-color .15s ease; }
+  .doc-rail__nav a:hover { background:rgba(255,255,255,.07); color:#fff; }
+  .doc-rail__nav a.is-active { border-left-color:#22d3ee; background:rgba(34,211,238,.15); color:#fff; }
+  .doc-rail__group { display:block; margin:.55rem 0 .15rem; padding-left:.52rem; color:#7dd3fc; font-size:.58rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
+  .doc-rail__foot { margin-top:.6rem; border-top:1px solid rgba(165,243,252,.2); padding:.5rem .45rem 0; color:#9fb4cc; font-size:.68rem; line-height:1.4; }
+  .doc-main { min-width:0; }
+
+  .quick { display:none; flex-wrap:wrap; gap:.3rem; margin:.45rem 0 0; padding:.35rem; border:1px solid rgba(15,76,138,.12); border-radius:10px; background:rgba(255,255,255,.85); }
+  .quick a { border:1px solid var(--line); border-radius:999px; background:#fff; padding:.28rem .55rem; color:var(--blue); font-size:.75rem; font-weight:800; text-decoration:none; }
+
+  section { margin-top:.4rem; scroll-margin-top:.5rem; border:1px solid rgba(15,76,138,.12); border-radius:12px; background:rgba(255,255,255,.9); padding:clamp(.6rem,1.2vw,.95rem); box-shadow:0 5px 14px rgba(15,23,42,.05); }
+  .doc-main > section { border-top:3px solid var(--blue); }
+  .doc-main > section:target { border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.14); }
+
+  h2 { margin:0; font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.02rem,1.8vw,1.45rem); font-weight:700; line-height:1.14; letter-spacing:-.02em; }
+  h2.sub { font-size:clamp(.95rem,1.5vw,1.18rem); }
+  h3 { margin:1.15rem 0 0; font-size:.94rem; line-height:1.24; }
+  section > h3:first-of-type { margin-top:.95rem; }
+  h4 { margin:.55rem 0 0; font-size:.76rem; color:var(--blue); letter-spacing:.04em; text-transform:uppercase; }
+
+  p, li { line-height:1.52; font-size:.89rem; }
+  section p { margin:.5rem 0 0; }
+  section ul, section ol { margin:.5rem 0 0; padding-left:1.15rem; }
+  section li { margin:.22rem 0 0; }
+  .intro { max-width:120ch; color:var(--muted); }
+
+  .rid { display:inline-block; margin-right:.35rem; border:1px solid #d5e6f2; border-radius:999px; background:#eef6fb; color:var(--blue); font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:.66rem; font-weight:700; letter-spacing:.02em; line-height:1.55; padding:0 .38rem; vertical-align:.04em; white-space:nowrap; }
+  h3 .rid, .ask h3 .rid { font-size:.62rem; }
+  .note .rid { margin-right:.3rem; }
+  code { font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:.8em; background:#eef6fb; border:1px solid #d5e6f2; color:var(--blue); border-radius:6px; padding:.08rem .38rem; white-space:nowrap; }
+
+  .asks { display:grid; gap:.45rem; margin-top:.65rem; }
+  .ask { display:grid; grid-template-columns:2rem minmax(0,1fr); gap:.6rem; border:1px solid var(--line); border-radius:11px; background:#fff; padding:.55rem .65rem; }
+  .ask__n { display:grid; place-items:center; width:2rem; height:2rem; border-radius:50%; background:linear-gradient(135deg,#0b3d70,#0f766e); color:#a5f3fc; font-size:.82rem; font-weight:800; font-variant-numeric:tabular-nums; }
+  .ask h3 { margin:0; font-size:.9rem; }
+  .ask p { margin:.22rem 0 0; color:var(--muted); font-size:.84rem; }
+  .ask .ask__t { margin:0; color:var(--ink); font-size:.87rem; line-height:1.5; }
+  .ask b, .ask strong { color:var(--ink); }
+
+  .note { margin:.55rem 0 0; border-left:3px solid #f59e0b; border-radius:0 8px 8px 0; background:#fffbeb; padding:.5rem .65rem; color:#78350f; font-size:.82rem; line-height:1.45; }
+  .note strong { color:#78350f; }
+
+  .lit { margin:.55rem 0 0; border-left:3px solid var(--cyan); border-radius:0 10px 10px 0; background:#f8fbff; padding:.1rem .85rem .55rem; }
+  .lit ul { margin:.5rem 0 0; padding-left:1.1rem; }
+  .lit li { color:var(--ink); font-size:.88rem; }
+  .lit li { margin:.28rem 0 0; }
+  .lit li:first-child { margin-top:.45rem; }
+  .lit li:last-child { margin-bottom:.35rem; }
+
+  .checks { list-style:none; display:grid; gap:.4rem; margin:.6rem 0 0; padding:0; }
+  .checks li { display:grid; grid-template-columns:1.15rem minmax(0,1fr); gap:.55rem; align-items:start; margin:0; border:1px solid var(--line); border-radius:9px; background:#fff; padding:.5rem .65rem; }
+  .checks .box { width:1.05rem; height:1.05rem; margin-top:.16rem; border:1.5px solid #9fb6d0; border-radius:5px; background:#f8fbff; }
+  .checks .txt { color:var(--ink); font-size:.86rem; line-height:1.45; }
+
+  .footer { margin-top:.45rem; border-radius:10px; background:var(--navy); padding:.7rem; color:#dbeafe; text-align:center; font-size:.82rem; }
+  .footer p { margin:0; font-size:.82rem; line-height:1.45; }
+  .footer a { color:#a5f3fc; font-weight:800; text-decoration:none; }
+
+  @media (min-width:981px) { .quick { display:none; } }
+  @media (max-width:980px) {
+    .doc-shell { grid-template-columns:minmax(0,1fr); }
+    .doc-rail { display:none; }
+    .quick { display:flex; }
+  }
+  @media (max-width:620px) {
+    html { font-size:16px; }
+    .page { width:calc(100% - .8rem); }
+    .masthead { flex-direction:column; align-items:stretch; }
+    .back { justify-content:center; }
+    .ask { grid-template-columns:1fr; }
+    .ask__n { width:1.7rem; height:1.7rem; font-size:.75rem; }
+    .lit { padding:.1rem .6rem .5rem; }
+    code { white-space:normal; }
+  }
+  @media print {
+    body { background:#fff; }
+    .masthead, .quick, .doc-rail, .checks .box { display:none; }
+    .doc-shell { display:block; }
+    .hero { box-shadow:none; }
+    section { break-inside:avoid; box-shadow:none; }
+    .page { width:100%; padding:0; }
+  }
+/* --- añadidos para las páginas de análisis y diseño --- */
+  .uml { margin:.65rem 0 0; padding:.55rem .6rem .5rem; border:1px solid var(--line); border-radius:11px;
+    background:linear-gradient(180deg,#fbfdff,#f4f9fd); overflow-x:auto; }
+  .uml svg { display:block; width:100%; height:auto; min-width:900px; }
+  .uml__cap { display:flex; justify-content:space-between; gap:.6rem; flex-wrap:wrap; margin:.45rem .15rem 0; color:var(--muted); font-size:.76rem; line-height:1.4; }
+  .uml__cap b { color:var(--blue); }
+  .uml__cap span { max-width:75ch; }
+
+  .table-wrap { margin:.6rem 0 0; overflow-x:auto; border:1px solid var(--line); border-radius:11px; background:#fff; }
+  table { width:100%; border-collapse:collapse; }
+  th { padding:.5rem .6rem; border-bottom:1px solid var(--line); background:#f2f8fd; color:var(--blue); font-size:.66rem; font-weight:800; letter-spacing:.08em; text-align:left; text-transform:uppercase; vertical-align:bottom; white-space:nowrap; }
+  td { padding:.5rem .6rem; border-bottom:1px solid #e8eff7; color:#2b3d53; font-size:.8rem; line-height:1.45; vertical-align:top; }
+  tr:last-child td { border-bottom:none; }
+  td code { white-space:nowrap; }
+  td .rid { margin-right:0; }
+  .table-wrap table.compact td, .table-wrap table.compact th { padding:.38rem .5rem; }
+  table.matrix td, table.matrix th { text-align:center; }
+  table.matrix td:first-child, table.matrix th:first-child { text-align:left; }
+  table.matrix td:first-child { font-weight:700; color:var(--ink); }
+  .mark { display:inline-block; min-width:1.15rem; border-radius:5px; background:#e8f4fb; color:var(--blue); font-size:.68rem; font-weight:800; line-height:1.5; padding:0 .22rem; }
+  .mark--soft { background:#f1f5f9; color:#64748b; }
+  .yes { color:#047857; font-weight:800; }
+
+  .grid-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(14.5rem,1fr)); gap:.5rem; margin-top:.65rem; }
+  .mini { border:1px solid var(--line); border-radius:11px; background:#fff; padding:.55rem .65rem .6rem; }
+  .mini h4 { margin:0; font-size:.66rem; letter-spacing:.09em; }
+  .mini .big { display:block; margin-top:.15rem; color:var(--ink); font-size:.9rem; font-weight:700; line-height:1.3; }
+  .mini p { margin:.3rem 0 0; color:var(--muted); font-size:.8rem; line-height:1.45; }
+  .dot { display:inline-block; width:.68rem; height:.68rem; margin-right:.32rem; border:1px solid rgba(9,30,66,.14); border-radius:3px; vertical-align:-.03rem; }
+
+  .steps-n { display:grid; gap:.4rem; margin-top:.6rem; }
+  .step-n { display:grid; grid-template-columns:1.55rem minmax(0,1fr); gap:.55rem; align-items:start; border:1px solid var(--line); border-radius:10px; background:#fff; padding:.45rem .6rem; }
+  .step-n .n { display:grid; place-items:center; width:1.55rem; height:1.55rem; border-radius:50%; background:linear-gradient(135deg,#0b3d70,#0f766e); color:#a5f3fc; font-size:.72rem; font-weight:800; }
+  .step-n p { margin:0; color:var(--ink); font-size:.84rem; line-height:1.45; }
+  @media (max-width:620px) { .uml { padding:.4rem; } .uml svg { min-width:820px; } }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="masthead">
+    <span class="brand"><span>Prueba técnica · Líder Técnico Java · Análisis y diseño</span></span>
+    <span class="links">
+      <a class="back" href="index.html">← Volver al índice</a> <a class="back" href="diagrama-de-clases.html">← Diagrama de clases</a>
+    </span>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">Análisis y diseño · UML · Diagrama de secuencia</p>
+    <h1>Diagrama de secuencia: crear, aprobar y consumir el evento</h1>
+    <p class="lead">Cuatro secuencias sobre las mismas líneas de vida: la creación de una solicitud que pasa por los dos microservicios (DIA-03), sus tres desenlaces de error, la aprobación con revalidación del catálogo y el consumo idempotente del evento de desactivación. Los nombres de clases, métodos y endpoints son los del diagrama de clases.</p>
+    <p class="notice"><strong>DIA-03:</strong> el diagrama 1 es el flujo de creación que pide el PDF. Los otros tres muestran lo que se pregunta en la entrevista: qué pasa cuando algo falla y por qué no se pierde ni se aprueba nada por error.</p><p class="notice">Cada figura es un SVG dentro de la página: se puede ampliar y exportar sin perder calidad.</p>
+    <span class="badge">4 secuencias</span><span class="badge">DIA-03</span><span class="badge">COM-01 · COM-02 · COM-03</span><span class="badge">PA-03 · PA-04 · PA-07</span>
+  </section>
+
+  <div class="doc-shell">
+    <aside class="doc-rail" aria-label="Índice de la página">
+      <div class="doc-rail__inner">
+        <p class="doc-rail__title">Contenido</p>
+        <nav class="doc-rail__nav">
+          <span class="doc-rail__group">Empezar</span>
+          <a href="#como-leer">Cómo leer las secuencias</a>
+          <span class="doc-rail__group">Secuencias</span>
+          <a href="#creacion">1 · Creación con éxito</a>
+          <a href="#errores">2 · Errores de la creación</a>
+          <a href="#aprobacion">3 · Aprobación</a>
+          <a href="#evento">4 · Evento e idempotencia</a>
+          <span class="doc-rail__group">Referencia</span>
+          <a href="#trazabilidad">Trazabilidad</a>
+          <a href="#participantes">Participantes y clases</a>
+          <a href="#decisiones">Decisiones y límites</a>
+        </nav>
+        <p class="doc-rail__foot">Análisis y diseño · UML<br>4 secuencias en SVG<br>DIA-03 · COM-01 … COM-03</p>
+      </div>
+    </aside>
+
+    <div class="doc-main">
+
+      <nav class="quick" aria-label="Índice de la página">
+        <a href="#como-leer">Cómo leer las secuencias</a>
+        <a href="#creacion">1 · Creación con éxito</a>
+        <a href="#errores">2 · Errores de la creación</a>
+        <a href="#aprobacion">3 · Aprobación</a>
+        <a href="#evento">4 · Evento e idempotencia</a>
+        <a href="#trazabilidad">Trazabilidad</a>
+        <a href="#participantes">Participantes y clases</a>
+        <a href="#decisiones">Decisiones y límites</a>
+      </nav>
+
+
+      <section id="como-leer">
+        <h2>Cómo leer estas secuencias</h2>
+        <p>Las cuatro figuras recorren el mismo sistema de arriba abajo: cada caja es un objeto que participa (una clase del <a href="diagrama-de-clases.html">diagrama de clases</a>), la línea discontinua es su línea de vida y cada flecha es un mensaje. El orden de lectura es el de los números, de arriba abajo.</p>
+        <div class="grid-cards">
+          <div class="mini"><h4>Diagrama 1</h4><span class="big">Crear con éxito</span><p>DIA-03: del formulario Angular al 201 con la solicitud PENDIENTE, pasando por los dos microservicios.</p></div>
+          <div class="mini"><h4>Diagrama 2</h4><span class="big">Errores de la creación</span><p>409 por duplicado, 201 con RECHAZADA y motivo, y 503 si el catálogo no responde.</p></div>
+          <div class="mini"><h4>Diagrama 3</h4><span class="big">Aprobación</span><p>SOL-02: exigir PENDIENTE, revalidar el catálogo, aprobar y guardar.</p></div>
+          <div class="mini"><h4>Diagrama 4</h4><span class="big">Evento de desactivación</span><p>COM-02 y PA-04: publicar tras el commit y consumir el evento una sola vez.</p></div>
+        </div>
+        <div class="lit">
+          <ul>
+            <li><strong>Mensaje síncrono:</strong> flecha continua con punta llena. El emisor espera la respuesta y el número indica el orden de la llamada.</li>
+            <li><strong>Respuesta:</strong> flecha discontinua con punta abierta. Devuelve el control y, cuando aplica, el dato o el código HTTP.</li>
+            <li><strong>Barra de activación:</strong> franja estrecha sobre la línea de vida; el objeto está ejecutando mientras dura.</li>
+            <li><strong>Marco <code>alt</code>:</strong> fragmento alternativo. Cada rama empieza con su condición entre corchetes y solo se ejecuta una. En el diagrama 3, las ramas D y E comparten marco.</li>
+            <li><strong>Nota:</strong> recuadro ámbar con la decisión de diseño o el requisito que explica el paso; no es un mensaje.</li>
+          </ul>
+        </div>
+        <div class="note"><strong>El gateway está en las tres primeras secuencias a propósito:</strong> el frontend nunca llama a un microservicio por su puerto (PA-05) y la respuesta vuelve por los mismos saltos. En la cuarta no aparece porque el evento no viaja por HTTP.</div>
+      </section>
+
+
+      <section id="creacion">
+        <h2>Diagrama 1 · Crear una solicitud con éxito</h2>
+        <p>Es el flujo que pide <strong>DIA-03</strong> y el que más se pregunta en una entrevista: qué pasa, en qué orden, cuando el cliente crea una solicitud y todo sale bien. La petición entra por el gateway, el controlador la convierte en un comando, el caso de uso comprueba que no haya una pendiente igual, valida el producto contra el catálogo por REST y guarda la solicitud en estado PENDIENTE.</p>
+        <figure class="uml"><svg class="uml__svg" viewBox="0 0 1230 842" role="img" aria-label="Diagrama de secuencia: creacion de una solicitud con exito" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" shape-rendering="geometricPrecision">
+<defs>
+<linearGradient id="sd1-gent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a3565"/><stop offset="1" stop-color="#11608f"/></linearGradient>
+<linearGradient id="sd1-gsvc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4c8a"/><stop offset="1" stop-color="#1565a8"/></linearGradient>
+<marker id="sd1-a" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#1f3a56"/></marker>
+<marker id="sd1-b" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#0f4c8a"/></marker>
+<marker id="sd1-r" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#b45309"/></marker>
+<marker id="sd1-g" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#047857"/></marker>
+<marker id="sd1-o" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto"><path d="M1.2,1.1 L9,5 L1.2,8.9" fill="none" stroke="#4b6d92" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></marker>
+</defs>
+<rect x="0" y="0" width="1230" height="842" fill="#ffffff"/>
+<text x="40" y="32" text-anchor="start" font-size="11.0" font-weight="700" fill="#0f4c8a">MS Solicitudes · crear solicitud (DIA-03): camino con éxito</text>
+<text x="40" y="50" text-anchor="start" font-size="9.6" fill="#53647a">SOL-01 y COM-01: se valida contra el catálogo por REST, en orden, y la solicitud se guarda PENDIENTE.</text>
+<g class="uml-lifeline"><rect x="11.5" y="62.5" width="144" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="10.0" y="60" width="144" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="82" y="71.8" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">ANGULAR · PA-11</text><text x="82" y="85.2" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">SolicitudForm</text><text x="82" y="99.0" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">Component</text></g>
+<g class="uml-lifeline"><rect x="163.5" y="62.5" width="144" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="162.0" y="60" width="144" height="46.0" rx="7" fill="#a15c07" stroke="#e0b982" stroke-width="1.1"/><text x="234" y="78.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#fde3bd">API GATEWAY · PA-05</text><text x="234" y="92.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">RutasGateway</text></g>
+<g class="uml-lifeline"><rect x="315.5" y="62.5" width="144" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="314.0" y="60" width="144" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="386" y="78.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">MS SOLICITUDES · REST</text><text x="386" y="92.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">SolicitudController</text></g>
+<g class="uml-lifeline"><rect x="467.5" y="62.5" width="144" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="466.0" y="60" width="144" height="46.0" rx="7" fill="url(#sd1-gsvc)" stroke="#9fb6d0" stroke-width="1.1"/><text x="538" y="71.8" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#bfe0ff">CASO DE USO</text><text x="538" y="85.2" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">GestionSolicitudes</text><text x="538" y="99.0" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">Servicio</text></g>
+<g class="uml-lifeline"><rect x="619.5" y="62.5" width="144" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="618.0" y="60" width="144" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="690" y="78.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">BD SOLICITUDES · JPA</text><text x="690" y="92.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">SolicitudJpaAdapter</text></g>
+<g class="uml-lifeline"><rect x="771.5" y="62.5" width="144" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="770.0" y="60" width="144" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="842" y="78.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">ADAPTADOR REST · PA-03</text><text x="842" y="92.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">ProductoClienteRest</text></g>
+<g class="uml-lifeline"><rect x="923.5" y="62.5" width="144" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="922.0" y="60" width="144" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="994" y="78.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">MS PRODUCTOS · REST</text><text x="994" y="92.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">ProductoController</text></g>
+<g class="uml-lifeline"><rect x="1075.5" y="62.5" width="144" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="1074.0" y="60" width="144" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="1146" y="78.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">BD PRODUCTOS · JPA</text><text x="1146" y="92.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">ProductoJpaAdapter</text></g>
+<line x1="82" y1="106.0" x2="82" y2="724.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="234" y1="106.0" x2="234" y2="724.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="386" y1="106.0" x2="386" y2="724.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="538" y1="106.0" x2="538" y2="724.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="690" y1="106.0" x2="690" y2="724.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="842" y1="106.0" x2="842" y2="724.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="994" y1="106.0" x2="994" y2="724.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="1146" y1="106.0" x2="1146" y2="724.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<rect x="381.4" y="204.0" width="9.2" height="462.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="533.4" y="202.0" width="9.2" height="424.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="685.4" y="232.0" width="9.2" height="44.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="685.4" y="562.0" width="9.2" height="44.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="837.4" y="292.0" width="9.2" height="162.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="989.4" y="324.0" width="9.2" height="102.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="1141.4" y="352.0" width="9.2" height="44.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<path d="M82.0,148.0 L232.4,148.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd1-a)"/><text x="158.0" y="141.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">1 · </tspan>POST /api/solicitudes</text>
+<path d="M234.0,178.0 L384.4,178.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd1-a)"/><text x="310.0" y="171.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">2 · </tspan>enruta a ms-solicitudes</text>
+<path d="M386.0,208.0 L536.4,208.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd1-a)"/><text x="462.0" y="201.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">3 · </tspan>crear(cmd)</text>
+<path d="M538.0,240.0 L688.4,240.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd1-a)"/><rect x="520.8" y="224.2" width="186.4" height="15.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="614.0" y="233.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">4 · </tspan>existePendiente(doc, codigo)</text>
+<path d="M690.0,268.0 L539.6,268.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd1-o)"/><text x="614.0" y="261.6" text-anchor="middle" font-size="10.3" fill="#20395a">false</text>
+<path d="M538.0,300.0 L840.4,300.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd1-a)"/><text x="690.0" y="293.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">5 · </tspan>obtenerProducto(codigo)</text>
+<path d="M842.0,330.0 L992.4,330.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd1-a)"/><rect x="827.6" y="314.2" width="180.9" height="15.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="918.0" y="323.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">6 · </tspan>GET /api/productos/{codigo}</text>
+<path d="M994.0,360.0 L1144.4,360.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd1-a)"/><text x="1070.0" y="353.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">7 · </tspan>buscar(codigo)</text>
+<path d="M1146.0,388.0 L995.6,388.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd1-o)"/><text x="1070.0" y="381.6" text-anchor="middle" font-size="10.3" fill="#20395a">Optional&lt;Producto&gt;</text>
+<path d="M994.0,416.0 L843.6,416.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd1-o)"/><text x="918.0" y="409.6" text-anchor="middle" font-size="10.3" fill="#20395a">200 {activo: true, ...}</text>
+<path d="M842.0,444.0 L539.6,444.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd1-o)"/><text x="690.0" y="437.6" text-anchor="middle" font-size="10.3" fill="#20395a">Producto</text>
+<path d="M538.0,466.0 L572.0,466.0 L572.0,492.0 L536.4,492.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd1-a)"/><rect x="576.0" y="469.6" width="252.5" height="16.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="580.0" y="482.4" text-anchor="start" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">8 · </tspan>validar(producto, monto, moneda) → vacío</text>
+<path d="M538.0,514.0 L572.0,514.0 L572.0,540.0 L536.4,540.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd1-a)"/><rect x="576.0" y="517.6" width="241.5" height="16.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="580.0" y="530.4" text-anchor="start" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">9 · </tspan>crear(datos, producto): nace PENDIENTE</text>
+<path d="M538.0,570.0 L688.4,570.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd1-a)"/><text x="614.0" y="563.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">10 · </tspan>guardar(solicitud)</text>
+<path d="M690.0,598.0 L539.6,598.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd1-o)"/><text x="614.0" y="591.6" text-anchor="middle" font-size="10.3" fill="#20395a">solicitud guardada</text>
+<path d="M538.0,632.0 L387.6,632.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd1-o)"/><text x="462.0" y="625.6" text-anchor="middle" font-size="10.3" fill="#20395a">201 Created</text>
+<path d="M386.0,660.0 L235.6,660.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd1-o)"/><text x="310.0" y="653.6" text-anchor="middle" font-size="10.3" fill="#20395a">201</text>
+<path d="M234.0,688.0 L83.6,688.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd1-o)"/><text x="158.0" y="681.6" text-anchor="middle" font-size="10.3" fill="#20395a">201 {id, estado: PENDIENTE}</text>
+<g class="uml-note"><path d="M24,744 H403 L416,757 V821.6 H24 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M403,744 V757 H416" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="33" y="760.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">RN-05 · DUPLICADOS</text><text x="33" y="777.0" font-size="10.8" fill="#78350f">existePendiente(doc, codigo) se comprueba antes de</text><text x="33" y="792.2" font-size="10.8" fill="#78350f">llamar al catálogo. Si ya hay una PENDIENTE del mismo</text><text x="33" y="807.4" font-size="10.8" fill="#78350f">documento y producto: 409 sin crear registro (diagrama 2).</text></g>
+<g class="uml-note"><path d="M432,744 H819 L832,757 V821.6 H432 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M819,744 V757 H832" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="441" y="760.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">PA-02 · CACHÉ EN PRODUCTOS</text><text x="441" y="777.0" font-size="10.8" fill="#78350f">Entre ProductoController y ProductoJpaAdapter está</text><text x="441" y="792.2" font-size="10.8" fill="#78350f">GestionProductosServicio: @Cacheable(&quot;productos&quot;) evita</text><text x="441" y="807.4" font-size="10.8" fill="#78350f">ir a la base si la consulta ya está en caché (TTL 10 min).</text></g>
+<g class="uml-note"><path d="M848,744 H1193 L1206,757 V821.6 H848 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1193,744 V757 H1206" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="857" y="760.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">PA-07 · CORRELACIÓN</text><text x="857" y="777.0" font-size="10.8" fill="#78350f">AuthInterceptor añade Bearer y X-Correlation-Id;</text><text x="857" y="792.2" font-size="10.8" fill="#78350f">el gateway lo propaga y viaja en la cabecera a</text><text x="857" y="807.4" font-size="10.8" fill="#78350f">productos: un mismo id en los logs de ambos servicios.</text></g>
+</svg><figcaption class="uml__cap"><span><b>Diagrama 1.</b> Crear una solicitud con éxito: el cliente llama al gateway, el caso de uso comprueba RN-05, valida el producto por REST en MS Productos y guarda la solicitud en estado PENDIENTE.</span><span>DIA-03 · SOL-01 · COM-01</span></figcaption></figure>
+        <div class="lit">
+          <ul>
+            <li><strong>Pasos 1 y 2 · Entrada única.</strong> <code>AuthInterceptor</code> añade <code>Authorization: Bearer</code> y <code>X-Correlation-Id</code>; el gateway valida el token con <code>JwtGlobalFilter</code> y enruta por prefijo. El frontend no sabe en qué puerto vive cada servicio.</li>
+            <li><strong>Paso 3 · El controlador no decide.</strong> <code>SolicitudController</code> traduce HTTP a un comando y llama a <code>crear(cmd)</code> en el puerto <code>GestionSolicitudesUseCase</code>. No conoce el repositorio ni el catálogo.</li>
+            <li><strong>Paso 4 · RN-05 antes de gastar una llamada.</strong> <code>existePendiente(doc, codigo)</code> se resuelve en la base de solicitudes. Si hay una pendiente igual no se llega al catálogo: es la rama A del diagrama 2.</li>
+            <li><strong>Pasos 5 a 7 · La llamada REST.</strong> <code>ProductoClienteRest</code> pide <code>GET /api/productos/{codigo}</code> a MS Productos. En MS Productos, <code>@Cacheable("productos")</code> evita ir a la base cuando la consulta ya está en caché.</li>
+            <li><strong>Paso 8 · Validación en orden.</strong> <code>ValidadorSolicitud.validar(producto, monto, moneda)</code> devuelve vacío si todo pasa; si no, el primer motivo.</li>
+            <li><strong>Paso 9 · Nace PENDIENTE.</strong> <code>Solicitud.crear(datos, producto)</code> guarda la instantánea <code>ProductoConsultado</code>, así que la solicitud no depende del catálogo para leerse después.</li>
+            <li><strong>Paso 10 y respuesta · 201.</strong> <code>guardar(solicitud)</code> y <code>201 Created</code> con el id y el estado. La respuesta vuelve por el gateway y el frontend.</li>
+          </ul>
+        </div>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Paso</th><th>Qué resuelve</th><th>Clase o método</th><th>Requisito</th></tr></thead>
+<tbody>
+<tr><td>1 – 3</td><td>Entrada única, autenticación y correlación</td><td><code>AuthInterceptor</code><br><code>RutasGateway</code> · <code>JwtGlobalFilter</code><br><code>SolicitudController</code></td><td><span class="rid">PA-05</span> <span class="rid">PA-06</span> <span class="rid">PA-07</span></td></tr>
+<tr><td>4</td><td>Un cliente no puede tener dos pendientes del mismo producto</td><td><code>SolicitudRepository.existePendiente(doc, codigo)</code></td><td><span class="rid">RN-05</span></td></tr>
+<tr><td>5 – 7</td><td>Validación del producto por REST, con caché en el catálogo</td><td><code>ProductoCatalogoPort.obtenerProducto(codigo)</code><br><code>ProductoClienteRest</code> · <code>GET /api/productos/{codigo}</code></td><td><span class="rid">COM-01</span> <span class="rid">PA-02</span></td></tr>
+<tr><td>8</td><td>Orden estable: existe, activo, moneda y monto mínimo</td><td><code>ValidadorSolicitud.validar(producto, monto, moneda)</code></td><td><span class="rid">SOL-01</span> <span class="rid">RN-02</span> <span class="rid">RN-03</span></td></tr>
+<tr><td>9</td><td>La solicitud nace PENDIENTE con la instantánea del producto</td><td><code>Solicitud.crear(datos, producto)</code> · <code>ProductoConsultado</code></td><td><span class="rid">SOL-01</span></td></tr>
+<tr><td>10 y respuesta</td><td>Persistencia y respuesta 201</td><td><code>SolicitudJpaAdapter.guardar(solicitud)</code></td><td><span class="rid">SOL-01</span> <span class="rid">DIA-03</span></td></tr>
+</tbody></table></div>
+      </section>
+
+
+      <section id="errores">
+        <h2>Diagrama 2 · Los tres errores de la creación</h2>
+        <p>Las tres ramas son alternativas al paso 3 y excluyentes. El orden en que se comprueban importa: primero el duplicado, que no necesita al catálogo; después la validación con el producto ya consultado; y si el catálogo no contesta, no hay nada que validar.</p>
+        <figure class="uml"><svg class="uml__svg" viewBox="0 0 1210 1225" role="img" aria-label="Diagrama de secuencia: errores al crear una solicitud" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" shape-rendering="geometricPrecision">
+<defs>
+<linearGradient id="sd2-gent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a3565"/><stop offset="1" stop-color="#11608f"/></linearGradient>
+<linearGradient id="sd2-gsvc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4c8a"/><stop offset="1" stop-color="#1565a8"/></linearGradient>
+<marker id="sd2-a" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#1f3a56"/></marker>
+<marker id="sd2-b" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#0f4c8a"/></marker>
+<marker id="sd2-r" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#b45309"/></marker>
+<marker id="sd2-g" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#047857"/></marker>
+<marker id="sd2-o" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto"><path d="M1.2,1.1 L9,5 L1.2,8.9" fill="none" stroke="#4b6d92" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></marker>
+</defs>
+<rect x="0" y="0" width="1210" height="1225" fill="#ffffff"/>
+<text x="40" y="30" text-anchor="start" font-size="11.0" font-weight="700" fill="#0f4c8a">MS Solicitudes · crear solicitud: los tres errores (DIA-03)</text>
+<text x="40" y="48" text-anchor="start" font-size="9.6" fill="#53647a">Desenlaces alternativos al paso 3. Solo el caso B guarda la solicitud; en A y en C no se crea nada.</text>
+<g class="uml-lifeline"><rect x="9.5" y="60.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="8.0" y="58" width="156" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="86" y="69.8" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">ANGULAR · PA-11</text><text x="86" y="83.2" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">SolicitudForm</text><text x="86" y="97.0" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">Component</text></g>
+<g class="uml-lifeline"><rect x="181.5" y="60.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="180.0" y="58" width="156" height="46.0" rx="7" fill="#a15c07" stroke="#e0b982" stroke-width="1.1"/><text x="258" y="76.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#fde3bd">API GATEWAY · PA-05</text><text x="258" y="90.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">RutasGateway</text></g>
+<g class="uml-lifeline"><rect x="353.5" y="60.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="352.0" y="58" width="156" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="430" y="76.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">MS SOLICITUDES · REST</text><text x="430" y="90.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">SolicitudController</text></g>
+<g class="uml-lifeline"><rect x="525.5" y="60.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="524.0" y="58" width="156" height="46.0" rx="7" fill="url(#sd2-gsvc)" stroke="#9fb6d0" stroke-width="1.1"/><text x="602" y="69.8" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#bfe0ff">CASO DE USO</text><text x="602" y="83.2" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">GestionSolicitudes</text><text x="602" y="97.0" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">Servicio</text></g>
+<g class="uml-lifeline"><rect x="697.5" y="60.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="696.0" y="58" width="156" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="774" y="76.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">BD SOLICITUDES · JPA</text><text x="774" y="90.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">SolicitudJpaAdapter</text></g>
+<g class="uml-lifeline"><rect x="869.5" y="60.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="868.0" y="58" width="156" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="946" y="76.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">ADAPTADOR REST · PA-03</text><text x="946" y="90.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">ProductoClienteRest</text></g>
+<g class="uml-lifeline"><rect x="1041.5" y="60.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="1040.0" y="58" width="156" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="1118" y="76.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">MS PRODUCTOS · REST</text><text x="1118" y="90.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">ProductoController</text></g>
+<line x1="86" y1="104.0" x2="86" y2="1092.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="258" y1="104.0" x2="258" y2="1092.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="430" y1="104.0" x2="430" y2="1092.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="602" y1="104.0" x2="602" y2="1092.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="774" y1="104.0" x2="774" y2="1092.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="946" y1="104.0" x2="946" y2="1092.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="1118" y1="104.0" x2="1118" y2="1092.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<rect x="425.4" y="194.0" width="9.2" height="872.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="597.4" y="192.0" width="9.2" height="820.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="769.4" y="254.0" width="9.2" height="44.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="769.4" y="648.0" width="9.2" height="44.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="941.4" y="440.0" width="9.2" height="96.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="941.4" y="834.0" width="9.2" height="156.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="1113.4" y="468.0" width="9.2" height="44.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<path d="M86.0,140.0 L256.4,140.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd2-a)"/><text x="172.0" y="133.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">1 · </tspan>POST /api/solicitudes</text>
+<path d="M258.0,170.0 L428.4,170.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd2-a)"/><text x="344.0" y="163.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">2 · </tspan>enruta a ms-solicitudes</text>
+<path d="M430.0,200.0 L600.4,200.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd2-a)"/><text x="516.0" y="193.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">3 · </tspan>crear(cmd)</text>
+<rect x="40" y="222" width="1130" height="856.0" fill="none" stroke="#8fb0cf" stroke-width="1.15"/><path d="M40,222 H75.1 V233.0 L69.1,239.0 H40 Z" fill="#e9f2fa" stroke="#8fb0cf" stroke-width="1.1"/><text x="47" y="234.2" font-size="8.6" font-weight="800" letter-spacing=".08em" fill="#0f4c8a">ALT</text><text x="83.1" y="234.4" font-size="9.4" fill="#3d5068">[A · RN-05: ya existe una PENDIENTE del mismo documento y producto]</text>
+<path d="M602.0,262.0 L772.4,262.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd2-a)"/><rect x="594.8" y="246.2" width="186.4" height="15.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="688.0" y="255.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">4 · </tspan>existePendiente(doc, codigo)</text>
+<path d="M774.0,290.0 L603.6,290.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd2-o)"/><text x="688.0" y="283.6" text-anchor="middle" font-size="10.3" fill="#20395a">true</text>
+<path d="M602.0,318.0 L431.6,318.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd2-o)"/><text x="516.0" y="311.6" text-anchor="middle" font-size="10.3" fill="#20395a">409 · sin crear registro</text>
+<path d="M430.0,346.0 L259.6,346.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd2-o)"/><text x="344.0" y="339.6" text-anchor="middle" font-size="10.3" fill="#20395a">409</text>
+<path d="M258.0,374.0 L87.6,374.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd2-o)"/><text x="172.0" y="367.6" text-anchor="middle" font-size="10.3" fill="#20395a">409 Conflict {codigo, mensaje}</text>
+<line x1="40" y1="394" x2="1170" y2="394" stroke="#8fb0cf" stroke-width="1.1" stroke-dasharray="6 4"/><text x="49" y="407.6" font-size="9.4" fill="#3d5068">[B · el catálogo responde y la validación falla]</text>
+<path d="M602.0,448.0 L944.4,448.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd2-a)"/><text x="774.0" y="441.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">5 · </tspan>obtenerProducto(codigo)</text>
+<path d="M946.0,476.0 L1116.4,476.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd2-a)"/><text x="1032.0" y="469.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">6 · </tspan>GET /api/productos/{codigo}</text>
+<path d="M1118.0,504.0 L947.6,504.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd2-o)"/><text x="1032.0" y="497.6" text-anchor="middle" font-size="10.3" fill="#20395a">200 {moneda: USD, activo: true}</text>
+<path d="M946.0,530.0 L603.6,530.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd2-o)"/><text x="774.0" y="523.6" text-anchor="middle" font-size="10.3" fill="#20395a">Producto</text>
+<path d="M602.0,552.0 L636.0,552.0 L636.0,578.0 L600.4,578.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd2-a)"/><rect x="640.0" y="555.6" width="324.2" height="16.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="644.0" y="568.4" text-anchor="start" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">7 · </tspan>validar(producto, monto, moneda) → MONEDA_NO_COINCIDE</text>
+<path d="M602.0,600.0 L636.0,600.0 L636.0,626.0 L600.4,626.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd2-a)"/><rect x="640.0" y="603.6" width="258.0" height="16.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="644.0" y="616.4" text-anchor="start" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">8 · </tspan>crear(datos, producto) → rechazar(motivo)</text>
+<path d="M602.0,656.0 L772.4,656.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd2-a)"/><rect x="594.8" y="640.2" width="186.4" height="15.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="688.0" y="649.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">9 · </tspan>guardar(solicitud RECHAZADA)</text>
+<path d="M774.0,684.0 L603.6,684.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd2-o)"/><text x="688.0" y="677.6" text-anchor="middle" font-size="10.3" fill="#20395a">solicitud guardada</text>
+<path d="M602.0,712.0 L431.6,712.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd2-o)"/><text x="516.0" y="705.6" text-anchor="middle" font-size="10.3" fill="#20395a">201 Created</text>
+<path d="M430.0,738.0 L259.6,738.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd2-o)"/><text x="344.0" y="731.6" text-anchor="middle" font-size="10.3" fill="#20395a">201</text>
+<path d="M258.0,764.0 L87.6,764.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd2-o)"/><rect x="63.3" y="748.2" width="217.4" height="15.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="172.0" y="757.6" text-anchor="middle" font-size="10.3" fill="#20395a">201 {estado: RECHAZADA, motivoRechazo}</text>
+<line x1="40" y1="786" x2="1170" y2="786" stroke="#8fb0cf" stroke-width="1.1" stroke-dasharray="6 4"/><text x="49" y="799.6" font-size="9.4" fill="#3d5068">[C · el catálogo no responde: timeout, reintentos agotados o circuito abierto]</text>
+<path d="M602.0,842.0 L944.4,842.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd2-a)"/><text x="774.0" y="835.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">10 · </tspan>obtenerProducto(codigo)</text>
+<path d="M946.0,870.0 L1116.4,870.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd2-a)"/><rect x="938.5" y="854.2" width="186.9" height="15.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="1032.0" y="863.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">11 · </tspan>GET /api/productos/{codigo}</text>
+<path d="M946.0,890.0 L912.0,890.0 L912.0,916.0 L947.6,916.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd2-a)"/><rect x="655.0" y="893.6" width="253.0" height="16.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="904.0" y="906.4" text-anchor="end" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">12 · </tspan>timeout 2 s · reintento 1 · reintento 2</text>
+<path d="M946.0,932.0 L912.0,932.0 L912.0,958.0 L947.6,958.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd2-a)"/><rect x="759.7" y="935.6" width="148.3" height="16.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="904.0" y="948.4" text-anchor="end" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">13 · </tspan>fallback(codigo, ex)</text>
+<path d="M946.0,980.0 L603.6,980.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd2-o)"/><text x="774.0" y="973.6" text-anchor="middle" font-size="10.3" fill="#20395a">503 Service Unavailable</text>
+<path d="M602.0,1006.0 L431.6,1006.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd2-o)"/><text x="516.0" y="999.6" text-anchor="middle" font-size="10.3" fill="#20395a">503 {mensaje, correlationId}</text>
+<path d="M430.0,1032.0 L259.6,1032.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd2-o)"/><text x="344.0" y="1025.6" text-anchor="middle" font-size="10.3" fill="#20395a">503</text>
+<path d="M258.0,1058.0 L87.6,1058.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd2-o)"/><rect x="74.3" y="1042.2" width="195.4" height="15.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="172.0" y="1051.6" text-anchor="middle" font-size="10.3" fill="#20395a">503 {mensaje claro, correlationId}</text>
+<g class="uml-note"><path d="M24,1112 H403 L416,1125 V1204.8 H24 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M403,1112 V1125 H416" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="33" y="1128.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">B · LOS CUATRO MOTIVOS (SOL-01)</text><text x="33" y="1145.0" font-size="10.8" fill="#78350f">validar() devuelve el primero en orden estable:</text><text x="33" y="1160.2" font-size="10.8" fill="#78350f">PRODUCTO_NO_EXISTE (404 del catálogo), PRODUCTO_INACTIVO,</text><text x="33" y="1175.4" font-size="10.8" fill="#78350f">MONEDA_NO_COINCIDE y MONTO_INSUFICIENTE. Con cualquier</text><text x="33" y="1190.6" font-size="10.8" fill="#78350f">motivo la solicitud se guarda RECHAZADA y responde 201.</text></g>
+<g class="uml-note"><path d="M432,1112 H819 L832,1125 V1204.8 H432 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M819,1112 V1125 H832" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="441" y="1128.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">C · RESILIENCIA DE LA LLAMADA (PA-03)</text><text x="441" y="1145.0" font-size="10.8" fill="#78350f">ProductoClienteRest aplica un timeout de 2 s, dos</text><text x="441" y="1160.2" font-size="10.8" fill="#78350f">reintentos con espera y un circuit breaker. Si el</text><text x="441" y="1175.4" font-size="10.8" fill="#78350f">circuito ya está abierto no se intenta: se va directo</text><text x="441" y="1190.6" font-size="10.8" fill="#78350f">al fallback, que responde 503 sin escribir nada.</text></g>
+<g class="uml-note"><path d="M846,1112 H1183 L1196,1125 V1204.8 H846 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1183,1112 V1125 H1196" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="855" y="1128.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">COM-03 · NI SE PIERDE NI SE APRUEBA</text><text x="855" y="1145.0" font-size="10.8" fill="#78350f">El fallback no deja nada a medias: no hay solicitud</text><text x="855" y="1160.2" font-size="10.8" fill="#78350f">guardada ni cambio de estado. El 503 lleva un mensaje</text><text x="855" y="1175.4" font-size="10.8" fill="#78350f">claro y el X-Correlation-Id para rastrear el fallo.</text><text x="855" y="1190.6" font-size="10.8" fill="#78350f">La misma regla aplica al aprobar (diagrama 3).</text></g>
+</svg><figcaption class="uml__cap"><span><b>Diagrama 2.</b> Los tres errores de la creación en un marco <code>alt</code>: 409 por duplicado (A), 201 con RECHAZADA y motivo (B) y 503 con mensaje claro cuando el catálogo no responde (C).</span><span>RN-05 · SOL-01 · COM-03 · PA-03</span></figcaption></figure>
+        <div class="lit">
+          <ul>
+            <li><strong>Rama A · 409 por duplicado (RN-05).</strong> <code>existePendiente</code> devuelve <code>true</code>: el servicio no crea registro y responde 409. Si dos peticiones iguales llegan a la vez, el índice único parcial de la tabla es el que decide; la comprobación en el servicio es la que da el mensaje claro.</li>
+            <li><strong>Rama B · 201 con RECHAZADA y motivo (SOL-01).</strong> Si <code>validar</code> devuelve un motivo (<code>PRODUCTO_INACTIVO</code>, <code>MONEDA_NO_COINCIDE</code>, <code>MONTO_INSUFICIENTE</code>), la solicitud se guarda igualmente con estado RECHAZADA y el motivo viaja en la respuesta. No se descarta: el requisito pide motivo y trazabilidad.</li>
+            <li><strong>El 404 del catálogo también es una rechazada.</strong> Si el producto no existe, el <code>GET</code> responde 404; <code>obtenerProducto</code> lo traduce a producto inexistente y <code>validar</code> devuelve <code>PRODUCTO_NO_EXISTE</code>. El resto del camino es el de la rama B.</li>
+            <li><strong>Rama C · 503 con mensaje claro (COM-03, PA-03).</strong> <code>ProductoClienteRest</code> espera 2 s, reintenta dos veces con espera y, si el circuito está abierto, ni siquiera intenta: el <code>fallback</code> responde 503. El fallback no escribe nada, así que no hay solicitud a medias.</li>
+            <li><strong>Reintento sin duplicar.</strong> El cliente recibe el <code>X-Correlation-Id</code> en la respuesta y lo reenvía al reintentar; como no se creó nada, el reintento no puede chocar con RN-05.</li>
+          </ul>
+        </div>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Rama</th><th>Condición</th><th>Respuesta</th><th>Efecto en la base de datos</th><th>Requisito</th></tr></thead>
+<tbody>
+<tr><td>A</td><td><code>existePendiente = true</code></td><td>409 Conflict <code>{codigo, mensaje}</code></td><td>ninguno: no se inserta nada</td><td><span class="rid">RN-05</span></td></tr>
+<tr><td>B</td><td><code>validar()</code> devuelve un motivo</td><td>201 Created <code>{estado: RECHAZADA, motivoRechazo}</code></td><td>INSERT con estado RECHAZADA y el motivo</td><td><span class="rid">SOL-01</span></td></tr>
+<tr><td>B · 404</td><td><code>GET /api/productos/{codigo}</code> responde 404</td><td>201 Created · motivo <code>PRODUCTO_NO_EXISTE</code></td><td>INSERT con estado RECHAZADA</td><td><span class="rid">SOL-01</span> <span class="rid">COM-01</span></td></tr>
+<tr><td>C</td><td>timeout, reintentos agotados o circuito abierto</td><td>503 Service Unavailable <code>{mensaje, correlationId}</code></td><td>ninguno</td><td><span class="rid">COM-03</span> <span class="rid">PA-03</span></td></tr>
+</tbody></table></div>
+      </section>
+
+
+      <section id="aprobacion">
+        <h2>Diagrama 3 · Aprobar una solicitud pendiente</h2>
+        <p>Aprobar no es un cambio de estado a ciegas. Antes de aprobar hay dos comprobaciones: que la solicitud siga PENDIENTE (SOL-02) y que el producto siga siendo válido en el catálogo, porque entre la creación y la aprobación pudo desactivarse. Revalidar cuesta una llamada REST y evita aprobar lo que el evento aún no alcanzó a rechazar.</p>
+        <figure class="uml"><svg class="uml__svg" viewBox="0 0 1210 1300" role="img" aria-label="Diagrama de secuencia: aprobacion de una solicitud pendiente" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" shape-rendering="geometricPrecision">
+<defs>
+<linearGradient id="sd3-gent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a3565"/><stop offset="1" stop-color="#11608f"/></linearGradient>
+<linearGradient id="sd3-gsvc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4c8a"/><stop offset="1" stop-color="#1565a8"/></linearGradient>
+<marker id="sd3-a" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#1f3a56"/></marker>
+<marker id="sd3-b" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#0f4c8a"/></marker>
+<marker id="sd3-r" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#b45309"/></marker>
+<marker id="sd3-g" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#047857"/></marker>
+<marker id="sd3-o" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto"><path d="M1.2,1.1 L9,5 L1.2,8.9" fill="none" stroke="#4b6d92" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></marker>
+</defs>
+<rect x="0" y="0" width="1210" height="1300" fill="#ffffff"/>
+<text x="40" y="30" text-anchor="start" font-size="11.0" font-weight="700" fill="#0f4c8a">MS Solicitudes · aprobar una solicitud (SOL-02)</text>
+<text x="40" y="48" text-anchor="start" font-size="9.6" fill="#53647a">El asesor aprueba: primero se exige el estado PENDIENTE y después se revalida el catálogo antes de tocar la solicitud.</text>
+<g class="uml-lifeline"><rect x="9.5" y="60.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="8.0" y="58" width="156" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="86" y="76.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">ANGULAR · ROL ASESOR</text><text x="86" y="90.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">SolicitudService</text></g>
+<g class="uml-lifeline"><rect x="181.5" y="60.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="180.0" y="58" width="156" height="46.0" rx="7" fill="#a15c07" stroke="#e0b982" stroke-width="1.1"/><text x="258" y="76.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#fde3bd">API GATEWAY · PA-05</text><text x="258" y="90.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">RutasGateway</text></g>
+<g class="uml-lifeline"><rect x="353.5" y="60.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="352.0" y="58" width="156" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="430" y="76.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">MS SOLICITUDES · REST</text><text x="430" y="90.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">SolicitudController</text></g>
+<g class="uml-lifeline"><rect x="525.5" y="60.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="524.0" y="58" width="156" height="46.0" rx="7" fill="url(#sd3-gsvc)" stroke="#9fb6d0" stroke-width="1.1"/><text x="602" y="69.8" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#bfe0ff">CASO DE USO</text><text x="602" y="83.2" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">GestionSolicitudes</text><text x="602" y="97.0" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">Servicio</text></g>
+<g class="uml-lifeline"><rect x="697.5" y="60.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="696.0" y="58" width="156" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="774" y="76.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">BD SOLICITUDES · JPA</text><text x="774" y="90.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">SolicitudJpaAdapter</text></g>
+<g class="uml-lifeline"><rect x="869.5" y="60.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="868.0" y="58" width="156" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="946" y="76.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">ADAPTADOR REST · PA-03</text><text x="946" y="90.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">ProductoClienteRest</text></g>
+<g class="uml-lifeline"><rect x="1041.5" y="60.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="1040.0" y="58" width="156" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="1118" y="76.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">MS PRODUCTOS · REST</text><text x="1118" y="90.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">ProductoController</text></g>
+<line x1="86" y1="104.0" x2="86" y2="1168.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="258" y1="104.0" x2="258" y2="1168.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="430" y1="104.0" x2="430" y2="1168.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="602" y1="104.0" x2="602" y2="1168.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="774" y1="104.0" x2="774" y2="1168.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="946" y1="104.0" x2="946" y2="1168.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="1118" y1="104.0" x2="1118" y2="1168.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<rect x="425.4" y="192.0" width="9.2" height="470.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="597.4" y="190.0" width="9.2" height="444.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="769.4" y="220.0" width="9.2" height="44.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="769.4" y="560.0" width="9.2" height="44.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="941.4" y="354.0" width="9.2" height="96.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="1113.4" y="382.0" width="9.2" height="44.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="597.4" y="738.0" width="9.2" height="52.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="941.4" y="910.0" width="9.2" height="154.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="1113.4" y="936.0" width="9.2" height="44.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<path d="M86.0,138.0 L256.4,138.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd3-a)"/><rect x="54.0" y="122.2" width="236.0" height="15.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="172.0" y="131.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">1 · </tspan>POST /api/solicitudes/{id}/aprobacion</text>
+<path d="M258.0,168.0 L428.4,168.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd3-a)"/><rect x="239.8" y="152.2" width="208.4" height="15.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="344.0" y="161.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">2 · </tspan>enruta · rol ASESOR (si no, 403)</text>
+<path d="M430.0,198.0 L600.4,198.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd3-a)"/><text x="516.0" y="191.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">3 · </tspan>aprobar(id, asesor)</text>
+<path d="M602.0,228.0 L772.4,228.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd3-a)"/><text x="688.0" y="221.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">4 · </tspan>buscarPorId(id)</text>
+<path d="M774.0,256.0 L603.6,256.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd3-o)"/><text x="688.0" y="249.6" text-anchor="middle" font-size="10.3" fill="#20395a">Solicitud</text>
+<path d="M602.0,306.0 L636.0,306.0 L636.0,332.0 L600.4,332.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd3-a)"/><rect x="640.0" y="309.6" width="230.5" height="16.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="644.0" y="322.4" text-anchor="start" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">5 · </tspan>exigirEstadoPendiente() · si no, 409</text>
+<path d="M602.0,362.0 L944.4,362.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd3-a)"/><text x="774.0" y="355.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">6 · </tspan>obtenerProducto(codigo)</text>
+<path d="M946.0,390.0 L1116.4,390.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd3-a)"/><text x="1032.0" y="383.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">7 · </tspan>GET /api/productos/{codigo}</text>
+<path d="M1118.0,416.0 L947.6,416.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd3-o)"/><text x="1032.0" y="409.6" text-anchor="middle" font-size="10.3" fill="#20395a">200 {activo: true, ...}</text>
+<path d="M946.0,442.0 L603.6,442.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd3-o)"/><text x="774.0" y="435.6" text-anchor="middle" font-size="10.3" fill="#20395a">Producto</text>
+<path d="M602.0,464.0 L636.0,464.0 L636.0,490.0 L600.4,490.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd3-a)"/><rect x="640.0" y="467.6" width="252.5" height="16.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="644.0" y="480.4" text-anchor="start" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">8 · </tspan>validar(producto, monto, moneda) → vacío</text>
+<path d="M602.0,512.0 L636.0,512.0 L636.0,538.0 L600.4,538.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd3-a)"/><rect x="640.0" y="515.6" width="236.0" height="16.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="644.0" y="528.4" text-anchor="start" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">9 · </tspan>aprobar(asesor): PENDIENTE → APROBADA</text>
+<path d="M602.0,568.0 L772.4,568.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd3-a)"/><text x="688.0" y="561.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">10 · </tspan>guardar(solicitud)</text>
+<path d="M774.0,596.0 L603.6,596.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd3-o)"/><text x="688.0" y="589.6" text-anchor="middle" font-size="10.3" fill="#20395a">solicitud guardada</text>
+<path d="M602.0,626.0 L431.6,626.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd3-o)"/><text x="516.0" y="619.6" text-anchor="middle" font-size="10.3" fill="#20395a">200 OK</text>
+<path d="M430.0,654.0 L259.6,654.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd3-o)"/><text x="344.0" y="647.6" text-anchor="middle" font-size="10.3" fill="#20395a">200</text>
+<path d="M258.0,680.0 L87.6,680.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd3-o)"/><text x="172.0" y="673.6" text-anchor="middle" font-size="10.3" fill="#20395a">200 {id, estado: APROBADA}</text>
+<rect x="40" y="706" width="1130" height="448.0" fill="none" stroke="#8fb0cf" stroke-width="1.15"/><path d="M40,706 H75.1 V717.0 L69.1,723.0 H40 Z" fill="#e9f2fa" stroke="#8fb0cf" stroke-width="1.1"/><text x="47" y="718.2" font-size="8.6" font-weight="800" letter-spacing=".08em" fill="#0f4c8a">ALT</text><text x="83.1" y="718.4" font-size="9.4" fill="#3d5068">[D · la solicitud ya está APROBADA o RECHAZADA]</text>
+<path d="M602.0,746.0 L636.0,746.0 L636.0,772.0 L600.4,772.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd3-a)"/><rect x="640.0" y="749.6" width="231.0" height="16.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="644.0" y="762.4" text-anchor="start" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">11 · </tspan>exigirEstadoPendiente() → excepción</text>
+<path d="M602.0,798.0 L431.6,798.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd3-o)"/><text x="516.0" y="791.6" text-anchor="middle" font-size="10.3" fill="#20395a">409 Conflict · sin tocar nada</text>
+<path d="M430.0,824.0 L259.6,824.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd3-o)"/><text x="344.0" y="817.6" text-anchor="middle" font-size="10.3" fill="#20395a">409</text>
+<path d="M258.0,850.0 L87.6,850.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd3-o)"/><text x="172.0" y="843.6" text-anchor="middle" font-size="10.3" fill="#20395a">409 Conflict {mensaje}</text>
+<line x1="40" y1="866" x2="1170" y2="866" stroke="#8fb0cf" stroke-width="1.1" stroke-dasharray="6 4"/><text x="49" y="879.6" font-size="9.4" fill="#3d5068">[E · el catálogo no responde o el circuito está abierto]</text>
+<path d="M602.0,918.0 L944.4,918.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd3-a)"/><text x="774.0" y="911.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">12 · </tspan>obtenerProducto(codigo)</text>
+<path d="M946.0,944.0 L1116.4,944.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd3-a)"/><rect x="938.5" y="928.2" width="186.9" height="15.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="1032.0" y="937.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">13 · </tspan>GET /api/productos/{codigo}</text>
+<path d="M946.0,964.0 L912.0,964.0 L912.0,990.0 L947.6,990.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd3-a)"/><rect x="655.0" y="967.6" width="253.0" height="16.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="904.0" y="980.4" text-anchor="end" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">14 · </tspan>timeout · reintentos · circuito abierto</text>
+<path d="M946.0,1006.0 L912.0,1006.0 L912.0,1032.0 L947.6,1032.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd3-a)"/><rect x="759.7" y="1009.6" width="148.3" height="16.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="904.0" y="1022.4" text-anchor="end" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">15 · </tspan>fallback(codigo, ex)</text>
+<path d="M946.0,1056.0 L603.6,1056.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd3-o)"/><text x="774.0" y="1049.6" text-anchor="middle" font-size="10.3" fill="#20395a">503</text>
+<path d="M602.0,1082.0 L431.6,1082.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd3-o)"/><text x="516.0" y="1075.6" text-anchor="middle" font-size="10.3" fill="#20395a">503 {mensaje, correlationId}</text>
+<path d="M430.0,1108.0 L259.6,1108.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd3-o)"/><text x="344.0" y="1101.6" text-anchor="middle" font-size="10.3" fill="#20395a">503</text>
+<path d="M258.0,1134.0 L87.6,1134.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd3-o)"/><rect x="74.3" y="1118.2" width="195.4" height="15.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="172.0" y="1127.6" text-anchor="middle" font-size="10.3" fill="#20395a">503 {mensaje claro, correlationId}</text>
+<g class="uml-note"><path d="M24,1188 H403 L416,1201 V1280.8 H24 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M403,1188 V1201 H416" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="33" y="1204.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">SOL-02 · SOLO LO PENDIENTE</text><text x="33" y="1221.0" font-size="10.8" fill="#78350f">exigirEstadoPendiente() es la primera comprobación</text><text x="33" y="1236.2" font-size="10.8" fill="#78350f">de aprobar() y de rechazar(). Si la solicitud ya está</text><text x="33" y="1251.4" font-size="10.8" fill="#78350f">APROBADA o RECHAZADA, se responde 409 y no se</text><text x="33" y="1266.6" font-size="10.8" fill="#78350f">escribe nada: los estados finales no tienen salida.</text></g>
+<g class="uml-note"><path d="M432,1188 H811 L824,1201 V1280.8 H432 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M811,1188 V1201 H824" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="441" y="1204.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">POR QUÉ SE REVALIDA EL CATÁLOGO</text><text x="441" y="1221.0" font-size="10.8" fill="#78350f">Entre la creación y la aprobación el producto pudo</text><text x="441" y="1236.2" font-size="10.8" fill="#78350f">desactivarse, o el evento de COM-02 pudo llegar tarde.</text><text x="441" y="1251.4" font-size="10.8" fill="#78350f">Aprobar vuelve a ejecutar validar() contra el catálogo</text><text x="441" y="1266.6" font-size="10.8" fill="#78350f">actual antes de tocar el estado de la solicitud.</text></g>
+<g class="uml-note"><path d="M840,1188 H1173 L1186,1201 V1280.8 H840 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1173,1188 V1201 H1186" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="849" y="1204.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">SI AL REVALIDAR YA NO CUMPLE</text><text x="849" y="1221.0" font-size="10.8" fill="#78350f">Si validar() devuelve un motivo (por ejemplo</text><text x="849" y="1236.2" font-size="10.8" fill="#78350f">PRODUCTO_INACTIVO), la aprobación no se ejecuta: la</text><text x="849" y="1251.4" font-size="10.8" fill="#78350f">solicitud pasa a RECHAZADA con ese motivo, igual que</text><text x="849" y="1266.6" font-size="10.8" fill="#78350f">en el caso B del diagrama 2.</text></g>
+</svg><figcaption class="uml__cap"><span><b>Diagrama 3.</b> Aprobar: se exige el estado PENDIENTE, se revalida el catálogo y se guarda APROBADA; 409 si ya estaba cerrada (D) y 503 si el catálogo no responde (E).</span><span>SOL-02 · COM-01 · COM-03</span></figcaption></figure>
+        <div class="lit">
+          <ul>
+            <li><strong>Pasos 1 y 2 · El rol cambia.</strong> La llamada sale del frontend con el token del asesor; el gateway y <code>@PreAuthorize("hasRole('ASESOR')")</code> exigen ese rol. Un cliente autenticado recibe 403, no 401.</li>
+            <li><strong>Paso 4 · Si el id no existe, 404.</strong> <code>buscarPorId(id)</code> devuelve vacío y el caso de uso responde no encontrado; el camino no sigue.</li>
+            <li><strong>Paso 5 · SOL-02.</strong> <code>exigirEstadoPendiente()</code> es lo primero que hace <code>aprobar</code>. Si la solicitud ya está APROBADA o RECHAZADA, la rama D responde 409 sin escribir nada.</li>
+            <li><strong>Pasos 6 a 8 · Revalidación.</strong> Se repiten <code>obtenerProducto</code> y <code>validar</code> con el catálogo actual. Si el catálogo no responde, la rama E responde 503 y la solicitud sigue PENDIENTE: no se aprueba ni se pierde (COM-03).</li>
+            <li><strong>Paso 9 · El agregado decide.</strong> <code>aprobar(asesor)</code> pasa el estado a APROBADA y actualiza <code>actualizadoEn</code>; después <code>guardar</code> y <code>200</code> con la solicitud.</li>
+            <li><strong>Si al revalidar ya no cumple.</strong> Cuando <code>validar</code> devuelve un motivo (por ejemplo <code>PRODUCTO_INACTIVO</code>), la aprobación no se ejecuta: la solicitud pasa a RECHAZADA con ese motivo. Es el mismo desenlace que la rama B del diagrama 2, visto desde la aprobación.</li>
+          </ul>
+        </div>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Paso</th><th>Qué cambia respecto a la creación</th><th>Clase o método</th><th>Requisito</th></tr></thead>
+<tbody>
+<tr><td>1 – 3</td><td>Otro endpoint y otro rol: el asesor aprueba una solicitud que ya existe</td><td><code>POST /api/solicitudes/{id}/aprobacion</code><br><code>aprobar(id, asesor)</code></td><td><span class="rid">SOL-02</span> <span class="rid">PA-06</span></td></tr>
+<tr><td>4 – 5</td><td>No aplica RN-05: se busca por id y se exige PENDIENTE</td><td><code>buscarPorId(id)</code><br><code>Solicitud.exigirEstadoPendiente()</code></td><td><span class="rid">SOL-02</span></td></tr>
+<tr><td>6 – 9</td><td>Se revalida el catálogo antes de aprobar</td><td><code>ProductoCatalogoPort.obtenerProducto(codigo)</code><br><code>ValidadorSolicitud.validar</code> · <code>Solicitud.aprobar(asesor)</code></td><td><span class="rid">COM-01</span> <span class="rid">SOL-02</span></td></tr>
+<tr><td>D</td><td>Ya está APROBADA o RECHAZADA: 409 sin tocar nada</td><td><code>EstadoSolicitud.esFinal()</code></td><td><span class="rid">SOL-02</span></td></tr>
+<tr><td>E</td><td>El catálogo no responde o el circuito está abierto: 503</td><td><code>ProductoClienteRest.fallback(codigo, ex)</code></td><td><span class="rid">COM-03</span> <span class="rid">PA-03</span></td></tr>
+</tbody></table></div>
+      </section>
+
+
+      <section id="evento">
+        <h2>Diagrama 4 · El evento de desactivación y su consumo idempotente</h2>
+        <p>La parte A es MS Productos: desactivar no borra la fila, cambia el estado, vacía la caché y publica un evento cuando la transacción ya confirmó. La parte B es MS Solicitudes: el listener recibe el evento y rechaza las solicitudes pendientes de ese producto una sola vez, aunque el broker reenvíe el mensaje.</p>
+        <figure class="uml"><svg class="uml__svg" viewBox="0 0 1210 990" role="img" aria-label="Diagrama de secuencia: evento de producto desactivado con consumo idempotente" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI',system-ui,-apple-system,sans-serif" shape-rendering="geometricPrecision">
+<defs>
+<linearGradient id="sd4-gent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a3565"/><stop offset="1" stop-color="#11608f"/></linearGradient>
+<linearGradient id="sd4-gsvc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4c8a"/><stop offset="1" stop-color="#1565a8"/></linearGradient>
+<marker id="sd4-a" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#1f3a56"/></marker>
+<marker id="sd4-b" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#0f4c8a"/></marker>
+<marker id="sd4-r" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#b45309"/></marker>
+<marker id="sd4-g" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path d="M0,0.7 L9.4,5 L0,9.3 Z" fill="#047857"/></marker>
+<marker id="sd4-o" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto"><path d="M1.2,1.1 L9,5 L1.2,8.9" fill="none" stroke="#4b6d92" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></marker>
+</defs>
+<rect x="0" y="0" width="1210" height="990" fill="#ffffff"/>
+<text x="40" y="30" text-anchor="start" font-size="11.0" font-weight="700" fill="#0f4c8a">Evento ProductoDesactivado: publicar tras el commit, consumir una sola vez</text>
+<text x="40" y="48" text-anchor="start" font-size="9.6" fill="#53647a">COM-02 y PA-04: el evento sale cuando la transacción ya confirmó; el consumidor lo procesa una vez y en su propia transacción.</text>
+<g class="uml-lifeline"><rect x="9.5" y="92.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="8.0" y="90" width="156" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="86" y="108.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">MS PRODUCTOS · REST</text><text x="86" y="122.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">ProductoController</text></g>
+<g class="uml-lifeline"><rect x="181.5" y="92.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="180.0" y="90" width="156" height="46.0" rx="7" fill="url(#sd4-gsvc)" stroke="#9fb6d0" stroke-width="1.1"/><text x="258" y="101.8" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#bfe0ff">CASO DE USO</text><text x="258" y="115.2" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">GestionProductos</text><text x="258" y="129.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">Servicio</text></g>
+<g class="uml-lifeline"><rect x="353.5" y="92.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="352.0" y="90" width="156" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="430" y="108.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">KAFKA · PRODUCTOS.EVENTOS</text><text x="430" y="122.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">KafkaEventoPublisher</text></g>
+<g class="uml-lifeline"><rect x="525.5" y="92.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="524.0" y="90" width="156" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="602" y="101.8" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">MS SOLICITUDES · EVENTO</text><text x="602" y="115.2" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">ProductoDesactivado</text><text x="602" y="129.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">Listener</text></g>
+<g class="uml-lifeline"><rect x="697.5" y="92.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="696.0" y="90" width="156" height="46.0" rx="7" fill="url(#sd4-gsvc)" stroke="#9fb6d0" stroke-width="1.1"/><text x="774" y="101.8" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#bfe0ff">CASO DE USO</text><text x="774" y="115.2" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">GestionSolicitudes</text><text x="774" y="129.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">Servicio</text></g>
+<g class="uml-lifeline"><rect x="869.5" y="92.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="868.0" y="90" width="156" height="46.0" rx="7" fill="#a15c07" stroke="#e0b982" stroke-width="1.1"/><text x="946" y="108.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#fde3bd">IDEMPOTENCIA · PA-04</text><text x="946" y="122.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">IdempotenciaStore</text></g>
+<g class="uml-lifeline"><rect x="1041.5" y="92.5" width="156" height="46.0" rx="7" fill="#0b2a4a" opacity=".08"/><rect x="1040.0" y="90" width="156" height="46.0" rx="7" fill="#3f4f63" stroke="#a8b6c6" stroke-width="1.1"/><text x="1118" y="108.6" text-anchor="middle" font-size="7.9" font-weight="700" letter-spacing=".08em" fill="#cfe0ee">BD SOLICITUDES · JPA</text><text x="1118" y="122.1" text-anchor="middle" font-size="11.0" font-weight="700" fill="#ffffff">SolicitudJpaAdapter</text></g>
+<line x1="86" y1="136.0" x2="86" y2="854.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="258" y1="136.0" x2="258" y2="854.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="430" y1="136.0" x2="430" y2="854.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="602" y1="136.0" x2="602" y2="854.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="774" y1="136.0" x2="774" y2="854.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="946" y1="136.0" x2="946" y2="854.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<line x1="1118" y1="136.0" x2="1118" y2="854.0" stroke="#9db4cc" stroke-width="1.15" stroke-dasharray="5 5"/>
+<rect x="81.4" y="164.0" width="9.2" height="20.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="253.4" y="162.0" width="9.2" height="168.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="425.4" y="312.0" width="9.2" height="90.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="597.4" y="388.0" width="9.2" height="302.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="597.4" y="730.0" width="9.2" height="102.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="769.4" y="420.0" width="9.2" height="244.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="769.4" y="730.0" width="9.2" height="70.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="941.4" y="482.0" width="9.2" height="156.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="941.4" y="730.0" width="9.2" height="42.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="1113.4" y="560.0" width="9.2" height="44.0" rx="1.6" fill="#e4effa" stroke="#7fa8c9" stroke-width="1"/>
+<rect x="40" y="58" width="1130" height="22" rx="5" fill="#eef5fb" stroke="#cfe0ef" stroke-width="1"/><text x="50" y="73.0" font-size="9.0" font-weight="800" letter-spacing=".06em" fill="#0f4c8a">A · MS PRODUCTOS: DESACTIVAR, VACIAR LA CACHÉ Y PUBLICAR DESPUÉS DEL COMMIT</text>
+<path d="M86.0,170.0 L256.4,170.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd4-a)"/><text x="172.0" y="163.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">1 · </tspan>desactivar(codigo)</text>
+<path d="M258.0,194.0 L292.0,194.0 L292.0,220.0 L256.4,220.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd4-a)"/><rect x="296.0" y="197.6" width="208.4" height="16.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="300.0" y="210.4" text-anchor="start" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">2 · </tspan>Producto.desactivar() → INACTIVO</text>
+<path d="M258.0,240.0 L292.0,240.0 L292.0,266.0 L256.4,266.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd4-a)"/><rect x="296.0" y="243.6" width="263.5" height="16.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="300.0" y="256.4" text-anchor="start" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">3 · </tspan>guardar() · @CacheEvict(allEntries = true)</text>
+<circle cx="258" cy="292" r="3.8" fill="#047857"/><rect x="265.0" y="283.6" width="134.4" height="13.0" rx="3" fill="#fbfdff" opacity=".95"/><text x="269.0" y="295.2" font-size="9.0" font-weight="700" fill="#047857">commit de la transacción</text>
+<path d="M258.0,320.0 L428.4,320.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd4-a)"/><text x="344.0" y="313.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">4 · </tspan>publicar(evento)</text>
+<rect x="40" y="344" width="1130" height="22" rx="5" fill="#eef5fb" stroke="#cfe0ef" stroke-width="1"/><text x="50" y="359.0" font-size="9.0" font-weight="800" letter-spacing=".06em" fill="#0f4c8a">B · MS SOLICITUDES: RECIBIR EL EVENTO Y RECHAZAR LAS PENDIENTES UNA SOLA VEZ</text>
+<path d="M430.0,396.0 L600.4,396.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd4-a)"/><rect x="411.8" y="380.2" width="208.4" height="15.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="516.0" y="389.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">5 · </tspan>evento · topic productos.eventos</text>
+<path d="M602.0,426.0 L772.4,426.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd4-a)"/><rect x="572.8" y="410.2" width="230.5" height="15.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="688.0" y="419.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">6 · </tspan>rechazarPendientes(codigo, eventoId)</text>
+<rect x="40" y="448" width="1130" height="392.0" fill="none" stroke="#8fb0cf" stroke-width="1.15"/><path d="M40,448 H75.1 V459.0 L69.1,465.0 H40 Z" fill="#e9f2fa" stroke="#8fb0cf" stroke-width="1.1"/><text x="47" y="460.2" font-size="8.6" font-weight="800" letter-spacing=".08em" fill="#0f4c8a">ALT</text><text x="83.1" y="460.4" font-size="9.4" fill="#3d5068">[primera entrega · el eventoId no está en evento_procesado]</text>
+<path d="M774.0,490.0 L944.4,490.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd4-a)"/><rect x="755.8" y="474.2" width="208.4" height="15.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="860.0" y="483.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">7 · </tspan>procesarUnaVez(eventoId, accion)</text>
+<path d="M946.0,512.0 L912.0,512.0 L912.0,538.0 L947.6,538.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd4-a)"/><rect x="672.0" y="515.6" width="236.0" height="16.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="904.0" y="528.4" text-anchor="end" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">8 · </tspan>INSERT evento_procesado (PK eventoId)</text>
+<path d="M946.0,568.0 L1116.4,568.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd4-a)"/><rect x="922.3" y="552.2" width="219.5" height="15.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="1032.0" y="561.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">9 · </tspan>accion: rechazarPendientes(codigo)</text>
+<path d="M1118.0,596.0 L947.6,596.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd4-o)"/><text x="1032.0" y="589.6" text-anchor="middle" font-size="10.3" fill="#20395a">3</text>
+<path d="M946.0,624.0 L775.6,624.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd4-o)"/><text x="860.0" y="617.6" text-anchor="middle" font-size="10.3" fill="#20395a">true</text>
+<path d="M774.0,652.0 L603.6,652.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd4-o)"/><text x="688.0" y="645.6" text-anchor="middle" font-size="10.3" fill="#20395a">3</text>
+<circle cx="602" cy="678" r="3.8" fill="#047857"/><rect x="609.0" y="669.6" width="134.4" height="13.0" rx="3" fill="#fbfdff" opacity=".95"/><text x="613.0" y="681.2" font-size="9.0" font-weight="700" fill="#047857">commit + ack del mensaje</text>
+<line x1="40" y1="696" x2="1170" y2="696" stroke="#8fb0cf" stroke-width="1.1" stroke-dasharray="6 4"/><text x="49" y="709.6" font-size="9.4" fill="#3d5068">[reenvío del broker · el eventoId ya existe en evento_procesado]</text>
+<path d="M774.0,738.0 L944.4,738.0" fill="none" stroke="#1f3a56" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#sd4-a)"/><rect x="752.8" y="722.2" width="214.5" height="15.3" rx="3" fill="#fbfdff" opacity=".95"/><text x="860.0" y="731.6" text-anchor="middle" font-size="10.3" fill="#20395a"><tspan font-weight="800" fill="#0f4c8a">10 · </tspan>procesarUnaVez(eventoId, accion)</text>
+<path d="M946.0,766.0 L775.6,766.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd4-o)"/><text x="860.0" y="759.6" text-anchor="middle" font-size="10.3" fill="#20395a">false</text>
+<path d="M774.0,794.0 L603.6,794.0" fill="none" stroke="#4b6d92" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#sd4-o)"/><text x="688.0" y="787.6" text-anchor="middle" font-size="10.3" fill="#20395a">0</text>
+<circle cx="602" cy="820" r="3.8" fill="#047857"/><rect x="609.0" y="811.6" width="87.0" height="13.0" rx="3" fill="#fbfdff" opacity=".95"/><text x="613.0" y="823.2" font-size="9.0" font-weight="700" fill="#047857">ack sin cambios</text>
+<g class="uml-note"><path d="M24,874 H403 L416,887 V966.8 H24 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M403,874 V887 H416" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="33" y="890.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">COM-02 · EL EVENTO</text><text x="33" y="907.0" font-size="10.8" fill="#78350f">publicar(evento) ocurre después del commit. Lleva id</text><text x="33" y="922.2" font-size="10.8" fill="#78350f">(UUID), codigoProducto, ocurridoEn y correlationId;</text><text x="33" y="937.4" font-size="10.8" fill="#78350f">no lleva el agregado entero. Si el envío falla, se</text><text x="33" y="952.6" font-size="10.8" fill="#78350f">reintenta: el consumidor tolera duplicados.</text></g>
+<g class="uml-note"><path d="M432,874 H819 L832,887 V966.8 H432 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M819,874 V887 H832" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="441" y="890.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">PA-04 · IDEMPOTENCIA POR CLAVE PRIMARIA</text><text x="441" y="907.0" font-size="10.8" fill="#78350f">El eventoId es la clave primaria de evento_procesado:</text><text x="441" y="922.2" font-size="10.8" fill="#78350f">si el INSERT choca, el mensaje ya se procesó. No hay</text><text x="441" y="937.4" font-size="10.8" fill="#78350f">consulta previa ni ventana de carrera entre comprobar</text><text x="441" y="952.6" font-size="10.8" fill="#78350f">e insertar: la base de datos decide.</text></g>
+<g class="uml-note"><path d="M846,874 H1179 L1192,887 V966.8 H846 Z" fill="#fffbeb" stroke="#e7c07a" stroke-width="1.1"/><path d="M1179,874 V887 H1192" fill="none" stroke="#e7c07a" stroke-width="1.1"/><text x="855" y="890.0" font-size="8.8" font-weight="800" letter-spacing=".09em" fill="#78350f">MISMA TRANSACCIÓN</text><text x="855" y="907.0" font-size="10.8" fill="#78350f">El INSERT del eventoId, el UPDATE de las pendientes y</text><text x="855" y="922.2" font-size="10.8" fill="#78350f">el ack se confirman juntos. Si algo falla, no queda</text><text x="855" y="937.4" font-size="10.8" fill="#78350f">marcado como procesado y el broker puede reenviarlo.</text><text x="855" y="952.6" font-size="10.8" fill="#78350f">Solo toca estado = PENDIENTE: lo ya cerrado no cambia.</text></g>
+</svg><figcaption class="uml__cap"><span><b>Diagrama 4.</b> El evento de desactivación: MS Productos publica tras el commit y MS Solicitudes lo consume una sola vez, con el <code>eventoId</code> como clave primaria y el rechazo de pendientes en la misma transacción.</span><span>COM-02 · PA-04 · SOL-02</span></figcaption></figure>
+        <div class="lit">
+          <ul>
+            <li><strong>Pasos 1 a 3 · Desactivar sin borrar.</strong> <code>Producto.desactivar()</code> pasa a INACTIVO; <code>guardar()</code> y <code>@CacheEvict(allEntries = true)</code> van en la misma transacción. El catálogo deja de servir el producto desde caché.</li>
+            <li><strong>Paso 4 · El evento sale tras el commit.</strong> <code>KafkaEventoPublisher.publicar(evento)</code> escribe en <code>productos.eventos</code> cuando la transacción ya confirmó. El evento lleva id (UUID), código del producto, <code>ocurridoEn</code> y el <code>correlationId</code>; no lleva el agregado.</li>
+            <li><strong>Paso 6 · El comando del evento.</strong> <code>ProductoDesactivadoListener.onProductoDesactivado(evento)</code> llama a <code>rechazarPendientes(codigo, eventoId)</code> en el caso de uso. El listener no contiene reglas: traduce el mensaje a intención.</li>
+            <li><strong>Pasos 7 y 8 · Idempotencia (PA-04).</strong> <code>IdempotenciaStore.procesarUnaVez(eventoId, accion)</code> inserta el <code>eventoId</code> en <code>evento_procesado</code>, cuya clave primaria es ese id. Si el insert choca, la acción no se ejecuta.</li>
+            <li><strong>Paso 9 · Rechazo masivo.</strong> La acción es <code>SolicitudRepository.rechazarPendientes(codigo)</code>: un <code>UPDATE</code> sobre las solicitudes de ese producto que estén PENDIENTE. Cada una pasa a RECHAZADA con motivo <code>PRODUCTO_DESACTIVADO</code>; las cerradas no se tocan (SOL-02).</li>
+            <li><strong>Reenvío del broker.</strong> La segunda entrega termina en la primera línea: <code>false</code>, cero solicitudes y ack. El resultado no cambia, que es lo que pide PA-04.</li>
+          </ul>
+        </div>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Paso</th><th>Qué garantiza</th><th>Clase o método</th><th>Requisito</th></tr></thead>
+<tbody>
+<tr><td>1 – 3</td><td>Desactivar sin borrar y refrescar la caché</td><td><code>Producto.desactivar()</code><br><code>@CacheEvict(allEntries = true)</code></td><td><span class="rid">PRD-05</span> <span class="rid">PA-02</span></td></tr>
+<tr><td>4</td><td>El evento se publica después del commit, con id y correlación</td><td><code>ProductoEventoPublisher.publicar(evento)</code><br><code>KafkaEventoPublisher</code> · topic <code>productos.eventos</code></td><td><span class="rid">COM-02</span></td></tr>
+<tr><td>5 y 6</td><td>Entrega al consumidor y traducción a caso de uso</td><td><code>ProductoDesactivadoListener.onProductoDesactivado(evento)</code></td><td><span class="rid">COM-02</span></td></tr>
+<tr><td>7 y 8</td><td>Un mensaje se procesa una sola vez</td><td><code>IdempotenciaStore.procesarUnaVez(eventoId, accion)</code><br><code>EventoProcesado</code></td><td><span class="rid">PA-04</span></td></tr>
+<tr><td>9</td><td>Rechazo masivo y atómico de las pendientes</td><td><code>SolicitudRepository.rechazarPendientes(codigo)</code><br><code>Solicitud.rechazar(motivo)</code></td><td><span class="rid">COM-02</span> <span class="rid">SOL-01</span></td></tr>
+<tr><td>Reenvío</td><td>Sin efectos y sin error</td><td>PK duplicada en <code>evento_procesado</code> → <code>false</code></td><td><span class="rid">PA-04</span></td></tr>
+<tr><td>Cierre</td><td>Solo se tocan las PENDIENTE</td><td><code>WHERE estado = 'PENDIENTE'</code></td><td><span class="rid">SOL-02</span></td></tr>
+</tbody></table></div>
+      </section>
+
+
+      <section id="trazabilidad">
+        <h2>Trazabilidad: de requisito a secuencia</h2>
+        <p>Qué requisito del documento original queda demostrado en cada figura y en qué paso. Los códigos PRD, SOL, COM, RN, PA y DIA son los del PDF; los nombres de clases y métodos son los del diagrama de clases.</p>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Requisito</th><th>Qué exige</th><th>Dónde se ve en estas páginas</th><th>Diagrama</th></tr></thead>
+<tbody>
+<tr><td><strong>DIA-03</strong></td><td>Secuencia de creación que pasa por los dos microservicios</td><td>Crear con éxito y sus tres errores</td><td>1 y 2</td></tr>
+<tr><td><strong>SOL-01</strong></td><td>Crear: pendiente o rechazada con motivo</td><td>201 en los dos casos; la rechazada lleva el motivo en el cuerpo</td><td>1 y 2</td></tr>
+<tr><td><strong>SOL-02</strong></td><td>Aprobar una solicitud pendiente</td><td>Exigir PENDIENTE, revalidar, aprobar; 409 si está cerrada</td><td>3 y 4</td></tr>
+<tr><td><strong>SOL-03</strong></td><td>Consultar por id y listar por cliente</td><td>No es una secuencia de escritura: los <code>GET</code> están en el <a href="diagrama-de-clases.html#hexagonal-solicitudes">diagrama 4 de clases</a></td><td>—</td></tr>
+<tr><td><strong>COM-01</strong></td><td>Validación REST al crear y al aprobar</td><td><code>obtenerProducto</code> → <code>GET /api/productos/{codigo}</code></td><td>1, 2 y 3</td></tr>
+<tr><td><strong>COM-02</strong></td><td>Evento al desactivar y rechazo de pendientes</td><td>Publicar tras el commit y consumir en MS Solicitudes</td><td>4</td></tr>
+<tr><td><strong>COM-03</strong></td><td>Caída del catálogo: respuesta clara, nada se pierde</td><td>Rama C en creación y rama E en aprobación; el fallback no escribe</td><td>2 y 3</td></tr>
+<tr><td><strong>RN-05</strong></td><td>Un cliente, una sola pendiente por producto</td><td><code>existePendiente</code> antes del catálogo; índice único parcial</td><td>1 y 2</td></tr>
+<tr><td><strong>PA-02</strong></td><td>Caché que se actualiza al cambiar el producto</td><td>Consulta de productos desde caché; <code>@CacheEvict</code> al desactivar</td><td>1 y 4</td></tr>
+<tr><td><strong>PA-03</strong></td><td>Timeout, reintentos y circuit breaker</td><td>Timeout de 2 s, dos reintentos y fallback con 503</td><td>2 y 3</td></tr>
+<tr><td><strong>PA-04</strong></td><td>Consumidor idempotente</td><td><code>evento_procesado</code> con el <code>eventoId</code> como clave primaria</td><td>4</td></tr>
+<tr><td><strong>PA-05</strong></td><td>API Gateway como entrada única</td><td>Todas las llamadas del frontend entran por <code>RutasGateway</code></td><td>1, 2 y 3</td></tr>
+<tr><td><strong>PA-06</strong></td><td>Spring Security y JWT</td><td><code>JwtGlobalFilter</code> y <code>@PreAuthorize(ASESOR)</code> en la aprobación</td><td>1, 2 y 3</td></tr>
+<tr><td><strong>PA-07</strong></td><td>Id de correlación entre servicios y en los logs</td><td>Cabecera, MDC, llamada saliente y evento</td><td>1, 2, 3 y 4</td></tr>
+</tbody></table></div>
+      </section>
+
+
+      <section id="participantes">
+        <h2>Participantes y su clase en el diagrama de clases</h2>
+        <p>Cada línea de vida de las figuras existe en el diagrama de clases con ese nombre. La tabla sirve para saltar de la secuencia a la clase cuando el entrevistador pregunta por una responsabilidad concreta.</p>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Línea de vida</th><th>Clase en el diagrama de clases</th><th>Papel en la secuencia</th></tr></thead>
+<tbody>
+<tr><td>SolicitudFormComponent · SolicitudService</td><td><a href="diagrama-de-clases.html#transversales">Diagrama 6</a> · Angular</td><td>Inicia la petición; <code>AuthInterceptor</code> añade token y correlación</td></tr>
+<tr><td>RutasGateway</td><td><a href="diagrama-de-clases.html#transversales">Diagrama 5</a> · transversal</td><td>Entrada única; <code>JwtGlobalFilter</code> valida el token y el rol</td></tr>
+<tr><td>SolicitudController</td><td><a href="diagrama-de-clases.html#hexagonal-solicitudes">Diagrama 4</a> · MS Solicitudes</td><td>Adaptador de entrada REST; traduce HTTP a comandos</td></tr>
+<tr><td>GestionSolicitudesServicio</td><td><a href="diagrama-de-clases.html#hexagonal-solicitudes">Diagrama 4</a> · MS Solicitudes</td><td>Caso de uso: crear, aprobar, buscar y <code>rechazarPendientes</code></td></tr>
+<tr><td>SolicitudJpaAdapter</td><td><a href="diagrama-de-clases.html#hexagonal-solicitudes">Diagrama 4</a> · MS Solicitudes</td><td>Adaptador de salida JPA; guarda y consulta solicitudes</td></tr>
+<tr><td>ProductoClienteRest</td><td><a href="diagrama-de-clases.html#hexagonal-solicitudes">Diagramas 4 y 5</a></td><td>Adaptador REST con timeout, reintentos, circuit breaker y fallback</td></tr>
+<tr><td>ProductoController</td><td><a href="diagrama-de-clases.html#hexagonal-productos">Diagrama 3</a> · MS Productos</td><td>Adaptador de entrada REST del catálogo</td></tr>
+<tr><td>ProductoJpaAdapter</td><td><a href="diagrama-de-clases.html#hexagonal-productos">Diagrama 3</a> · MS Productos</td><td>Adaptador de salida JPA del catálogo</td></tr>
+<tr><td>ProductoDesactivadoListener</td><td><a href="diagrama-de-clases.html#hexagonal-solicitudes">Diagrama 4</a> · MS Solicitudes</td><td>Adaptador de entrada de mensajería</td></tr>
+<tr><td>IdempotenciaStore · EventoProcesado</td><td><a href="diagrama-de-clases.html#transversales">Diagrama 5</a> · transversal</td><td>Registra el <code>eventoId</code> en la misma transacción que el rechazo</td></tr>
+<tr><td>KafkaEventoPublisher</td><td><a href="diagrama-de-clases.html#hexagonal-productos">Diagrama 3</a> · MS Productos</td><td>Publica en <code>productos.eventos</code> después del commit</td></tr>
+</tbody></table></div>
+      </section>
+
+
+      <section id="decisiones">
+        <h2>Decisiones y límites de estas secuencias</h2>
+        <p>Lo que hay detrás de cada dibujo, en el orden en que lo explicaría en la entrevista, y lo que dejé fuera para no repetir información.</p>
+        <div class="steps-n">
+          <div class="step-n"><span class="n">1</span><p><strong>El gateway en todas las secuencias del frontend.</strong> Es la entrada única de PA-05: si el frontend llamara directo a un microservicio, el diagrama estaría describiendo un sistema que no construí.</p></div>
+          <div class="step-n"><span class="n">2</span><p><strong>La respuesta vuelve salto a salto.</strong> Dibujarla de un tirón desde el servicio hasta Angular ahorraría filas, pero taparía que el gateway está en medio. Cada respuesta se dibuja desde el objeto que atendió hasta el que llamó.</p></div>
+          <div class="step-n"><span class="n">3</span><p><strong>RN-05 se comprueba antes de llamar al catálogo.</strong> Además de ser más barato, deja el duplicado como una decisión local de MS Solicitudes. El índice único parcial cubre la carrera que la comprobación no puede cubrir.</p></div>
+          <div class="step-n"><span class="n">4</span><p><strong>La aprobación revalida el catálogo.</strong> Entre crear y aprobar puede pasar cualquier cosa; si el producto se desactivó y el evento viene en camino, la revalidación lo detecta antes de aprobar. Cuesta una llamada REST por aprobación.</p></div>
+          <div class="step-n"><span class="n">5</span><p><strong>El fallback no escribe.</strong> Ante una caída del catálogo, la solicitud no se guarda ni se aprueba: es la lectura literal de COM-03, «ni aprobarse por error ni perderse en silencio».</p></div>
+          <div class="step-n"><span class="n">6</span><p><strong>El evento se publica tras el commit y sin outbox.</strong> Se acepta una ventana pequeña en la que el commit ya ocurrió y el evento aún no salió; se cubre con el reintento del publicador y con un consumidor idempotente. Un outbox transaccional sería el siguiente paso si el sistema tuviera que garantizar entrega exacta.</p></div>
+          <div class="step-n"><span class="n">7</span><p><strong>Idempotencia y rechazo en la misma transacción.</strong> El <code>INSERT</code> del <code>eventoId</code> y el <code>UPDATE</code> de las pendientes se confirman juntos; si el proceso cae a mitad, no queda marcado como procesado y el broker puede reenviar.</p></div>
+          <div class="step-n"><span class="n">8</span><p><strong>Qué queda fuera de estas figuras.</strong> Las consultas (<code>GET /api/solicitudes/{id}</code>, el listado paginado y el catálogo con filtros) no tienen secuencia propia: son lecturas sin reglas de escritura y se leen en el <a href="diagrama-de-clases.html#hexagonal-solicitudes">diagrama 4 de clases</a>. Tampoco dibujé el 401, el 403 y el 404 en detalle (van en las ramas de error de los controladores), ni la máquina de estados del circuit breaker, que se explica en el diagrama de clases 5.</p></div>
+        </div>
+        <div class="note"><strong>Si tuviera que defender una sola figura:</strong> el diagrama 1. En él están la entrada única, la comprobación de duplicidad, la llamada REST al otro microservicio, la validación en orden estable, la instantánea del producto y la respuesta 201. Los otros tres son ese mismo dibujo con algo que falla.</div>
+      </section>
+
+
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Diagramas de secuencia · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a>.</p>
+  </footer>
+
+</main>
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.doc-rail__nav a[href^="#"]'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    var byId = {};
+    links.forEach(function (a) {
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el) byId[id] = a;
+    });
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var link = byId[e.target.id];
+        if (!link) return;
+        links.forEach(function (l) { l.classList.remove('is-active'); });
+        link.classList.add('is-active');
+      });
+    }, { rootMargin: '-8% 0px -72% 0px', threshold: 0 });
+    Object.keys(byId).forEach(function (id) { obs.observe(document.getElementById(id)); });
+  })();
+</script>
+</body>
+</html>
