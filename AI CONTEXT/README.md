@@ -9,13 +9,13 @@ Actualizado: 2026-12-28. Idioma de trabajo y de todos los artefactos: **español
 
 Raíz del proyecto: `E:\java-springboot-banking-microservices-novatec-28dic2026` (repo Git en `main`, con remoto en GitHub). La carpeta `docs/` es la que publica GitHub Pages: **el nombre en plural es obligatorio**, porque Pages solo acepta `/` o `/docs`. Lleva `.nojekyll` para que Jekyll no procese `index.md` ni pise el `index.html`.
 
-Publicado en GitHub Pages (fuente `main` / `docs`): <https://mcortesgranados.github.io/java-springboot-banking-microservices-novatec-28dic2026/>. El build que fallaba (`No such file or directory @ dir_chdir0 - /github/workspace/docs`) se debía a que el commit publicado aún tenía `doc/` en singular; se corrigió con el commit `2336a6c` (renombrado `doc/` → `docs/`, `.nojekyll` y rutas de `page.py`/`check.py`). El run `pages build and deployment` #2 terminó en `success` y las tres páginas respondían 200. La página de secuencia se publicó en el commit `0edcef6`: run #4 en `success` y las cuatro páginas responden 200 (comprobado el 2026-12-28). La página de estados se publicó en el commit `02d4a11`: run #6 en `success` y las cinco páginas responden 200 (comprobado el 2026-12-28). El modelo de datos se publicó en el commit `798bc54`: run #9 en `success` y las seis páginas responden 200 (comprobado el 2026-12-28). La página de arquitectura se publicó en el commit `2290e3b` (run #11 en `success`); la corrección de la instantánea nullable, en `f4e4676` (run #12); la especificación en Markdown, en `b8572cc` (run #13). Las siete páginas, `especificacion-implementacion.md` e `index.md` responden 200 (comprobado el 2026-12-28).
+Publicado en GitHub Pages (fuente `main` / `docs`): <https://mcortesgranados.github.io/java-springboot-banking-microservices-novatec-28dic2026/>. El build que fallaba (`No such file or directory @ dir_chdir0 - /github/workspace/docs`) se debía a que el commit publicado aún tenía `doc/` en singular; se corrigió con el commit `2336a6c` (renombrado `doc/` → `docs/`, `.nojekyll` y rutas de `page.py`/`check.py`). El run `pages build and deployment` #2 terminó en `success` y las tres páginas respondían 200. La página de secuencia se publicó en el commit `0edcef6`: run #4 en `success` y las cuatro páginas responden 200 (comprobado el 2026-12-28). La página de estados se publicó en el commit `02d4a11`: run #6 en `success` y las cinco páginas responden 200 (comprobado el 2026-12-28). El modelo de datos se publicó en el commit `798bc54`: run #9 en `success` y las seis páginas responden 200 (comprobado el 2026-12-28). La página de arquitectura se publicó en el commit `2290e3b` (run #11 en `success`); la corrección de la instantánea nullable, en `f4e4676` (run #12); la especificación en Markdown, en `b8572cc` (run #13); el README, en `a58e2ed` (run #14). Las siete páginas, `especificacion-implementacion.md` e `index.md` responden 200 (comprobado el 2026-12-28). El plan de implementación se publicó en el commit `ff6b908`: las ocho páginas, `plan-implementacion.md`, `especificacion-implementacion.md` e `index.md` responden 200 y todos los HTML enlazan ya el plan (comprobado el 2026-12-28).
 
 | Archivo | Tamaño | Qué es |
 |---|---|---|
 | `docs/Prueba técnica Líder Técnico Java.pdf` | 48.944 B | Fuente original (5 páginas, Dec 16 2026, Martin). No se modifica. |
-| `docs/index.html` | ~33 KB | Transcripción **literal** del PDF con el sistema de estilos de Technova. 62 identificadores. Incluye sección añadida `#uml` (6 tarjetas), enlaces a las seis páginas de análisis y a la especificación. |
-| `docs/index.md` | ~10 KB | Misma transcripción en Markdown, con los mismos 62 IDs (prefijos en negrita, `- [ ]` para VER). **Sin** los enlaces al análisis UML. |
+| `docs/index.html` | ~33 KB | Transcripción **literal** del PDF con el sistema de estilos de Technova. 62 identificadores. Incluye sección añadida `#uml` (7 tarjetas), enlaces a las seis páginas de análisis, al plan y a la especificación. |
+| `docs/index.md` | ~11 KB | Misma transcripción en Markdown, con los mismos 62 IDs (prefijos en negrita, `- [ ]` para VER). Lleva al final los bloques «Análisis y diseño en UML» y «Plan de implementación» con enlaces. |
 | `docs/casos-de-uso.html` | ~104 KB | Análisis UML: 5 diagramas de casos de uso, 27 casos (UC-01…UC-27), actores, catálogo y trazabilidad. |
 | `docs/diagrama-de-clases.html` | ~165 KB | Análisis UML: 6 diagramas de clases (dominio, hexagonal, transversales, Angular), decisiones de diseño, cobertura PA y RN. |
 | `docs/diagrama-de-secuencia.html` | ~116 KB | Análisis UML: 4 diagramas de secuencia (crear con éxito, errores de creación, aprobación, evento e idempotencia), trazabilidad, participantes y decisiones. |
@@ -23,7 +23,9 @@ Publicado en GitHub Pages (fuente `main` / `docs`): <https://mcortesgranados.git
 | `docs/modelo-de-datos.html` | ~110 KB | Análisis UML: modelo de datos (DIA-02): tablas `producto`, `solicitud` y `evento_procesado` con columnas, tipos, índices y restricciones (18, incluidos los dos CHECK de la instantánea), el índice único parcial de RN-05 y la relación lógica entre las dos bases. |
 | `docs/arquitectura.html` | ~72 KB | Análisis UML: arquitectura (DIA-01): vista de componentes, los dos canales de comunicación (REST y eventos), despliegue en docker compose, rutas, canales, contratos, contenedores y propiedades. |
 | `docs/especificacion-implementacion.md` | ~80 KB, 1.200 líneas | Especificación para la implementación: contratos de la API, dominio, reglas, flujos, DDL de Flyway, eventos, caché y resiliencia, estados, pruebas, frontend, compose y README de la entrega. Lo que las páginas no fijan va marcado como `(decisión)`; las diferencias con los diagramas están en su §16. |
-| `AI CONTEXT/uml-build/` | 43 scripts Python | Generadores de las seis páginas HTML anteriores. **Cualquier cambio en los diagramas se hace aquí y se regenera** (ver §5). La especificación `.md` se escribe a mano. |
+| `docs/plan-implementacion.html` | ~104 KB | **Plan de implementación por fases** (ejecución, no UML): 17 fases y 81 tareas en 5 bloques, tablero de avance con barras, puerta de salida por fase, orden y dependencias, trazabilidad de 52 requisitos, bitácora y orden de recorte. Sin SVG. Se genera desde `plan_data.py`. |
+| `docs/plan-implementacion.md` | ~46 KB, 523 líneas | El mismo plan y el mismo avance en Markdown, generados en la misma ejecución: tablas de estado, fases con su tabla de tareas, orden, trazabilidad, bitácora y recortes. |
+| `AI CONTEXT/uml-build/` | 45 scripts Python | Generadores de las siete páginas HTML anteriores y del plan (HTML y .md). **Cualquier cambio en los diagramas se hace aquí y se regenera** (ver §5). La especificación `.md` se escribe a mano; el plan y su `.md` se generan. |
 
 Los HTML son autocontenidos: CSS embebido, SVG inline, sin CDN ni recursos externos. Se abren con doble clic (`file://`).
 
@@ -68,6 +70,7 @@ Total 27 (11 negocio + 6 transversales + 10 detalle).
 - `diagrama-de-estados.html`: `#como-leer` `#solicitud` `#producto` `#circuito` `#trazabilidad` `#estados` `#decisiones`
 - `modelo-de-datos.html`: `#como-leer` `#productos` `#solicitudes` `#relaciones` `#indices` `#rn-05` `#trazabilidad` `#decisiones`
 - `arquitectura.html`: `#como-leer` `#vista` `#comunicacion` `#despliegue` `#trazabilidad` `#decisiones`
+- `plan-implementacion.html`: `#tablero` `#como-usar` `#fases` `#orden` `#trazabilidad` `#bitacora` `#recortes`; bloques `#b1`…`#b5` y una ancla por fase `#f0`…`#f16` (las tablas de `#orden` y `#trazabilidad` enlazan a ellas).
 
 ---
 
@@ -98,6 +101,7 @@ Total 27 (11 negocio + 6 transversales + 10 detalle).
    - Los diagramas se copian a la entrega en `docs/diagramas/` (VER-05): DIA-01 = arquitectura, DIA-02 = modelo de datos, DIA-03 = diagrama 1 de secuencia.
 6. **Idioma y tono**: español, técnico, frases directas; sin superlativos ni relleno. Encabezados en`<h2>` con `class="sub"` cuando son secundarios.
 7. **Git**: los commits se hacen y se suben a `origin/main` (GitHub). El commit `2336a6c` publica la carpeta `docs/` y activa GitHub Pages. Para publicar cualquier cambio de las páginas basta con commit + `git push origin main`; el build de Pages tarda ~1 minuto.
+8. **Plan de implementación**: `docs/plan-implementacion.html` y `docs/plan-implementacion.md` son **generados** por `build_plan.py` desde `plan_data.py`; no se editan a mano. El avance se registra cambiando el estado de la tarea (`HECHO`, `CURSO`, `PEND`) y añadiendo una fila a `BITACORA`, y se regenera. El plan no es un diagrama: no lleva SVG y su CSS propio (`PLAN_CSS` en `build_plan.py`) se pasa por el parámetro `extra_css` de `page.page()`. El plan numera 17 fases (F0…F16) en 5 bloques y 81 tareas (F0-T1 … F16-T5); el orden de recorte está en su sección `#recortes`.
 
 ---
 
@@ -113,7 +117,7 @@ Total 27 (11 negocio + 6 transversales + 10 detalle).
 
 ## 5. Cómo se generan las páginas
 
-Todo el HTML de `casos-de-uso.html`, `diagrama-de-clases.html`, `diagrama-de-secuencia.html`, `diagrama-de-estados.html` y `modelo-de-datos.html` es **generado**: no editar esos archivos a mano (se pierde al regenerar). Editar los scripts y ejecutar:
+Todo el HTML de `casos-de-uso.html`, `diagrama-de-clases.html`, `diagrama-de-secuencia.html`, `diagrama-de-estados.html`, `modelo-de-datos.html`, `arquitectura.html` y `plan-implementacion.html` es **generado**: no editar esos archivos a mano (se pierde al regenerar). Editar los scripts y ejecutar:
 
 ```powershell
 cd "E:\java-springboot-banking-microservices-novatec-28dic2026\AI CONTEXT\uml-build"
@@ -123,12 +127,15 @@ python build_secuencia.py  # escribe docs\diagrama-de-secuencia.html
 python build_estados.py    # escribe docs\diagrama-de-estados.html
 python build_datos.py      # escribe docs\modelo-de-datos.html
 python build_arquitectura.py  # escribe docs\arquitectura.html
+python build_plan.py       # escribe docs\plan-implementacion.html y docs\plan-implementacion.md
 python check.py            # enlaces/anclas, nº de SVG, filas del catálogo, mojibake
 ```
 
 Para ver diagramas aislados: `python t_svg.py uc_d2` (clases y casos de uso), `python t_sd.py sd1 sd2 sd3 sd4` (secuencia), `python t_st.py st1 st2 st3` (estados), `python t_er.py er1 er2 er3` (modelo de datos) o `python t_ar.py ar1 ar2` (arquitectura) → escriben HTML en `%TEMP%\umlbuild\`; capturar con Chrome (ver §6).
 
 La especificación `docs/especificacion-implementacion.md` **no se genera**: se escribe a mano y se revisa contra las páginas. Si cambia un nombre en un diagrama, hay que corregirlo también en el `.md` (y al revés).
+
+El plan **sí** se genera, y en dos formatos a la vez: `plan_data.py` es el dato (fases, tareas, estados, bitácora, trazabilidad, recortes) y `build_plan.py` escribe `docs/plan-implementacion.html` y `docs/plan-implementacion.md`. Para registrar avance se cambia el estado de la tarea en `plan_data.py` (último campo de `T(...)`: `HECHO`, `CURSO` o `PEND`), se añade la fila a `BITACORA` y se ejecuta `python build_plan.py`. No se edita ninguno de los dos archivos de salida.
 
 ### Mapa de scripts
 
@@ -147,9 +154,11 @@ La especificación `docs/especificacion-implementacion.md` **no se genera**: se 
 | `arkit.py` | Primitivas de arquitectura: `box` (caja de componente con cabecera de color, estereotipo, píldora de puerto y líneas mono), `db` (cilindro de base o de broker), `arrow`, `lab` (etiqueta con fondo), `card` (tarjeta de canal), `code` (tarjeta de código oscura), `legend_row`, `defs`. Ojo: los rellenos degradados usan el `uid` que recibe `box`; hay que pasárselo. |
 | `ar1..ar2.py` | Las 2 figuras de arquitectura: vista de componentes (DIA-01) y los dos canales de comunicación (REST y eventos). |
 | `htmlkit.py` | `rid()`, `table()`, `uml()` (figura + leyenda). |
-| `page.py` | Plantilla de página: lee el `<style>` de `docs/index.html`, añade `EXTRA_CSS`, arma masthead/hero/rail/quick/footer y el JS de scroll-spy. **Ruta `DOC` hardcodeada** al proyecto. |
+| `page.py` | Plantilla de página: lee el `<style>` de `docs/index.html`, añade `EXTRA_CSS`, arma masthead/hero/rail/quick/footer y el JS de scroll-spy. Acepta `extra_css` (solo el plan lo usa) y `brand` (el texto que sigue a «Líder Técnico Java» en la marca: «Análisis y diseño» por defecto, «Ejecución» en el plan). **Ruta `DOC` hardcodeada** al proyecto. |
 | `build_casos.py` / `build_clases.py` / `build_secuencia.py` / `build_estados.py` / `build_datos.py` / `build_arquitectura.py` | Textos de las secciones + tablas + llamadas a los `build()`. |
-| `check.py` | Verificación estructural de las siete páginas. |
+| `plan_data.py` | **Datos del plan**: `BLOQUES` (5), `FASES` (17, cada una con objetivo, `deps`, `reqs`, `spec`, `puerta` y `tareas`), `BITACORA`, `TRAZ` (52 requisitos) y `RECORTES`. Los estados son `HECHO` / `CURSO` / `PEND`. |
+| `build_plan.py` | **Generador del plan**: `build_html()` y `build_md()` sobre `plan_data.py`; `PLAN_CSS` (barras, chips, cajas de fase, `td:first-child` sin salto); convierte el marcado mínimo de los datos a Markdown con `md()`. Calcula porcentajes, estado por fase y el grafo inverso (`desbloquea`). |
+| `check.py` | Verificación estructural de las ocho páginas. |
 | `t_svg.py` / `t_sd.py` / `t_st.py` / `t_er.py` / `t_ar.py` | Render aislado de un diagrama para revisarlo con Chrome. |
 
 ### Convenciones de los diagramas SVG
@@ -164,13 +173,14 @@ La especificación `docs/especificacion-implementacion.md` **no se genera**: se 
 
 ## 6. Verificación hecha y cómo repetirla
 
-- `check.py`: 0 anclas rotas, 5 SVG en casos de uso, 6 en clases, 4 en secuencia, 3 en estados, 3 en modelo de datos, 2 en arquitectura, 27 filas de catálogo, 0 `mojibake`. El único aviso (`Prueba%20t...pdf` inexistente) es **falso positivo**: la ruta va URL-encoded; `urllib.parse.unquote` confirma que el PDF existe. `check.py` no analiza el `.md` de la especificación.
+- `check.py`: 0 anclas rotas, 5 SVG en casos de uso, 6 en clases, 4 en secuencia, 3 en estados, 3 en modelo de datos, 2 en arquitectura, 0 en el plan, 27 filas de catálogo, 0 `mojibake`. El único aviso (`Prueba%20t...pdf` inexistente) es **falso positivo**: la ruta va URL-encoded; `urllib.parse.unquote` confirma que el PDF existe. `check.py` no analiza los `.md`.
 - `diagrama-de-secuencia.html` revisada con capturas: 4 SVG sin `WARNINGS`, página completa a 1440 px (`sec_full3.png`, alto real ≈ 9.950 px) y cada diagrama aislado a tamaño real (`shot_sd1..4.png`).
 - `diagrama-de-estados.html` revisada con capturas: 3 SVG sin `WARNINGS`, diagramas aislados a tamaño real (`shot_st1_a.png`, `shot_st2_a.png`, `shot_st3_a.png`) y página completa a 1440 px (`est_full2.png`, alto real ≈ 7.100 px; barra de pie en 6.972–7.015 px; franjas `est_p_0..7.png`, `est_tail1.png`). Tarjeta 4 de `#uml` y masthead del index comprobados en `idx_est_uml2.png` e `idx_est_top.png`.
 - `modelo-de-datos.html` revisada con capturas: 3 SVG sin `WARNINGS`, figuras aisladas a tamaño real (`shot2_er1..3.png`; el enlace de la figura 3 ampliado en `er3_zoom.png`) y página completa a 1440 px (`dat_full2.png`, 1440 × 12.000; el contenido termina en ≈ 9.320 px con la barra de pie; franjas `dat_p_0..8.png`, cola `dat_tail1.png`). Índice comprobado en `idx_dat_top.png` (masthead con «Modelo de datos»), `idx_dat_uml2.png` (tarjeta 5 de `#uml`) e `idx_dat_bot.png` (footer); cabecera de estados con el enlace nuevo en `est_dat_top.png`.
 - `arquitectura.html` revisada con capturas: 2 SVG sin `WARNINGS`, figuras aisladas a tamaño real (`shot_ar1c.png`, `shot_ar2.png`) y página completa a 1440 px (`arq_full2.png`, 1440 × 7.600; el contenido termina en ≈ 7.030 px con la barra de pie; franjas `arq_p_0..6.png`, cola `arq_tail.png`). Índice comprobado en `idx_arq_top.png` (el masthead pasó a dos filas al añadir la octava píldora; se añadió `.masthead .links .back { padding:.35rem .55rem; font-size:.74rem }` a `index.html` y quedó en una fila en `idx_arq_top2.png`) y `idx_arq_uml.png` (tarjeta 6 de `#uml`).
 - `modelo-de-datos.html` con la corrección de la instantánea: `er2` regenerada y revisada a tamaño real (`shot3_er2.png`): las cinco `producto_*` salen con `NULL` y el compartimento lista `ck_solicitud_instantanea` y `ck_solicitud_sin_producto`.
 - `especificacion-implementacion.md`: 1.200 líneas, ≈ 80 KB; se comprobó en línea (200, `text/plain`) que contiene el DDL, el `on conflict (evento_id) do nothing` y los nombres de las restricciones. Las referencias cruzadas internas se revisaron con una búsqueda de `sección N` (se corrigió una «8.4» que era «8.3»).
+- `plan-implementacion.html` y `plan-implementacion.md`: revisados con capturas a 1440 px (página completa en `plan_full3.png`, alto real ≈ 16.600 px con la barra de pie; franjas `planr_0..14.png`), a 500 px (`plan_m500.png`: la barra rápida muestra los 12 accesos y las tablas hacen scroll horizontal) y en el índice (`idx_plan_top.png`: el masthead aguanta las nueve píldoras en una fila). Se comprobaron por script (`mdcheck_plan.py`): 81 tareas en `plan_data.py`, 81 filas en el `.md` y 81 en el HTML, en el mismo orden; 17 fases en los dos; 0 restos de marcado HTML en el `.md`; 0 vallas de código; estados 1 hecho y 80 pendientes. `check.py` incluye la octava página: 0 anclas rotas y 0 `mojibake`. En línea: 200 y contiene «Tablero de avance» y `F16-T5`.
 - Capturas con Chrome headless (ruta fija): `C:\Program Files\Google\Chrome\Application\chrome.exe --headless=new --disable-gpu --hide-scrollbars --user-data-dir=<perfil> --screenshot=<ruta absoluta> --window-size=1440,9000 "file:///E:/.../docs/xxx.html"`. Luego recortar con PIL por franjas para revisar.
 - **Ojo**: Chrome headless en esta máquina no baja de ~500 px de ancho de layout; a 390 px se ve cortado incluso el `index.html` original. No es un bug de las páginas. La vista móvil se valida a 500 px.
 - Capturas de referencia (temporales, en `C:\Users\user\AppData\Local\Temp\umlbuild\`): `p1_s*.png`, `p2_s*.png`, `idx_bottom3.png`, `m500.png`.
@@ -196,6 +206,10 @@ La especificación `docs/especificacion-implementacion.md` **no se genera**: se 
 15. En `arkit.box` los rellenos degradados son `url(#<uid>-gent)` y `url(#<uid>-gsvc)`: si no se pasa `uid=uid` a cada caja, el SVG pide `url(#ar-gent)` y el `defs` define `ar1-gent`; el resultado es una cabecera blanca con el título blanco invisible, sin ningún `WARNING`. Al añadir una figura, pasar el `uid` a todas las cajas y mirar la captura.
 16. Coherencia entre páginas: antes de escribir la especificación se cruzó la secuencia 2 («con cualquier motivo la solicitud se guarda RECHAZADA») con el modelo de datos (instantánea NOT NULL) y apareció el hueco de `PRODUCTO_NO_EXISTE`. El modelo se corrigió (seis columnas nullables con dos CHECK). Cuando se añada un flujo, repetir ese cruce: cada motivo de rechazo debe tener una representación posible en la tabla.
 17. En PostgreSQL un `INSERT` que viola la clave primaria **aborta la transacción**: la idempotencia por PK no se implementa capturando la excepción sino con `insert … on conflict (evento_id) do nothing`, que devuelve 0 filas. Y un `UPDATE` masivo sobre JPA debe incrementar `version` a mano (`s.version = s.version + 1`) o el bloqueo optimista no ve el cambio. Las dos cosas están en la especificación (§7.3 y §8.3).
+18. `page.page()` tenía el CSS añadido y la marca («Análisis y diseño») fijos. Para el plan se le añadieron dos parámetros opcionales, `extra_css` y `brand`: los seis builders de diagramas no cambian y las otras páginas no engordan con el CSS del plan (barras, chips, cajas de fase). Si se añade otra página con estilo propio, se pasa por `extra_css`.
+19. Coherencia de nombres entre plan y especificación: el plan escribía `DatoInvalidoException` y la especificación dice `DatosInvalidosException`. Se corrigió el plan y, además, se añadieron a la §3.2 de la especificación las subclases de `ErrorDeNegocio` que el plan nombra y el `.md` no traía (`CodigoDuplicadoException`, `VersionDesactualizadaException`, `ProductoNoEncontradoException`, `SolicitudNoEncontradaException`, `SolicitudPendienteDuplicadaException`). Antes de dar por bueno un nombre nuevo, buscarlo en el `.md` con `grep`.
+20. El `.md` del plan se genera desde los mismos textos HTML: `md()` tiene que desescapar `&lt;`, `&gt;` y `&amp;` y convertir `<code>` a backticks. Si se añade otra etiqueta a los datos, hay que ampliar `md()` o el `.md` saldrá con basura. `mdcheck_plan.py` cuenta los restos de etiquetas y las filas de los dos formatos.
+21. En las tablas del plan, la primera columna (ID de tarea, fecha, código) lleva `white-space:nowrap` en `PLAN_CSS`; sin eso «F0-T1» y «2026-12-28» se parten en dos líneas y la tabla se estira.
 
 ---
 
@@ -219,7 +233,9 @@ Página **`docs/arquitectura.html`** (DIA-01) creada con `arkit.py` + `ar1..ar2.
 
 **Los tres diagramas que exige el PDF están hechos** (DIA-01 arquitectura, DIA-02 modelo de datos, DIA-03 secuencia). No queda ninguno pendiente de la lista original.
 
-**Para la entrega real (no pedido aún):** el código Java/Angular, el README del repo con los 8 puntos, la colección Postman, el `docker-compose.yml` y el pipeline. La especificación es el plano para construirlos; nada de eso se ha creado: el trabajo hasta ahora es documental.
+**Plan de implementación (`ff6b908`)**: `docs/plan-implementacion.html` y `docs/plan-implementacion.md`, generados por `build_plan.py` desde `plan_data.py`. 17 fases (F0…F16) en 5 bloques y 81 tareas, cada una con entregable, criterio de hecho, requisitos y estado; por fase, objetivo, dependencias, requisitos que cierra y puerta de salida. Secciones `#tablero` (4 indicadores, barra global y tabla por fase con barra y estado calculado), `#como-usar` (el procedimiento de registro y los tres estados), `#fases`, `#orden` (camino crítico en 5 pasos y grafo inverso «desbloquea»), `#trazabilidad` (52 requisitos: RT, PA, PRD, SOL, COM, RN, ENT, DIA, VER, PC-01 y PC-04), `#bitacora` (una fila, la publicación) y `#recortes` (tres niveles si el reloj aprieta). Al publicarlo se pasó F0-T1 a `HECHO`: el tablero queda en 1/81 (1 %). Enlazado desde `index.html` (píldora «Plan» del masthead, grupo «Ejecución» del rail, tarjeta 7 de `#uml`, footer), `index.md` (bloque «Plan de implementación»), los pies de las seis páginas de análisis y la §0.1 de la especificación. En la misma pasada, la §3.2 de la especificación recibió la lista de subclases de `ErrorDeNegocio` (10, una por código) que el plan ya nombraba.
+
+**Para la entrega real (no pedido aún):** el código Java/Angular, el README del repo con los 8 puntos, la colección Postman, el `docker-compose.yml` y el pipeline. La especificación es el plano y el plan es el orden: F0 (esqueleto) es lo primero que se tocaría. Nada de eso se ha creado: el trabajo hasta ahora es documental.
 
 ---
 
@@ -228,4 +244,5 @@ Página **`docs/arquitectura.html`** (DIA-01) creada con `arkit.py` + `ar1..ar2.
 1. Leer este README y abrir `docs/index.html` para ver el estado visual.
 2. Para tocar un diagrama: editar `AI CONTEXT/uml-build/uc_d*.py`, `cd*.py`, `sd*.py`, `st*.py`, `er*.py` o `ar*.py` (coordenadas y textos están en los `build()`), regenerar con `build_casos.py` / `build_clases.py` / `build_secuencia.py` / `build_estados.py` / `build_datos.py` / `build_arquitectura.py`, y revisar que `WARNINGS` salga vacío y que `check.py` siga sin problemas.
 3. Si el cambio toca un nombre, una regla o un contrato, actualizar también `docs/especificacion-implementacion.md` en la sección que corresponda (y su §16 si cambia una diferencia declarada): el `.md` no se genera.
-4. Si el cambio es de estilo del index (no debería), reejecutar los seis builds: el `<style>` se copia en cada generación.
+4. Para registrar avance en el plan: editar `plan_data.py` (estado de la tarea y fila nueva en `BITACORA`) y ejecutar `python build_plan.py`; después `python check.py`.
+5. Si el cambio es de estilo del index (no debería), reejecutar los seis builds: el `<style>` se copia en cada generación.
