@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba técnica: Líder Técnico Java</title>
+<style>
+  /* Sistema visual tomado de technovasoftware.website/articulos/nexsys-de-colombia/ */
+  :root { --navy:#071a35; --blue:#0f4c8a; --cyan:#22d3ee; --ink:#12223a; --muted:#53647a; --line:#d9e3ef; --bg:#eff5fb; --green:#047857; }
+
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; font-size:17px; }
+  body { margin:0; min-height:100vh; color:var(--ink); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:.94rem; line-height:1.55;
+    background:radial-gradient(circle at 96% 4%,rgba(34,211,238,.12),transparent 22rem),linear-gradient(180deg,#f7faff 0%,var(--bg) 100%); }
+  a { color:inherit; }
+
+  .page { width:min(1680px,calc(100% - 2.5rem)); margin:0 auto; padding:.25rem 0 1rem; }
+
+  .masthead { display:flex; justify-content:space-between; align-items:center; gap:.6rem; margin-bottom:.35rem; }
+  .brand { display:inline-flex; align-items:center; gap:.5rem; color:var(--blue); font-weight:800; text-decoration:none; }
+  .brand span { font-size:.88rem; }
+  .back { display:inline-flex; align-items:center; gap:.5rem; min-height:2rem; border:1px solid var(--line); border-radius:999px; background:#fff; padding:.35rem .7rem; color:var(--ink); font-size:.78rem; font-weight:800; text-decoration:none; }
+  .back:hover { border-color:var(--blue); color:var(--blue); }
+  .links { display:inline-flex; flex-wrap:wrap; gap:.4rem; }
+
+  .hero { overflow:hidden; border-radius:16px; padding:clamp(.8rem,1.7vw,1.3rem); color:#f8fafc;
+    background:radial-gradient(circle at 88% 12%,rgba(34,211,238,.28),transparent 22%),radial-gradient(circle at 8% 95%,rgba(20,184,166,.22),transparent 28%),linear-gradient(135deg,#06152d,#0b3d70 63%,#0f766e);
+    box-shadow:0 12px 28px rgba(15,23,42,.18); }
+  .eyebrow { margin:0; color:#a5f3fc; font-size:.7rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+  h1 { max-width:40ch; margin:.3rem 0 0; font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.5rem,3vw,2.45rem); font-weight:700; line-height:1.04; letter-spacing:-.035em; }
+  .lead { max-width:105ch; margin:.55rem 0 0; color:#e2e8f0; font-size:.95rem; line-height:1.55; }
+  .notice { max-width:120ch; margin:.6rem 0 0; border-left:3px solid #a5f3fc; padding-left:.6rem; color:#dbeafe; font-size:.8rem; line-height:1.45; }
+  .badge { display:inline-flex; align-items:center; gap:.35rem; margin-top:.5rem; margin-right:.35rem; border:1px solid rgba(165,243,252,.5); border-radius:999px; padding:.22rem .55rem; color:#a5f3fc; font-size:.66rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; }
+
+  .doc-shell { display:grid; grid-template-columns:15.5rem minmax(0,1fr); gap:.9rem; margin-top:.35rem; }
+  .doc-rail { background:none; box-shadow:none; padding:0; }
+  .doc-rail__inner { position:sticky; top:.6rem; max-height:calc(100vh - 1.2rem); overflow:auto; border-radius:14px;
+    background:linear-gradient(180deg,#06152d,#0b2a4a); box-shadow:0 10px 26px rgba(7,26,53,.22); padding:.75rem .6rem .6rem; scrollbar-width:thin; }
+  .doc-rail__title { margin:0 0 .35rem; padding-left:.45rem; color:#a5f3fc; font-family:Georgia,"Times New Roman",serif; font-size:.9rem; letter-spacing:.02em; }
+  .doc-rail__nav { display:grid; gap:.08rem; }
+  .doc-rail__nav a { display:block; border-left:2px solid transparent; border-radius:7px; padding:.3rem .5rem; color:#c7d6e6; font-size:.77rem; font-weight:600; line-height:1.25; text-decoration:none; transition:background .15s ease,color .15s ease,border-color .15s ease; }
+  .doc-rail__nav a:hover { background:rgba(255,255,255,.07); color:#fff; }
+  .doc-rail__nav a.is-active { border-left-color:#22d3ee; background:rgba(34,211,238,.15); color:#fff; }
+  .doc-rail__group { display:block; margin:.55rem 0 .15rem; padding-left:.52rem; color:#7dd3fc; font-size:.58rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
+  .doc-rail__foot { margin-top:.6rem; border-top:1px solid rgba(165,243,252,.2); padding:.5rem .45rem 0; color:#9fb4cc; font-size:.68rem; line-height:1.4; }
+  .doc-main { min-width:0; }
+
+  .quick { display:none; flex-wrap:wrap; gap:.3rem; margin:.45rem 0 0; padding:.35rem; border:1px solid rgba(15,76,138,.12); border-radius:10px; background:rgba(255,255,255,.85); }
+  .quick a { border:1px solid var(--line); border-radius:999px; background:#fff; padding:.28rem .55rem; color:var(--blue); font-size:.75rem; font-weight:800; text-decoration:none; }
+
+  section { margin-top:.4rem; scroll-margin-top:.5rem; border:1px solid rgba(15,76,138,.12); border-radius:12px; background:rgba(255,255,255,.9); padding:clamp(.6rem,1.2vw,.95rem); box-shadow:0 5px 14px rgba(15,23,42,.05); }
+  .doc-main > section { border-top:3px solid var(--blue); }
+  .doc-main > section:target { border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.14); }
+
+  h2 { margin:0; font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.02rem,1.8vw,1.45rem); font-weight:700; line-height:1.14; letter-spacing:-.02em; }
+  h2.sub { font-size:clamp(.95rem,1.5vw,1.18rem); }
+  h3 { margin:1.15rem 0 0; font-size:.94rem; line-height:1.24; }
+  section > h3:first-of-type { margin-top:.95rem; }
+  h4 { margin:.55rem 0 0; font-size:.76rem; color:var(--blue); letter-spacing:.04em; text-transform:uppercase; }
+
+  p, li { line-height:1.52; font-size:.89rem; }
+  section p { margin:.5rem 0 0; }
+  section ul, section ol { margin:.5rem 0 0; padding-left:1.15rem; }
+  section li { margin:.22rem 0 0; }
+  .intro { max-width:120ch; color:var(--muted); }
+
+  .rid { display:inline-block; margin-right:.35rem; border:1px solid #d5e6f2; border-radius:999px; background:#eef6fb; color:var(--blue); font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:.66rem; font-weight:700; letter-spacing:.02em; line-height:1.55; padding:0 .38rem; vertical-align:.04em; white-space:nowrap; }
+  h3 .rid, .ask h3 .rid { font-size:.62rem; }
+  .note .rid { margin-right:.3rem; }
+  code { font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:.8em; background:#eef6fb; border:1px solid #d5e6f2; color:var(--blue); border-radius:6px; padding:.08rem .38rem; white-space:nowrap; }
+
+  .asks { display:grid; gap:.45rem; margin-top:.65rem; }
+  .ask { display:grid; grid-template-columns:2rem minmax(0,1fr); gap:.6rem; border:1px solid var(--line); border-radius:11px; background:#fff; padding:.55rem .65rem; }
+  .ask__n { display:grid; place-items:center; width:2rem; height:2rem; border-radius:50%; background:linear-gradient(135deg,#0b3d70,#0f766e); color:#a5f3fc; font-size:.82rem; font-weight:800; font-variant-numeric:tabular-nums; }
+  .ask h3 { margin:0; font-size:.9rem; }
+  .ask p { margin:.22rem 0 0; color:var(--muted); font-size:.84rem; }
+  .ask .ask__t { margin:0; color:var(--ink); font-size:.87rem; line-height:1.5; }
+  .ask b, .ask strong { color:var(--ink); }
+
+  .note { margin:.55rem 0 0; border-left:3px solid #f59e0b; border-radius:0 8px 8px 0; background:#fffbeb; padding:.5rem .65rem; color:#78350f; font-size:.82rem; line-height:1.45; }
+  .note strong { color:#78350f; }
+
+  .lit { margin:.55rem 0 0; border-left:3px solid var(--cyan); border-radius:0 10px 10px 0; background:#f8fbff; padding:.1rem .85rem .55rem; }
+  .lit ul { margin:.5rem 0 0; padding-left:1.1rem; }
+  .lit li { color:var(--ink); font-size:.88rem; }
+  .lit li { margin:.28rem 0 0; }
+  .lit li:first-child { margin-top:.45rem; }
+  .lit li:last-child { margin-bottom:.35rem; }
+
+  .checks { list-style:none; display:grid; gap:.4rem; margin:.6rem 0 0; padding:0; }
+  .checks li { display:grid; grid-template-columns:1.15rem minmax(0,1fr); gap:.55rem; align-items:start; margin:0; border:1px solid var(--line); border-radius:9px; background:#fff; padding:.5rem .65rem; }
+  .checks .box { width:1.05rem; height:1.05rem; margin-top:.16rem; border:1.5px solid #9fb6d0; border-radius:5px; background:#f8fbff; }
+  .checks .txt { color:var(--ink); font-size:.86rem; line-height:1.45; }
+
+  .footer { margin-top:.45rem; border-radius:10px; background:var(--navy); padding:.7rem; color:#dbeafe; text-align:center; font-size:.82rem; }
+  .footer p { margin:0; font-size:.82rem; line-height:1.45; }
+  .footer a { color:#a5f3fc; font-weight:800; text-decoration:none; }
+
+  @media (min-width:981px) { .quick { display:none; } }
+  @media (max-width:980px) {
+    .doc-shell { grid-template-columns:minmax(0,1fr); }
+    .doc-rail { display:none; }
+    .quick { display:flex; }
+  }
+  @media (max-width:620px) {
+    html { font-size:16px; }
+    .page { width:calc(100% - .8rem); }
+    .masthead { flex-direction:column; align-items:stretch; }
+    .back { justify-content:center; }
+    .ask { grid-template-columns:1fr; }
+    .ask__n { width:1.7rem; height:1.7rem; font-size:.75rem; }
+    .lit { padding:.1rem .6rem .5rem; }
+    code { white-space:normal; }
+  }
+  @media print {
+    body { background:#fff; }
+    .masthead, .quick, .doc-rail, .checks .box { display:none; }
+    .doc-shell { display:block; }
+    .hero { box-shadow:none; }
+    section { break-inside:avoid; box-shadow:none; }
+    .page { width:100%; padding:0; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="masthead">
+    <span class="brand"><span>Prueba técnica · Líder Técnico Java</span></span>
+    <span class="links">
+      <a class="back" href="Prueba%20t%C3%A9cnica%20L%C3%ADder%20T%C3%A9cnico%20Java.pdf">Ver el PDF original</a>
+      <a class="back" href="index.md">Versión .md</a>
+      <a class="back" href="casos-de-uso.html">Casos de uso</a>
+      <a class="back" href="diagrama-de-clases.html">Diagrama de clases</a>
+    </span>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">Prueba técnica · Líder Técnico Java</p>
+    <h1>Prueba técnica: Líder Técnico Java</h1>
+    <p class="lead">Gracias por continuar en nuestro proceso. Esta prueba consiste en construir dos microservicios en Java con Spring Boot que se comunican entre sí, y entregarlos en un repositorio Git que nuestro equipo pueda instalar siguiendo tu README.</p>
+    <p class="notice">Plazo: 48 horas desde que recibes este documento. Fecha y hora límite: <strong>[completar antes de enviar]</strong>.</p>
+    <span class="badge">Dec 16, 2026</span><span class="badge">Martin</span>
+  </section>
+
+  <div class="doc-shell">
+    <aside class="doc-rail" aria-label="Índice del documento">
+      <div class="doc-rail__inner">
+        <p class="doc-rail__title">Contenido</p>
+        <nav class="doc-rail__nav">
+          <span class="doc-rail__group">El encargo</span>
+          <a href="#plazo">Plazo y condiciones</a>
+          <a href="#contexto">Contexto y qué debes construir</a>
+          <a href="#productos">Microservicio de productos</a>
+          <a href="#solicitudes">Microservicio de solicitudes</a>
+          <span class="doc-rail__group">Integración</span>
+          <a href="#comunicacion">Comunicación entre microservicios</a>
+          <a href="#reglas">Reglas de negocio</a>
+          <span class="doc-rail__group">Requisitos</span>
+          <a href="#requisitos">Requisitos técnicos obligatorios</a>
+          <a href="#adicionales">Puntos adicionales (opcionales)</a>
+          <span class="doc-rail__group">Entrega</span>
+          <a href="#entrega">Entrega</a>
+          <a href="#verificacion">Lista de verificación</a>
+          <a href="#sigue">Qué sigue</a>
+          <span class="doc-rail__group">Análisis y diseño · UML</span>
+          <a href="#uml">Análisis y diseño</a>
+          <a href="casos-de-uso.html">Casos de uso</a>
+          <a href="diagrama-de-clases.html">Diagrama de clases</a>
+        </nav>
+        <p class="doc-rail__foot">Dec 16, 2026<br>5 páginas · PDF original<br>Cada requisito lleva un ID único</p>
+      </div>
+    </aside>
+
+    <div class="doc-main">
+
+      <nav class="quick" aria-label="Índice del documento">
+        <a href="#plazo">Plazo</a>
+        <a href="#contexto">Contexto</a>
+        <a href="#productos">Productos</a>
+        <a href="#solicitudes">Solicitudes</a>
+        <a href="#comunicacion">Comunicación</a>
+        <a href="#reglas">Reglas</a>
+        <a href="#requisitos">Requisitos</a>
+        <a href="#adicionales">Adicionales</a>
+        <a href="#entrega">Entrega</a>
+        <a href="#verificacion">Verificación</a>
+        <a href="#sigue">Qué sigue</a>
+        <a href="#uml">Análisis UML</a>
+      </nav>
+
+      <section id="plazo">
+        <h2>Plazo y condiciones</h2>
+        <ul>
+          <li><span class="rid">PC-01</span> <strong>Plazo:</strong> 48 horas desde que recibes este documento. Fecha y hora límite: <strong>[completar antes de enviar]</strong>.</li>
+          <li><span class="rid">PC-02</span> <strong>Esfuerzo esperado:</strong> entre 8 y 10 horas de trabajo. No es necesario hacer todos los puntos adicionales.</li>
+          <li><span class="rid">PC-03</span> <strong>Herramientas:</strong> puedes usar las que uses en tu día a día, incluida la inteligencia artificial. En la siguiente entrevista explicarás tu solución y harás un cambio en vivo sobre tu código, así que debes entender todo lo que entregues.</li>
+          <li><span class="rid">PC-04</span> <strong>Dudas:</strong> si algo no está claro, toma un supuesto razonable y anótalo en el README. También puedes escribir a <strong>[correo de contacto]</strong>.</li>
+        </ul>
+      </section>
+
+      <section id="contexto">
+        <h2>Contexto y qué debes construir</h2>
+        <p>El banco necesita digitalizar su catálogo de productos financieros: cuentas de ahorros, cuentas corrientes, CDT, tarjetas de crédito y créditos de consumo. Las áreas comerciales registran los productos, los clientes solicitan abrirlos desde la app y un asesor aprueba cada solicitud.</p>
+        <p>Debes construir dos microservicios en Java 17 o superior con Spring Boot 3, cada uno con su propia base de datos.</p>
+      </section>
+
+      <section id="productos">
+        <h2 class="sub">Microservicio de productos</h2>
+        <p>Es el dueño del catálogo. Debe permitir:</p>
+        <div class="asks">
+          <div class="ask"><div class="ask__n">1</div><div><p class="ask__t"><span class="rid">PRD-01</span> Registrar un producto con: código único, nombre, tipo (de la lista anterior), descripción, tasa de interés anual (%), monto mínimo de apertura, moneda (COP o USD), estado (activo o inactivo) y fechas de creación y actualización.</p></div></div>
+          <div class="ask"><div class="ask__n">2</div><div><p class="ask__t"><span class="rid">PRD-02</span> Consultar un producto por su código.</p></div></div>
+          <div class="ask"><div class="ask__n">3</div><div><p class="ask__t"><span class="rid">PRD-03</span> Listar productos con paginación y filtros por tipo, estado y rango de tasa.</p></div></div>
+          <div class="ask"><div class="ask__n">4</div><div><p class="ask__t"><span class="rid">PRD-04</span> Actualizar un producto.</p></div></div>
+          <div class="ask"><div class="ask__n">5</div><div><p class="ask__t"><span class="rid">PRD-05</span> Desactivar un producto. No se borra: queda inactivo y deja de aparecer para la app de clientes.</p></div></div>
+        </div>
+      </section>
+
+      <section id="solicitudes">
+        <h2 class="sub">Microservicio de solicitudes</h2>
+        <p>Recibe las solicitudes de apertura de los clientes. Debe permitir:</p>
+        <div class="asks">
+          <div class="ask"><div class="ask__n">1</div><div><p class="ask__t"><span class="rid">SOL-01</span> Crear una solicitud con: número de documento del cliente, código del producto, monto inicial y moneda. Si pasa las validaciones queda “pendiente”; si no, queda “rechazada” con el motivo.</p></div></div>
+          <div class="ask"><div class="ask__n">2</div><div><p class="ask__t"><span class="rid">SOL-02</span> Aprobar una solicitud pendiente (la acción del asesor).</p></div></div>
+          <div class="ask"><div class="ask__n">3</div><div><p class="ask__t"><span class="rid">SOL-03</span> Consultar una solicitud por su identificador y listar las solicitudes de un cliente.</p></div></div>
+        </div>
+      </section>
+
+      <section id="comunicacion">
+        <h2>Comunicación entre microservicios</h2>
+        <p>Esta es la parte central de la prueba. Los microservicios deben comunicarse de dos formas:</p>
+        <div class="asks">
+          <div class="ask"><div class="ask__n">1</div><div>
+            <h3><span class="rid">COM-01</span>Comunicación directa (REST), obligatoria.</h3>
+            <p>Al crear una solicitud, el microservicio de solicitudes consulta al de productos para validar que el producto exista, que esté activo, que la moneda coincida y que el monto inicial cubra el monto mínimo.</p>
+          </div></div>
+          <div class="ask"><div class="ask__n">2</div><div>
+            <h3><span class="rid">COM-02</span>Comunicación por eventos (Kafka o RabbitMQ), obligatoria.</h3>
+            <p>Cuando se desactiva un producto, el microservicio de productos publica un evento. El de solicitudes lo recibe y pasa a “rechazada” toda solicitud pendiente de ese producto, con el motivo “producto desactivado”.</p>
+          </div></div>
+        </div>
+        <div class="note"><span class="rid">COM-03</span> Si el microservicio de productos no responde, una solicitud no puede aprobarse por error ni perderse en silencio: el cliente debe recibir una respuesta clara para intentar más tarde.</div>
+      </section>
+
+      <section id="reglas">
+        <h2>Reglas de negocio</h2>
+        <div class="lit">
+          <ul>
+            <li><span class="rid">RN-01</span> El código del producto es único y no se puede modificar.</li>
+            <li><span class="rid">RN-02</span> La tasa debe estar entre 0 % y 100 %, y el monto mínimo no puede ser negativo.</li>
+            <li><span class="rid">RN-03</span> Los productos en USD solo pueden ser cuentas de ahorros o CDT.</li>
+            <li><span class="rid">RN-04</span> Un producto inactivo no se puede actualizar hasta que se reactive.</li>
+            <li><span class="rid">RN-05</span> Un cliente no puede tener dos solicitudes pendientes del mismo producto.</li>
+            <li><span class="rid">RN-06</span> La consulta de un producto por código se usa mucho y debe responder rápido.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="requisitos">
+        <h2>Requisitos técnicos obligatorios</h2>
+        <ul>
+          <li><span class="rid">RT-01</span> Java 17 o superior y Spring Boot 3 (Spring MVC, Spring Data JPA y validaciones) en ambos microservicios.</li>
+          <li><span class="rid">RT-02</span> Una base de datos por microservicio (pueden ser dos esquemas del mismo PostgreSQL, MySQL u Oracle), con scripts versionados en Flyway o Liquibase.</li>
+          <li><span class="rid">RT-03</span> Comunicación REST entre microservicios (RestClient, WebClient u OpenFeign) y por eventos con Kafka o RabbitMQ.</li>
+          <li><span class="rid">RT-04</span> Pruebas automáticas con JUnit 5 y Mockito en ambos microservicios, incluida una que simule la respuesta del otro microservicio.</li>
+          <li><span class="rid">RT-05</span> Maven o Gradle.</li>
+          <li><span class="rid">RT-06</span> Docker: <code>docker compose up</code> debe levantar los dos microservicios, sus bases de datos y el broker de mensajería.</li>
+          <li><span class="rid">RT-07</span> Manejo de errores con mensajes claros y los códigos HTTP correctos.</li>
+        </ul>
+      </section>
+
+      <section id="adicionales">
+        <h2>Puntos adicionales (opcionales)</h2>
+        <p>No son obligatorios, pero nos ayudan a conocer mejor tu nivel:</p>
+        <ul>
+          <li><span class="rid">PA-01</span> Arquitectura hexagonal o limpia, y patrones de diseño donde aporten valor.</li>
+          <li><span class="rid">PA-02</span> Caché en el microservicio de productos (Spring Cache con Caffeine o Redis), que se actualice cuando el producto cambia.</li>
+          <li><span class="rid">PA-03</span> Resiliencia en la llamada entre microservicios: tiempo máximo de espera, reintentos y circuit breaker (Resilience4j).</li>
+          <li><span class="rid">PA-04</span> Consumidor de eventos que no falle si recibe el mismo evento dos veces.</li>
+          <li><span class="rid">PA-05</span> API Gateway (Spring Cloud Gateway) como entrada única a los dos microservicios.</li>
+          <li><span class="rid">PA-06</span> Seguridad con Spring Security y JWT: solo un rol administrador gestiona productos y solo un asesor aprueba solicitudes.</li>
+          <li><span class="rid">PA-07</span> Un identificador de correlación que viaje entre los dos microservicios y aparezca en los logs.</li>
+          <li><span class="rid">PA-08</span> Documentación de la API con OpenAPI/Swagger.</li>
+          <li><span class="rid">PA-09</span> Pruebas de integración con Testcontainers y reporte de cobertura (JaCoCo).</li>
+          <li><span class="rid">PA-10</span> Pipeline de integración continua (GitHub Actions, GitLab CI o similar).</li>
+          <li><span class="rid">PA-11</span> Frontend en Angular con el catálogo y el formulario de solicitud.</li>
+        </ul>
+      </section>
+
+      <section id="entrega">
+        <h2>Entrega</h2>
+
+        <h3>1. Repositorio Git</h3>
+        <p>Sube tu solución a un repositorio en GitHub, GitLab o Bitbucket y envía el enlace a <strong>[correo de contacto]</strong> antes de la hora límite.</p>
+        <ul>
+          <li><span class="rid">ENT-01</span> Puede ser un solo repositorio con una carpeta por microservicio (y otra para el frontend, si lo haces) o un repositorio por microservicio.</li>
+          <li><span class="rid">ENT-02</span> Si el repositorio es privado, da acceso de lectura a <strong>[correo o usuario que indique el banco]</strong>.</li>
+          <li><span class="rid">ENT-03</span> Ve subiendo tu avance con commits frecuentes y mensajes claros. No subas todo en un único commit.</li>
+          <li><span class="rid">ENT-04</span> No subas contraseñas ni llaves reales. Usa variables de entorno e incluye un archivo de ejemplo (<code>.env.example</code>).</li>
+          <li><span class="rid">ENT-05</span> No subas carpetas generadas como <code>target</code>, <code>build</code> o <code>node_modules</code>; usa un <code>.gitignore</code>.</li>
+        </ul>
+
+        <h3>2. Instalación desde el repositorio</h3>
+        <p><span class="rid">ENT-06</span> Nuestro equipo clonará tu repositorio en un equipo limpio, que solo tiene Git y Docker, y lo instalará siguiendo únicamente tu README. Si no se puede levantar con esas instrucciones, la prueba no se podrá evaluar. Antes de entregar, te recomendamos clonarlo en otra carpeta y probar la instalación desde cero.</p>
+
+        <h3>3. README</h3>
+        <p>El archivo README.md, en la raíz del repositorio, debe incluir:</p>
+        <div class="asks">
+          <div class="ask"><div class="ask__n">1</div><div><p class="ask__t"><span class="rid">RD-01</span> Descripción de la solución y las principales decisiones técnicas, con su porqué (por ejemplo, por qué elegiste Kafka o RabbitMQ).</p></div></div>
+          <div class="ask"><div class="ask__n">2</div><div><p class="ask__t"><span class="rid">RD-02</span> Requisitos previos para instalarla (versiones de Docker, Java u otros, si aplican).</p></div></div>
+          <div class="ask"><div class="ask__n">3</div><div><p class="ask__t"><span class="rid">RD-03</span> Pasos de instalación, comando por comando: clonar, configurar variables de entorno y levantar con <code>docker compose up</code>.</p></div></div>
+          <div class="ask"><div class="ask__n">4</div><div><p class="ask__t"><span class="rid">RD-04</span> Direcciones y puertos de cada microservicio (y de Swagger o del frontend, si los hiciste), y usuarios de prueba si agregaste seguridad.</p></div></div>
+          <div class="ask"><div class="ask__n">5</div><div><p class="ask__t"><span class="rid">RD-05</span> Cómo correr las pruebas automáticas.</p></div></div>
+          <div class="ask"><div class="ask__n">6</div><div><p class="ask__t"><span class="rid">RD-06</span> Ejemplos de uso de la API: peticiones de ejemplo o una colección de Postman incluida en el repositorio.</p></div></div>
+          <div class="ask"><div class="ask__n">7</div><div><p class="ask__t"><span class="rid">RD-07</span> Cuáles puntos adicionales implementaste.</p></div></div>
+          <div class="ask"><div class="ask__n">8</div><div><p class="ask__t"><span class="rid">RD-08</span> Qué supuestos tomaste y qué mejorarías con más tiempo.</p></div></div>
+        </div>
+
+        <h3>4. Diagramas</h3>
+        <p>Incluye tres diagramas en el repositorio, como imagen, PDF o Mermaid dentro del README:</p>
+        <ul>
+          <li><span class="rid">DIA-01</span> <strong>Arquitectura:</strong> los dos microservicios, sus bases de datos, el broker de mensajería y cómo se comunican.</li>
+          <li><span class="rid">DIA-02</span> <strong>Modelo de datos:</strong> las tablas de cada microservicio y sus relaciones.</li>
+          <li><span class="rid">DIA-03</span> <strong>Secuencia:</strong> el flujo de creación de una solicitud, que pasa por los dos microservicios.</li>
+        </ul>
+      </section>
+
+      <section id="verificacion">
+        <h2>Lista de verificación antes de enviar</h2>
+        <ul class="checks">
+          <li><span class="box" aria-hidden="true"></span><span class="txt"><span class="rid">VER-01</span> El repositorio está en GitHub, GitLab o Bitbucket, y el banco tiene acceso.</span></li>
+          <li><span class="box" aria-hidden="true"></span><span class="txt"><span class="rid">VER-02</span> Cloné el repositorio desde cero y <code>docker compose up</code> levanta todo siguiendo el README.</span></li>
+          <li><span class="box" aria-hidden="true"></span><span class="txt"><span class="rid">VER-03</span> Las pruebas automáticas pasan.</span></li>
+          <li><span class="box" aria-hidden="true"></span><span class="txt"><span class="rid">VER-04</span> El README tiene los ocho puntos de la sección 3.</span></li>
+          <li><span class="box" aria-hidden="true"></span><span class="txt"><span class="rid">VER-05</span> Los tres diagramas están en el repositorio.</span></li>
+          <li><span class="box" aria-hidden="true"></span><span class="txt"><span class="rid">VER-06</span> No hay contraseñas ni llaves reales en el código.</span></li>
+        </ul>
+      </section>
+
+      <section id="sigue">
+        <h2>Qué sigue</h2>
+        <p>Revisaremos tu entrega en los días siguientes. Si avanzas, te invitaremos a una entrevista de unos 90 minutos: en la primera parte presentarás tu solución con tus diagramas, responderás preguntas sobre tus decisiones y harás un cambio pequeño en vivo; en la segunda conversaremos sobre tu experiencia liderando equipos.</p>
+        <p>Te daremos respuesta sobre el resultado en máximo 5 días hábiles después de la entrega. ¡Éxitos!</p>
+      </section>
+
+      <section id="uml">
+        <h2>Análisis y diseño en UML</h2>
+        <p class="intro">Esta sección no forma parte del PDF: es el análisis que se derivó de él. Los diagramas viven en archivos aparte, con el mismo formato y los mismos identificadores, para que puedas saltar de un requisito a su caso de uso o a su clase.</p>
+        <div class="asks">
+          <a class="ask" href="casos-de-uso.html" style="text-decoration:none">
+            <div class="ask__n">1</div>
+            <div>
+              <h3>Casos de uso</h3>
+              <p class="ask__t">Cinco diagramas con 27 casos: los 11 del negocio (UC-01 … UC-11), los 6 transversales y los 10 de detalle. Incluye actores, catálogo de casos y trazabilidad de cada requisito a su caso de uso. Empieza por aquí.</p>
+            </div>
+          </a>
+          <a class="ask" href="diagrama-de-clases.html" style="text-decoration:none">
+            <div class="ask__n">2</div>
+            <div>
+              <h3>Diagrama de clases</h3>
+              <p class="ask__t">Seis diagramas: dominio de productos y de solicitudes, arquitectura hexagonal de cada microservicio, componentes transversales (JWT, correlación, caché, resiliencia, idempotencia, gateway) y frontend Angular.</p>
+            </div>
+          </a>
+        </div>
+        <div class="note">Los códigos UC-nn son de este análisis; PRD, SOL, COM, RN, PA, VER y DIA siguen siendo los del documento original. Cada tabla de las páginas nuevas cita el requisito que corresponde.</div>
+      </section>
+
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Prueba técnica: Líder Técnico Java · Dec 16, 2026 · Martin. Documento original en <a href="Prueba%20t%C3%A9cnica%20L%C3%ADder%20T%C3%A9cnico%20Java.pdf">PDF</a> · <a href="index.md">Markdown</a>. Análisis UML: <a href="casos-de-uso.html">casos de uso</a> · <a href="diagrama-de-clases.html">diagrama de clases</a>.</p>
+  </footer>
+
+</main>
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.doc-rail__nav a[href^="#"]'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    var byId = {};
+    links.forEach(function (a) {
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el) byId[id] = a;
+    });
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var link = byId[e.target.id];
+        if (!link) return;
+        links.forEach(function (l) { l.classList.remove('is-active'); });
+        link.classList.add('is-active');
+      });
+    }, { rootMargin: '-8% 0px -72% 0px', threshold: 0 });
+    Object.keys(byId).forEach(function (id) { obs.observe(document.getElementById(id)); });
+  })();
+</script>
+</body>
+</html>
