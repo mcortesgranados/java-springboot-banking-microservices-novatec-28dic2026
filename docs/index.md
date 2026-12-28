@@ -149,3 +149,7 @@ Esta sección no forma parte del PDF: es el análisis que se derivó de él. Los
 - [Arquitectura](arquitectura.html)
 
 Para llevar el análisis a código está la [especificación para la implementación](especificacion-implementacion.md): contratos de la API, reglas, DDL, eventos, configuración y pruebas, con lo que las páginas no fijan marcado como decisión.
+
+## Plan de implementación
+
+El orden de trabajo está en el [plan de implementación por fases](plan-implementacion.html) —y su versión [Markdown](plan-implementacion.md)—: 17 fases y 81 tareas con su entregable, su criterio de hecho y su puerta de salida, más el tablero de avance y la bitácora. El avance se anota en un solo archivo y se regenera en los dos formatos.

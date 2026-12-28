@@ -28,6 +28,8 @@ Tres reglas de uso:
 | [modelo-de-datos.html](modelo-de-datos.html) | Tablas, columnas, tipos, índices y restricciones; RN-05 | 8 |
 | [arquitectura.html](arquitectura.html) | Componentes, canales, contenedores, puertos, propiedades | 1, 2, 9, 10, 14 |
 
+El orden de trabajo está en el [plan de implementación por fases](plan-implementacion.html) —y su versión [plan-implementacion.md](plan-implementacion.md)—: 17 fases y 81 tareas derivadas de estas secciones, con su entregable, su criterio de hecho y el registro de avance.
+
 ### 0.2 Léxico de identificadores
 
 | Prefijo | Significado | Dónde vive |
@@ -175,7 +177,7 @@ Todas las respuestas de error, en los dos servicios, son el mismo JSON:
 - `mensaje`: texto en español, claro, para mostrar al usuario final.
 - `correlationId`: el mismo valor del `X-Correlation-Id` de la petición; también va en la cabecera de la respuesta.
 - En los diagramas de secuencia el 409 se abrevia como `{codigo, mensaje}` y el 503 como `{mensaje, correlationId}`; el objeto real lleva siempre los tres campos (decisión).
-- Implementación: `ErrorRespuesta` (record) y `ManejadorErrores` con `@RestControllerAdvice` en cada servicio; las excepciones de dominio y de aplicación extienden de una base común `ErrorDeNegocio` con `codigo`, `mensaje` y `HttpStatus` (decisión de nombres).
+- Implementación: `ErrorRespuesta` (record) y `ManejadorErrores` con `@RestControllerAdvice` en cada servicio; las excepciones de dominio y de aplicación extienden de una base común `ErrorDeNegocio` con `codigo`, `mensaje` y `HttpStatus` (decisión de nombres). Las subclases son una por código, con el nombre del caso: `DatosInvalidosException` (400), `ProductoNoEncontradoException` y `SolicitudNoEncontradaException` (404), `CodigoDuplicadoException`, `ProductoInactivoException`, `VersionDesactualizadaException`, `SolicitudPendienteDuplicadaException` y `SolicitudNoPendienteException` (409) y `CatalogoNoDisponibleException` (503). El 401 y el 403 no son excepciones de negocio: los produce la cadena de seguridad.
 
 | HTTP | `codigo` | Cuándo | Mensaje de ejemplo |
 |---|---|---|---|

@@ -72,10 +72,11 @@ def _quick(rail):
     return '\n'.join(out)
 
 
-def page(slug, title, eyebrow, h1, lead, notices, badges, rail, sections, foot, rail_foot, extra_links=''):
+def page(slug, title, eyebrow, h1, lead, notices, badges, rail, sections, foot, rail_foot, extra_links='', extra_css='', brand='Análisis y diseño'):
     head_links = ['<a class="back" href="index.html">← Volver al índice</a>']
     if extra_links:
         head_links.append(extra_links)
+    css = EXTRA_CSS.strip() + ('\n' + extra_css.strip() if extra_css else '')
     return f"""<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -84,14 +85,14 @@ def page(slug, title, eyebrow, h1, lead, notices, badges, rail, sections, foot, 
 <title>{title}</title>
 <style>
 {base_style()}
-{EXTRA_CSS.strip()}
+{css}
 </style>
 </head>
 <body>
 <main class="page">
 
   <header class="masthead">
-    <span class="brand"><span>Prueba técnica · Líder Técnico Java · Análisis y diseño</span></span>
+    <span class="brand"><span>Prueba técnica · Líder Técnico Java · {brand}</span></span>
     <span class="links">
       {' '.join(head_links)}
     </span>

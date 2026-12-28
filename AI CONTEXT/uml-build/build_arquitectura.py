@@ -205,7 +205,7 @@ html = page.page(
     badges=['2 servicios', '2 bases PostgreSQL', 'Kafka · 1 topic', 'DIA-01 · RT-02 · RT-06'],
     rail=rail,
     sections=sections,
-    foot='Arquitectura · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="modelo-de-datos.html">Modelo de datos</a> · <a href="especificacion-implementacion.md">Especificación (.md)</a>.',
+    foot='Arquitectura · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="modelo-de-datos.html">Modelo de datos</a> · <a href="especificacion-implementacion.md">Especificación (.md)</a> · <a href="plan-implementacion.html">Plan de implementación</a>.',
     rail_foot='Análisis y diseño · Arquitectura<br>2 servicios · 2 bases · 1 broker<br>DIA-01 · RT-02 · PA-05',
     extra_links='<a class="back" href="modelo-de-datos.html">← Modelo de datos</a>',
 )
