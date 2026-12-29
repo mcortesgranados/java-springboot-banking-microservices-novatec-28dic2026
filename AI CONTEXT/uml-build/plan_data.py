@@ -54,7 +54,7 @@ FASES = [
            'el árbol coincide con el de la especificación (§2.1) y <code>git status</code> no ofrece <code>target/</code>, <code>node_modules/</code>, <code>.env</code> ni <code>dist/</code>', ['ENT-01', 'ENT-05'], HECHO),
          T('F0-T3', 'POM de cada módulo',
            '<code>pom.xml</code> de <code>ms-productos</code>, <code>ms-solicitudes</code> y <code>api-gateway</code> con las dependencias de §3.1 (Resilience4j en ms-solicitudes; Spring Cloud Gateway en el gateway)',
-           '<code>mvn -q -DskipTests package</code> produce un jar en los tres módulos y <code>mvn -q dependency:tree</code> resuelve sin conflictos', ['RT-01', 'RT-05'], PEND),
+           '<code>mvn -q -DskipTests package</code> produce un jar en los tres módulos y <code>mvn -q dependency:tree</code> resuelve sin conflictos', ['RT-01', 'RT-05'], HECHO),
          T('F0-T4', 'application.yml base de los tres módulos',
            'los tres <code>application.yml</code> con <code>server.port</code> (8080, 8081, 8082), datasource, flyway, kafka, jwt, actuator y springdoc, con los valores de §14.2',
            'cada módulo arranca con <code>mvn spring-boot:run</code> sin fallos de enlace de propiedades y escucha en su puerto', ['RT-01'], PEND),
@@ -438,6 +438,9 @@ BITACORA = [
     {'f': '2026-12-28', 'fase': 'F0',
      'a': 'Se crea el esqueleto del monorepo: carpetas api-gateway, ms-productos, ms-solicitudes, frontend, postman y docs/diagramas; en los tres módulos Java, el paquete base (com.banca.tecnica.gateway, productos y solicitudes), src/main/resources y src/test/java; en los dos servicios, resources/db/migration. El .gitignore cubre target/, build/, node_modules/, dist/, .angular/, .env, .idea/, *.iml, __pycache__ y *.pyc. F0-T2 pasa a hecho; el tablero queda en 2/81.',
      'e': 'commit a707357 · .gitignore · docs/diagramas/'},
+    {'f': '2026-12-28', 'fase': 'F0',
+     'a': 'Se crean los tres pom.xml: ms-productos y ms-solicitudes con spring-boot-starter-parent 3.5.16, java.version 17 y las dependencias de §3.1 (web, data-jpa, validation, security, oauth2-resource-server, actuator, cache, caffeine, spring-kafka, postgresql, flyway-core, flyway-database-postgresql, springdoc 2.8.13); ms-solicitudes añade resilience4j-spring-boot3 2.4.0; el gateway importa el BOM Spring Cloud 2025.0.3 y usa spring-cloud-starter-gateway 4.3.5, oauth2-resource-server, actuator y springdoc-openapi-starter-webflux-ui. mvn -q -DskipTests package produce un jar en los tres módulos y dependency:tree sale sin conflictos. F0-T3 pasa a hecho; el tablero queda en 3/81. La especificación §3.1 se actualizó a Spring Boot 3.5.16 y Spring Cloud 2025.0.3.',
+     'e': 'commit d0ada68 · ms-productos/pom.xml · ms-solicitudes/pom.xml · api-gateway/pom.xml'},
 ]
 
 

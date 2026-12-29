@@ -24,11 +24,13 @@ DETALLE = {
              'los paquetes base com.banca.tecnica.productos, com.banca.tecnica.solicitudes y com.banca.tecnica.gateway. '
              'El .gitignore deja fuera target/, build/, node_modules/, dist/, .env, .idea y *.iml. Git no versiona '
              'carpetas vacías: cada hoja lleva su primer archivo real o un .gitkeep hasta que lleguen los pom.xml de F0-T3.',
-    'F0-T3': 'Cada módulo es un proyecto Maven independiente con spring-boot-starter-parent 3.x: ms-productos y '
-             'ms-solicitudes usan web, data-jpa, validation, security, oauth2-resource-server, actuator, cache, caffeine, '
-             'spring-kafka, postgresql, flyway-core y flyway-database-postgresql, y springdoc; ms-solicitudes añade '
-             'resilience4j-spring-boot3; el gateway usa spring-cloud-starter-gateway con el BOM 2023.x. Pruebas: '
-             'starter-test, spring-kafka-test y testcontainers. Java 17 en maven-compiler-plugin.',
+    'F0-T3': 'Cada módulo es un proyecto Maven independiente con spring-boot-starter-parent 3.5.16 y java.version 17: '
+             'ms-productos y ms-solicitudes usan web, data-jpa, validation, security, oauth2-resource-server, actuator, '
+             'cache, caffeine, spring-kafka, postgresql en runtime, flyway-core, flyway-database-postgresql y springdoc '
+             '2.8.13; ms-solicitudes añade resilience4j-spring-boot3 2.4.0; el gateway importa el BOM Spring Cloud 2025.0.3 '
+             'y usa spring-cloud-starter-gateway 4.3.5, oauth2-resource-server, actuator y springdoc-openapi-starter-webflux-ui. '
+             'Pruebas: starter-test, spring-security-test, spring-kafka-test y testcontainers 1.21.4. El spring-boot-maven-plugin '
+             'entra en F3, F8 y F10, cuando exista la clase main.',
     'F0-T4': 'Cada application.yml fija server.port (8080, 8081, 8082), datasource hacia db-productos o db-solicitudes con '
              'credenciales por variables de entorno, flyway.enabled=true, kafka en kafka:9092, jwt.secret y jwt.issuer '
              'tomados de JWT_SECRET y JWT_ISSUER, management.endpoints.web.exposure.include=health,info, '
