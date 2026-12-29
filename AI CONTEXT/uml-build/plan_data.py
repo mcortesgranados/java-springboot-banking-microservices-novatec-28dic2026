@@ -94,19 +94,19 @@ FASES = [
      'tareas': [
          T('F2-T1', 'Migración V1 de productos',
            '<code>db/migration/V1__crear_producto.sql</code> con la tabla <code>producto</code>, <code>uq_producto_codigo</code> y los 6 CHECK de §8.1',
-           'Flyway aplica sobre una base vacía y la tabla queda con 12 columnas y las 7 restricciones con los nombres del modelo de datos', ['DIA-02', 'RT-02'], PEND),
+           'Flyway aplica sobre una base vacía y la tabla queda con 12 columnas y las 7 restricciones con los nombres del modelo de datos', ['DIA-02', 'RT-02'], HECHO),
          T('F2-T2', 'Entidad y mapper',
            '<code>ProductoEntity</code> con <code>@Version</code>, <code>@Enumerated(STRING)</code> y <code>codigo</code> no actualizable; <code>ProductoMapper</code> de ida y vuelta',
-           'el viaje entidad a agregado y de vuelta conserva <code>version</code>, fechas y objetos de valor', ['PA-01'], PEND),
+           'el viaje entidad a agregado y de vuelta conserva <code>version</code>, fechas y objetos de valor', ['PA-01'], HECHO),
          T('F2-T3', 'Repositorio Spring Data',
            '<code>ProductoJpaRepository</code> con <code>findByCodigo</code>, <code>existsByCodigo</code> y <code>JpaSpecificationExecutor</code>; una <code>Specification</code> por criterio no nulo y orden por <code>codigo</code>',
-           'el listado filtra por tipo, estado y rango de tasa, y pagina con <code>Pageable</code>', ['PRD-03'], PEND),
+           'el listado filtra por tipo, estado y rango de tasa, y pagina con <code>Pageable</code>', ['PRD-03'], HECHO),
          T('F2-T4', 'Adaptador JPA',
            '<code>ProductoJpaAdapter</code> que implementa <code>ProductoRepository</code>, guarda con <code>saveAndFlush</code> y traduce la violación de <code>uq_producto_codigo</code> a <code>CodigoDuplicadoException</code>',
-           'un alta con código repetido responde 409 y no 500', ['RN-01', 'RT-07'], PEND),
+           'un alta con código repetido responde 409 y no 500', ['RN-01', 'RT-07'], HECHO),
          T('F2-T5', 'Prueba de integración de persistencia',
            '<code>ProductoJpaAdapterIT</code> con Testcontainers PostgreSQL 16',
-           'cubre guardar y buscar por código, el duplicado, <code>@Version</code> y los filtros del listado', ['PA-09', 'RT-04'], PEND),
+           'cubre guardar y buscar por código, el duplicado, <code>@Version</code> y los filtros del listado', ['PA-09', 'RT-04'], HECHO),
      ]},
 
     # ------------------------------------------------------------------ F3
@@ -450,6 +450,9 @@ BITACORA = [
     {'f': '2026-12-29', 'fase': 'F1',
      'a': 'Fase F1 completa (F1-T1 a F1-T5): se escribe el dominio de ms-productos con 23 archivos y 837 líneas. En domain.model, los objetos de valor CodigoProducto, TasaInteres, Monto y los enums Moneda, TipoProducto (admite) y EstadoProducto, los records RegistrarProductoCmd, ActualizarProductoCmd y FiltroProducto, y el agregado Producto (registrar, rehidratar, actualizar, desactivar, reactivar, estaActivo). En domain.exception, ErrorDeNegocio con codigo, mensaje y HttpStatus y sus cinco hijas (400, 404 y tres 409). En domain.port, GestionProductosUseCase, ProductoRepository, ProductoEventoPublisher y el record Evento. ProductoTest con las 9 pruebas de §12.1 en verde (mvn -q test -Dtest=ProductoTest: 9, 0 fallos). domain.model tiene 0 imports de Spring ni de JPA; domain.port usa Page y Pageable y domain.exception usa HttpStatus porque así lo publican §4.1 y §3.2 (deuda 11 de §16.2; la puerta de F1 se precisó en consecuencia). Tablero: 9/81 hechas, 1 en curso, 70 % global; F1 5/5 · 100 %.',
      'e': 'commit 66f3242 · ms-productos/src/main/java/com/banca/tecnica/productos/domain/ · ms-productos/src/test/java/com/banca/tecnica/productos/domain/model/ProductoTest.java'},
+    {'f': '2026-12-29', 'fase': 'F2',
+     'a': 'Fase F2 completa (F2-T1 a F2-T5): persistencia de ms-productos. V1__crear_producto.sql con las 12 columnas y las 7 restricciones de §8.1; ProductoEntity con codigo y tipo updatable=false, enums STRING, @Version y longitudes explícitas; ProductoMapper estático en los dos sentidos (aDominio usa Producto.rehidratar); ProductoEspecificaciones con una Specification por criterio no nulo combinadas con and; ProductoJpaRepository con findByCodigo y existsByCodigo; ProductoJpaAdapter con saveAndFlush y traducción de uq_producto_codigo a CodigoDuplicadoException, y orden por codigo por defecto si el Pageable no trae sort. ProductoJpaAdapterIT: 4 pruebas contra PostgreSQL 16 con Testcontainers y Flyway real (guardar y buscar, código duplicado 409, bloqueo optimista con dos versiones iguales y filtros, paginación y orden), 0 fallos en 15,7 s. Tablero: 14/81 hechas, 1 en curso, 18 % global; F2 5/5 · 100 %.',
+     'e': 'commit e1fd4cb · V1__crear_producto.sql · infrastructure/persistence/ · ProductoJpaAdapterIT'},
 ]
 
 
