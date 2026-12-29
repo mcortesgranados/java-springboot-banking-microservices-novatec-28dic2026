@@ -1,0 +1,21 @@
+CREATE TABLE producto (
+    id              uuid            PRIMARY KEY,
+    codigo          varchar(20)     NOT NULL,
+    nombre          varchar(120)    NOT NULL,
+    tipo            varchar(20)     NOT NULL,
+    descripcion     varchar(500)    NOT NULL,
+    tasa_anual      numeric(5,2)    NOT NULL,
+    monto_minimo    numeric(19,2)   NOT NULL,
+    moneda          varchar(3)      NOT NULL,
+    estado          varchar(10)     NOT NULL,
+    creado_en       timestamptz     NOT NULL,
+    actualizado_en  timestamptz     NOT NULL,
+    version         bigint          NOT NULL,
+    CONSTRAINT uq_producto_codigo UNIQUE (codigo),
+    CONSTRAINT ck_producto_tasa   CHECK (tasa_anual BETWEEN 0 AND 100),
+    CONSTRAINT ck_producto_monto  CHECK (monto_minimo >= 0),
+    CONSTRAINT ck_producto_usd    CHECK (moneda <> 'USD' OR tipo IN ('CUENTA_AHORROS','CDT')),
+    CONSTRAINT ck_producto_tipo   CHECK (tipo IN ('CUENTA_AHORROS','CUENTA_CORRIENTE','CDT','TARJETA_CREDITO','CREDITO_CONSUMO')),
+    CONSTRAINT ck_producto_moneda CHECK (moneda IN ('COP','USD')),
+    CONSTRAINT ck_producto_estado CHECK (estado IN ('ACTIVO','INACTIVO'))
+);
