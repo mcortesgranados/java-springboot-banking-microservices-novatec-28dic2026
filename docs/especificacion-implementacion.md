@@ -208,7 +208,7 @@ El 409 de una violación de unicidad en la base (índice `uq_producto_codigo` o 
 
 - Cabecera `X-Correlation-Id` (constante publicada en `CorrelationIdFilter`).
 - `CorrelationIdFilter` (servlet, en los dos servicios): lee la cabecera; si no viene, genera un UUID; lo guarda en el MDC con la clave `correlationId`; lo devuelve en la cabecera de la respuesta; lo limpia en el `finally`. La constante `HEADER = "X-Correlation-Id"` es la del diagrama.
-- `CorrelationIdInterceptor` (ms-solicitudes, `ClientHttpRequestInterceptor` del `RestClient`): añade `X-Correlation-Id` con el valor del MDC a cada llamada saliente al catálogo.
+- `CorrelationIdInterceptor` (ms-solicitudes, `ClientHttpRequestInterceptor` del `RestClient`): añade `X-Correlation-Id` con el valor del MDC a cada llamada saliente al catálogo y reenvía el `Authorization` de la petición de entrada (token relay, sección 3.3). Si la llamada no viene de una petición HTTP (consumidor del evento) solo viaja la correlación.
 - El frontend (`AuthInterceptor`) manda `Authorization: Bearer` y `X-Correlation-Id` en cada llamada; el gateway lo propaga. Si algún cliente externo no lo manda, el primer servicio lo genera y desde ahí viaja.
 - Logs: el patrón incluye el MDC, por ejemplo `logging.pattern.console: "%d{HH:mm:ss.SSS} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"` (decisión).
 - En el evento, el `correlationId` viaja como campo del JSON; `ProductoDesactivadoListener` lo escribe en el MDC al empezar a procesarlo.
@@ -814,44 +814,40 @@ spring:
 
 ### 10.2 Resiliencia de la llamada al catálogo (PA-03)
 
-`ResilienciaConfig` (ms-solicitudes) con `circuitBreakerFactory()` y `retryRegistry()`; nombres de instancia: `catalogo` (decisión). Valores de diseño publicados en [diagrama-de-estados.html](diagrama-de-estados.html):
+`ResilienciaConfig` (ms-solicitudes) declara `circuitBreakerRegistry()`, `retryRegistry()` y `circuitBreakerFactory()`; nombres de instancia: `catalogo` (decisión). Los valores de diseño viven en `ResilienciaConfig.circuitBreakerConfig()` y `retryConfig()` (no en claves `resilience4j.*` de `application.yml`), y son los publicados en [diagrama-de-estados.html](diagrama-de-estados.html):
 
-```yaml
-resilience4j:
-  circuitbreaker:
-    instances:
-      catalogo:
-        slidingWindowType: COUNT_BASED
-        slidingWindowSize: 10
-        failureRateThreshold: 50
-        waitDurationInOpenState: 30s
-        permittedNumberOfCallsInHalfOpenState: 3
-        automaticTransitionFromOpenToHalfOpenEnabled: true
-  retry:
-    instances:
-      catalogo:
-        maxAttempts: 3
-        waitDuration: 500ms
-        retryExceptions:
-          - java.io.IOException
-          - org.springframework.web.client.ResourceAccessException
+```text
+// circuitBreakerConfig() · instancia catalogo
+slidingWindowType COUNT_BASED · slidingWindowSize 10 · minimumNumberOfCalls 10
+failureRateThreshold 50 · waitDurationInOpenState 30 s
+permittedNumberOfCallsInHalfOpenState 3 · automaticTransitionFromOpenToHalfOpenEnabled true
+ignoreExceptions CatalogoNoDisponibleException
+
+// retryConfig() · instancia catalogo
+maxAttempts 3 (la llamada y dos reintentos) · waitDuration 500 ms
+retryExceptions IOException · ResourceAccessException · HttpServerErrorException
 ```
 
 - Tiempo máximo de espera: 2 s de conexión y 2 s de lectura en el `RestClient` (decisión de reparto; el diagrama dice «timeout de 2 s»).
+- `minimumNumberOfCalls` igual a la ventana (10): el valor por defecto de Resilience4j es 100 y con una ventana de 10 el circuito no llegaría a abrirse.
+- `HttpServerErrorException` en `retryExceptions`: un 5xx se reintenta igual que un timeout o un fallo de conexión; «una llamada que agota los reintentos es un solo fallo» (nota de la máquina del circuito).
 - Composición: el circuit breaker envuelve al reintento (`CircuitBreaker` por fuera, `Retry` por dentro), de modo que la ventana cuenta **llamadas lógicas** y no intentos (publicado en la máquina del circuito).
 - Cuentan como fallo: 5xx, error de conexión y timeout agotado. Un 4xx es una respuesta y no abre el circuito. El 404 no es fallo: es `PRODUCTO_NO_EXISTE`.
+- `CircuitBreakerFactory` es una fachada propia de dos métodos (`create(nombre)`) sobre `CircuitBreakerRegistry`: el starter 2.4.0 de Spring Boot 3 ya no trae `Resilience4JCircuitBreakerFactory` ni un `run(supplier, fallback)`, y el `CircuitBreaker` de la librería solo ofrece `executeSupplier`.
 - `ProductoClienteRest.obtenerProducto(codigo)`:
 
 ```text
 cb    = cbFactory.create("catalogo")
 retry = retryRegistry.retry("catalogo")
 call  = () -> restClient.get().uri("/api/productos/{codigo}", codigo).retrieve().body(ProductoResponse.class)
-return cb.run(() -> Retry.decorateSupplier(retry, call).get(), ex -> fallback(codigo, ex))
+try   { return cb.executeSupplier(Retry.decorateSupplier(retry, call)) }
+catch (Exception ex) { return fallback(codigo, ex) }        circuito abierto o fallo agotado tras los reintentos
 
 fallback(codigo, ex): lanza CatalogoNoDisponibleException                    el manejador lo traduce a 503 {mensaje, correlationId}
 ```
 
-- `RestClient` configurado con la URL base `productos.catalogo.url` (`http://ms-productos:8081`), un `ClientHttpRequestFactory` con los timeouts y el `CorrelationIdInterceptor` que añade `X-Correlation-Id`; el token se reenvía (sección 3.3).
+- `RestClient` configurado con la URL base `productos.catalogo.url` (`http://ms-productos:8081`), un `ClientHttpRequestFactory` con los timeouts y el `CorrelationIdInterceptor` que añade `X-Correlation-Id` desde el MDC y reenvía el `Authorization` de la petición de entrada (token relay, sección 3.3).
+- Respuestas del catálogo en `ProductoClienteRest`: 200 → `ProductoConsultado` (la instantánea; `activo` es `estado = ACTIVO`); 404 → `null`; 4xx distinto de 404 → `CatalogoNoDisponibleException` sin contar como fallo (`ignoreExceptions`); 5xx, timeout o conexión → tres intentos y, agotados, `CatalogoNoDisponibleException`.
 
 ---
 
@@ -1061,7 +1057,7 @@ Ya están en la tabla «Propiedades» de [arquitectura.html](arquitectura.html);
 | `productos.eventos.topic` | — | `productos.eventos` | `productos.eventos` |
 | `productos.catalogo.url` | — | — | `http://ms-productos:8081` |
 | `spring.cache.*` | — | Caffeine, `productos`, 600 s | — |
-| `resilience4j.*` | — | — | instancia `catalogo` (sección 10.2) |
+| resiliencia | — | — | instancia `catalogo` en `ResilienciaConfig` (sección 10.2); sin claves `resilience4j.*` en el yml |
 | `jwt.secret` · `jwt.issuer` | `${JWT_SECRET}` · `${JWT_ISSUER}` | idem | idem |
 | Rutas | `/api/productos/** → http://ms-productos:8081`, `/api/solicitudes/** → http://ms-solicitudes:8082` | — | — |
 | `management.endpoints.web.exposure.include` | `health,info` | `health,info` | `health,info` |

@@ -50,25 +50,9 @@ jwt:
   secret: ${JWT_SECRET}
   issuer: ${JWT_ISSUER}
 
-# Resiliencia de la llamada al catalogo (PA-03, §10.2). El circuit breaker envuelve al reintento.
-resilience4j:
-  circuitbreaker:
-    instances:
-      catalogo:
-        slidingWindowType: COUNT_BASED
-        slidingWindowSize: 10
-        failureRateThreshold: 50
-        waitDurationInOpenState: 30s
-        permittedNumberOfCallsInHalfOpenState: 3
-        automaticTransitionFromOpenToHalfOpenEnabled: true
-  retry:
-    instances:
-      catalogo:
-        maxAttempts: 3
-        waitDuration: 500ms
-        retryExceptions:
-          - java.io.IOException
-          - org.springframework.web.client.ResourceAccessException
+# Resiliencia de la llamada al catalogo (PA-03, §10.2): los valores de la instancia "catalogo"
+# (ventana de 10 llamadas, umbral 50 %, 30 s abierto, 3 sondas, 3 intentos) viven en
+# ResilienciaConfig.circuitBreakerConfig()/retryConfig(), no en este archivo.
 
 management:
   endpoints:
