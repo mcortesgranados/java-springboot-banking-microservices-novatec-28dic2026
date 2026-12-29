@@ -1160,6 +1160,7 @@ Lo que falta y por qué, heredado de las páginas y añadido por esta especifica
 8. **El documento del cliente no se normaliza.** Se guarda y se compara tal cual (declarado en el modelo de datos).
 9. **Sin CI obligatorio.** PA-10 es opcional; el workflow es un extra.
 10. **Pruebas de interfaz no incluidas.** Angular se prueba con `npm test` sobre servicios y componentes básicos; no hay pruebas end-to-end en navegador.
+11. **`domain` no es 100 % libre de Spring.** `domain.model` (agregado y objetos de valor) no importa Spring ni JPA, pero `domain.port` usa `Page` y `Pageable` de Spring Data porque la firma publicada es `listar(filtro, pagina): Page<Producto>` (§4.1, diagrama 3), y `domain.exception` usa `HttpStatus` porque `ErrorDeNegocio` publica el estado (§3.2). Purificarlo del todo exigiría un `Pagina<T>` y un enumerado de estado propios y cambiar §3.5 y §4.1; no compensa para esta entrega.
 
 ### 16.3 Supuestos heredados del análisis
 

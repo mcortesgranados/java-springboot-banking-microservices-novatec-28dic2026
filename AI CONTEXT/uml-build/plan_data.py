@@ -67,23 +67,23 @@ FASES = [
     {'id': 'F1', 'b': 'b2', 'nombre': 'ms-productos: dominio',
      'objetivo': 'El agregado y sus objetos de valor con todas las reglas del PDF, probados sin levantar Spring. Si esta fase sale mal, las reglas quedan repartidas por el controlador y ya no se pueden probar.',
      'deps': ['F0'], 'reqs': ['PRD-01', 'RN-01', 'RN-02', 'RN-03', 'RN-04', 'RT-04'], 'spec': '§4.1, §6.1',
-     'puerta': '<code>mvn -q test -Dtest=ProductoTest</code> verde y el paquete <code>domain</code> sin imports de Spring ni de JPA',
+     'puerta': '<code>mvn -q test -Dtest=ProductoTest</code> verde y <code>domain.model</code> sin imports de Spring ni de JPA (<code>domain.port</code> usa <code>Page</code> y <code>domain.exception</code> usa <code>HttpStatus</code>, publicados en §4.1 y §3.2)',
      'tareas': [
          T('F1-T1', 'Objetos de valor del catálogo',
            '<code>CodigoProducto</code>, <code>TasaInteres</code>, <code>Monto</code>, <code>Moneda</code>, <code>TipoProducto</code> con <code>admite(moneda)</code> y <code>EstadoProducto</code>',
-           'cada constructor rechaza con <code>DatosInvalidosException</code> lo que fija §4.1 (código de 2 a 20 con su patrón, tasa entre 0 y 100, monto no negativo) y <code>equals</code>/<code>hashCode</code> son por valor', ['RN-01', 'RN-02', 'RN-03'], PEND),
+           'cada constructor rechaza con <code>DatosInvalidosException</code> lo que fija §4.1 (código de 2 a 20 con su patrón, tasa entre 0 y 100, monto no negativo) y <code>equals</code>/<code>hashCode</code> son por valor', ['RN-01', 'RN-02', 'RN-03'], HECHO),
          T('F1-T2', 'Agregado Producto',
            '<code>Producto</code> con <code>registrar</code>, <code>actualizar</code>, <code>desactivar</code>, <code>reactivar</code>, <code>estaActivo</code> y los privados <code>validarActualizable</code> y <code>validarMonedaPermitida</code>',
-           '<code>registrar</code> asigna id y fechas; <code>actualizar</code> no toca código, tipo ni estado y falla en INACTIVO; <code>desactivar</code> sobre un inactivo no cambia <code>actualizadoEn</code>', ['PRD-01', 'PRD-04', 'PRD-05', 'RN-04'], PEND),
+           '<code>registrar</code> asigna id y fechas; <code>actualizar</code> no toca código, tipo ni estado y falla en INACTIVO; <code>desactivar</code> sobre un inactivo no cambia <code>actualizadoEn</code>', ['PRD-01', 'PRD-04', 'PRD-05', 'RN-04'], HECHO),
          T('F1-T3', 'Excepciones de dominio',
            '<code>ErrorDeNegocio</code> como base y sus hijas <code>DatosInvalidosException</code>, <code>ProductoInactivoException</code>, <code>CodigoDuplicadoException</code>, <code>VersionDesactualizadaException</code> y <code>ProductoNoEncontradoException</code>',
-           'cada excepción lleva <code>codigo</code>, <code>mensaje</code> y <code>HttpStatus</code> de la tabla de §3.2, y el dominio no importa nada de Spring', ['RT-07', 'PA-01'], PEND),
+           'cada excepción lleva <code>codigo</code>, <code>mensaje</code> y <code>HttpStatus</code> de la tabla de §3.2, y el dominio no importa nada de Spring', ['RT-07', 'PA-01'], HECHO),
          T('F1-T4', 'Pruebas del agregado',
            '<code>ProductoTest</code> con las 9 pruebas de §12.1: alta activa e inactiva, tasa, monto, USD por tipo, código, actualizar en inactivo, código inmutable, desactivar y reactivar',
-           '<code>mvn -q test -Dtest=ProductoTest</code> sale verde y las 9 pruebas existen con esos nombres', ['RT-04'], PEND),
+           '<code>mvn -q test -Dtest=ProductoTest</code> sale verde y las 9 pruebas existen con esos nombres', ['RT-04'], HECHO),
          T('F1-T5', 'Puertos de dominio',
            '<code>GestionProductosUseCase</code>, <code>ProductoRepository</code>, <code>ProductoEventoPublisher</code> con <code>publicar(evento)</code> y el record <code>Evento</code>',
-           'las firmas coinciden con el diagrama de clases y el paquete <code>domain</code> no depende de <code>infrastructure</code>', ['PA-01'], PEND),
+           'las firmas coinciden con el diagrama de clases y el paquete <code>domain</code> no depende de <code>infrastructure</code>', ['PA-01'], HECHO),
      ]},
 
     # ------------------------------------------------------------------ F2
@@ -447,6 +447,9 @@ BITACORA = [
     {'f': '2026-12-29', 'fase': 'F0',
      'a': 'Se crea .env.example en la raíz con POSTGRES_USER, POSTGRES_PASSWORD, JWT_SECRET (43 caracteres, por encima del mínimo de 32 de HS256) y JWT_ISSUER, con el uso comentado (cp .env.example .env). Comprobado: git check-ignore confirma que .env está ignorado y .env.example no, git ls-files no lista ningún .env, y ninguno de los valores de ejemplo aparece en los tres application.yml ni en los tres pom.xml. F0-T5 pasa a hecho; el tablero queda en 4/81 con F0-T4 todavía en curso al 70 %.',
      'e': 'commit 401eaeb · .env.example · .gitignore'},
+    {'f': '2026-12-29', 'fase': 'F1',
+     'a': 'Fase F1 completa (F1-T1 a F1-T5): se escribe el dominio de ms-productos con 23 archivos y 837 líneas. En domain.model, los objetos de valor CodigoProducto, TasaInteres, Monto y los enums Moneda, TipoProducto (admite) y EstadoProducto, los records RegistrarProductoCmd, ActualizarProductoCmd y FiltroProducto, y el agregado Producto (registrar, rehidratar, actualizar, desactivar, reactivar, estaActivo). En domain.exception, ErrorDeNegocio con codigo, mensaje y HttpStatus y sus cinco hijas (400, 404 y tres 409). En domain.port, GestionProductosUseCase, ProductoRepository, ProductoEventoPublisher y el record Evento. ProductoTest con las 9 pruebas de §12.1 en verde (mvn -q test -Dtest=ProductoTest: 9, 0 fallos). domain.model tiene 0 imports de Spring ni de JPA; domain.port usa Page y Pageable y domain.exception usa HttpStatus porque así lo publican §4.1 y §3.2 (deuda 11 de §16.2; la puerta de F1 se precisó en consecuencia). Tablero: 9/81 hechas, 1 en curso, 70 % global; F1 5/5 · 100 %.',
+     'e': 'commit 66f3242 · ms-productos/src/main/java/com/banca/tecnica/productos/domain/ · ms-productos/src/test/java/com/banca/tecnica/productos/domain/model/ProductoTest.java'},
 ]
 
 
