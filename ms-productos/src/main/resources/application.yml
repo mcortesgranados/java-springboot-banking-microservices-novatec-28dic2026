@@ -1,0 +1,68 @@
+# ms-productos · catalogo de productos financieros
+# Valores de docs/especificacion-implementacion.md §14.2 (y §3.4, §9, §10.1).
+# Los secretos llegan por entorno: POSTGRES_USER, POSTGRES_PASSWORD, JWT_SECRET, JWT_ISSUER.
+# En este archivo no hay ninguna contrasena ni llave (ENT-04, VER-06).
+server:
+  port: 8081
+
+spring:
+  application:
+    name: ms-productos
+
+  datasource:
+    url: jdbc:postgresql://db-productos:5432/ms_productos
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # el esquema lo crean las migraciones Flyway; Hibernate solo lo comprueba
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  kafka:
+    bootstrap-servers: kafka:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        allow.auto.create.topics: false
+        spring.json.add.type.headers: false
+
+  cache:
+    type: caffeine
+    cache-names: productos
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=600s   # ttl de 10 min (PA-02, RN-06)
+
+productos:
+  eventos:
+    topic: productos.eventos
+
+jwt:
+  secret: ${JWT_SECRET}
+  issuer: ${JWT_ISSUER}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"

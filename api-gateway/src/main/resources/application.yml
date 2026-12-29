@@ -1,0 +1,30 @@
+# api-gateway · entrada unica (PA-05, PA-06, PA-08)
+# Valores de docs/especificacion-implementacion.md §14.2. Las rutas (/api/productos/** y
+# /api/solicitudes/**) se anaden en F10-T1; el filtro global de JWT, en F10-T2.
+# Los secretos llegan por entorno: JWT_SECRET, JWT_ISSUER. Aqui no hay ninguno (ENT-04).
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  main:
+    web-application-type: reactive
+
+jwt:
+  secret: ${JWT_SECRET}
+  issuer: ${JWT_ISSUER}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"

@@ -1,0 +1,85 @@
+# ms-solicitudes · solicitudes de apertura
+# Valores de docs/especificacion-implementacion.md §14.2 (y §3.4, §9, §10.2).
+# Los secretos llegan por entorno: POSTGRES_USER, POSTGRES_PASSWORD, JWT_SECRET, JWT_ISSUER.
+# En este archivo no hay ninguna contrasena ni llave (ENT-04, VER-06).
+server:
+  port: 8082
+
+spring:
+  application:
+    name: ms-solicitudes
+
+  datasource:
+    url: jdbc:postgresql://db-solicitudes:5432/ms_solicitudes
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # el esquema lo crean las migraciones Flyway; Hibernate solo lo comprueba
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  kafka:
+    bootstrap-servers: kafka:9092
+    consumer:
+      group-id: ms-solicitudes
+      auto-offset-reset: earliest   # (decision) un grupo nuevo lee el topic desde el principio
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.banca.tecnica.solicitudes.infrastructure.messaging"
+        spring.json.value.default.type: com.banca.tecnica.solicitudes.infrastructure.messaging.EventoProductoDesactivado
+        spring.json.use.type.headers: false
+
+productos:
+  eventos:
+    topic: productos.eventos
+  catalogo:
+    url: http://ms-productos:8081
+
+jwt:
+  secret: ${JWT_SECRET}
+  issuer: ${JWT_ISSUER}
+
+# Resiliencia de la llamada al catalogo (PA-03, §10.2). El circuit breaker envuelve al reintento.
+resilience4j:
+  circuitbreaker:
+    instances:
+      catalogo:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+  retry:
+    instances:
+      catalogo:
+        maxAttempts: 3
+        waitDuration: 500ms
+        retryExceptions:
+          - java.io.IOException
+          - org.springframework.web.client.ResourceAccessException
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"
