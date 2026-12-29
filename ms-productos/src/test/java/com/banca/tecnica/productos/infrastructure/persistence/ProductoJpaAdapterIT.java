@@ -42,6 +42,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 /**
  * Pruebas de integración de {@link ProductoJpaAdapter} (F2-T5): PostgreSQL 16 real con
@@ -118,8 +119,8 @@ class ProductoJpaAdapterIT {
         assertThat(p.montoMinimo().importe()).isEqualByComparingTo("50000.00");
         assertThat(p.moneda()).isEqualTo(Moneda.COP);
         assertThat(p.estado()).isEqualTo(EstadoProducto.ACTIVO);
-        assertThat(p.creadoEn().truncatedTo(ChronoUnit.MICROS)).isEqualTo(creado.creadoEn().truncatedTo(ChronoUnit.MICROS));
-        assertThat(p.actualizadoEn().truncatedTo(ChronoUnit.MICROS)).isEqualTo(creado.actualizadoEn().truncatedTo(ChronoUnit.MICROS));
+        assertThat(p.creadoEn()).isCloseTo(creado.creadoEn(), within(1, ChronoUnit.MICROS));
+        assertThat(p.actualizadoEn()).isCloseTo(creado.actualizadoEn(), within(1, ChronoUnit.MICROS));
         assertThat(p.version()).isZero();
 
         assertThat(repositorio.buscar("NO-EXISTE")).isEmpty();

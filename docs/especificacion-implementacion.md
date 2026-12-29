@@ -776,8 +776,10 @@ spring:
 ```
 
 ```yaml
-# ms-productos: serializa el record Evento
-spring.kafka.producer.value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+# ms-productos: serializa el record Evento (decisión de implementación: subclase de JsonSerializer
+# con ObjectMapper propio, JavaTimeModule y WRITE_DATES_AS_TIMESTAMPS desactivado, para que
+# ocurridoEn salga como texto ISO-8601 y no como número epoch, como fija el cuerpo de arriba)
+spring.kafka.producer.value-serializer: com.banca.tecnica.productos.infrastructure.messaging.EventoJsonSerializer
 
 # ms-solicitudes: deserializa a su propia clase
 spring.kafka.consumer:
@@ -1174,7 +1176,7 @@ Los supuestos de cada página siguen vigentes y no se repiten aquí: los del dia
 
 **Clases de dominio y aplicación (diagramas 1, 2, 3 y 4 de clases)**
 
-- ms-productos: `Producto`, `CodigoProducto`, `TasaInteres`, `Monto`, `TipoProducto`, `Moneda`, `EstadoProducto`, `ProductoController`, `GestionProductosUseCase`, `GestionProductosServicio`, `ProductoRepository`, `ProductoEventoPublisher`, `ProductoJpaAdapter`, `ProductoJpaRepository`, `ProductoMapper`, `ProductoEntity`, `KafkaEventoPublisher`, `Evento`.
+- ms-productos: `Producto`, `CodigoProducto`, `TasaInteres`, `Monto`, `TipoProducto`, `Moneda`, `EstadoProducto`, `ProductoController`, `GestionProductosUseCase`, `GestionProductosServicio`, `ProductoRepository`, `ProductoEventoPublisher`, `ProductoJpaAdapter`, `ProductoJpaRepository`, `ProductoMapper`, `ProductoEntity`, `KafkaEventoPublisher`, `KafkaTopicoConfig`, `EventoJsonSerializer`, `Evento`.
 - ms-solicitudes: `Solicitud`, `DocumentoCliente`, `Monto`, `ProductoConsultado`, `ValidadorSolicitud`, `EstadoSolicitud`, `MotivoRechazo`, `Moneda`, `CodigoProducto`, `TasaInteres`, `SolicitudController`, `ProductoDesactivadoListener`, `GestionSolicitudesUseCase`, `GestionSolicitudesServicio`, `SolicitudRepository`, `ProductoCatalogoPort`, `SolicitudJpaAdapter`, `SolicitudJpaRepository`, `SolicitudMapper`, `SolicitudEntity`, `ProductoClienteRest`.
 
 **Transversales (diagrama 5 de clases)**
