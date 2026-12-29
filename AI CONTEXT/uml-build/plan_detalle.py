@@ -140,11 +140,11 @@ DETALLE = {
              'topic viene de productos.eventos.topic (productos.eventos) y la clave de partición es codigoProducto. El '
              'envío se hace después del commit con TransactionSynchronizationManager o un evento de aplicación, para que '
              'no salga un aviso de algo que la transacción acabó revirtiendo. KafkaTopicoConfig declara el bean NewTopic '
-             'con una partición y réplica 1; el productor usa acks=all e idempotencia.',
+             'con una partición y réplica 1; el productor usa acks=all e idempotencia. El value-serializer es EventoJsonSerializer, un JsonSerializer con ObjectMapper propio (JavaTimeModule y WRITE_DATES_AS_TIMESTAMPS desactivado) para que ocurridoEn salga como texto ISO-8601 y no como número epoch.',
     'F4-T5': 'KafkaEventoPublisherIT arranca un Kafka de Testcontainers con el topic creado por el bean NewTopic y un '
              'consumidor de prueba que espera el mensaje. Comprueba que al desactivar un producto ACTIVO llega un JSON con '
              'id, codigoProducto, ocurridoEn y correlationId, que la clave es codigoProducto y que el correlationId es el '
-             'del MDC. Desactivar un producto que ya estaba INACTIVO no produce mensaje. Es la prueba que respalda COM-02.',
+             'del MDC. Desactivar un producto que ya estaba INACTIVO no produce mensaje. Es la prueba que respalda COM-02. No usa org.testcontainers.kafka.KafkaContainer porque con apache/kafka:3.9.0 omite CONTROLLER en advertised.listeners y el broker sale con código 1; monta un GenericContainer con las variables de §14.1 y un puerto libre del host.',
 
     # ------------------------------------------------------------------ F5
     'F5-T1': 'ms-solicitudes no depende de ms-productos: DocumentoCliente (de 6 a 20 caracteres alfanuméricos, sin '

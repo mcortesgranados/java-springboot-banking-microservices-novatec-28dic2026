@@ -143,19 +143,19 @@ FASES = [
      'tareas': [
          T('F4-T1', 'Seguridad del servicio',
            '<code>SeguridadConfig</code> con <code>securityFilterChain</code>, rutas públicas de Swagger y actuator, <code>@EnableMethodSecurity</code>; <code>JwtAuthenticationFilter</code> y el mapeo de la claim <code>roles</code> a <code>ROLE_*</code>',
-           'con token ADMINISTRADOR la escritura pasa; con CLIENTE responde 403; sin token, 401', ['PA-06'], PEND),
+           'con token ADMINISTRADOR la escritura pasa; con CLIENTE responde 403; sin token, 401', ['PA-06'], HECHO),
          T('F4-T2', 'Configuración de caché',
            '<code>CacheConfig</code> con <code>@EnableCaching</code>, <code>CaffeineCacheManager</code>, la caché <code>productos</code> y <code>ttl</code> de 10 minutos',
-           'dos consultas seguidas del mismo código llegan una sola vez al repositorio', ['PA-02', 'RN-06'], PEND),
+           'dos consultas seguidas del mismo código llegan una sola vez al repositorio', ['PA-02', 'RN-06'], HECHO),
          T('F4-T3', 'Anotaciones de caché en el servicio',
            '<code>@Cacheable("productos")</code> en <code>consultarPorCodigo</code> y <code>listar</code>; <code>@CacheEvict(allEntries = true)</code> en registrar, actualizar, desactivar y reactivar',
-           'tras un PUT la siguiente consulta devuelve el valor nuevo y no el de la caché', ['PA-02'], PEND),
+           'tras un PUT la siguiente consulta devuelve el valor nuevo y no el de la caché', ['PA-02'], HECHO),
          T('F4-T4', 'Publicador de eventos',
            '<code>KafkaEventoPublisher</code> con <code>KafkaTemplate&lt;String, Evento&gt;</code>, topic <code>productos.eventos</code> por configuración, bean <code>NewTopic</code> y publicación después del commit',
-           'al desactivar un producto activo sale un mensaje con <code>id</code>, <code>codigoProducto</code>, <code>ocurridoEn</code> y el <code>correlationId</code> del MDC, con clave <code>codigoProducto</code>', ['COM-02', 'RT-03'], PEND),
+           'al desactivar un producto activo sale un mensaje con <code>id</code>, <code>codigoProducto</code>, <code>ocurridoEn</code> y el <code>correlationId</code> del MDC, con clave <code>codigoProducto</code>', ['COM-02', 'RT-03'], HECHO),
          T('F4-T5', 'Prueba del publicador',
            '<code>KafkaEventoPublisherIT</code> con Testcontainers Kafka',
-           'el mensaje llega al topic con los cuatro campos y la clave; desactivar un producto ya inactivo no publica nada', ['COM-02', 'PA-09'], PEND),
+           'el mensaje llega al topic con los cuatro campos y la clave; desactivar un producto ya inactivo no publica nada', ['COM-02', 'PA-09'], HECHO),
      ]},
 
     # ------------------------------------------------------------------ F5
@@ -456,6 +456,9 @@ BITACORA = [
     {'f': '2026-12-29', 'fase': 'F3',
      'a': 'Fase F3 completa (F3-T1 a F3-T6): aplicación y web de ms-productos, 12 archivos y 928 líneas. GestionProductosServicio con @Transactional/readOnly, @Cacheable y @CacheEvict en la caché productos, 409 CODIGO_DUPLICADO antes de guardar, 409 VERSION_DESACTUALIZADA comparando version, evento solo si el producto estaba activo (con correlationId del MDC) y reactivar() sin ruta. DTOs en infrastructure/web/dto: ProductoRequest, ProductoActualizarRequest, ProductoResponse, PaginaRespuesta y ErrorRespuesta; ProductoWebMapper; ProductoController con las cinco rutas, @PreAuthorize por método y estado forzado a ACTIVO para quien no es ADMINISTRADOR; ManejadorErrores con el mismo ErrorRespuesta de tres campos para ErrorDeNegocio, validación, JSON ilegible, uq_producto_codigo y bloqueo optimista; CorrelationIdFilter con HEADER y MDC. Se añade ProductosApplication (@SpringBootApplication). ProductoControllerTest: 11 pruebas con @WebMvcTest y seguridad simulada, 0 fallos; suite mvn test: 20 pruebas (9 + 11), 0 fallos; el IT de persistencia sigue en 4, 0 fallos. Tablero: 20/81 hechas, 1 en curso, 26 % global; F3 6/6 · 100 %.',
      'e': 'commit 49a4e12 · application/GestionProductosServicio.java · infrastructure/web/ · ProductoControllerTest'},
+    {'f': '2026-12-29', 'fase': 'F4',
+     'a': 'Fase F4 completa (F4-T1 a F4-T5): seguridad, caché y eventos de ms-productos. En infrastructure/config: SeguridadConfig (securityFilterChain sin sesión ni CSRF, rutas públicas de Swagger, health e info, @EnableMethodSecurity, JwtDecoder HS256 con jwt.secret y jwt.issuer, 401 NO_AUTENTICADO y 403 SIN_PERMISO con ErrorRespuesta y el correlationId del MDC), JwtAuthenticationFilter (claim roles a ROLE_*, sin registro doble como filtro de servlet), RolUsuario y CacheConfig (@EnableCaching, CaffeineCacheManager, caché productos, 1000 entradas, ttl de 10 min). En infrastructure/messaging: KafkaEventoPublisher (KafkaTemplate de clave String y valor Evento, envío en afterCommit si hay transacción), KafkaTopicoConfig (NewTopic de una partición y una réplica) y EventoJsonSerializer. Dos decisiones: (1) org.testcontainers.kafka.KafkaContainer con apache/kafka:3.9.0 no arranca (su guion anuncia PLAINTEXT y BROKER pero omite CONTROLLER en advertised.listeners y Kafka sale con código 1, «advertised.listeners cannot use the nonroutable meta-address 0.0.0.0»); KafkaEventoPublisherIT usa un GenericContainer con las variables de §14.1, CONTROLLER anunciado en localhost y un puerto libre del host. (2) El JsonSerializer por defecto escribía ocurridoEn como número epoch; EventoJsonSerializer lo escribe como texto ISO-8601 según el contrato de §9 y es el value-serializer de application.yml. Además se corrige ProductoJpaAdapterIT, intermitente porque PostgreSQL redondea a microsegundos y el test truncaba: ahora compara con isCloseTo y tolerancia de 1 µs. Pruebas: GestionProductosServicioTest 8, ProductoControllerTest 12 (con la cadena de seguridad real), CacheProductosIT 3, KafkaEventoPublisherIT 4, ProductoJpaAdapterIT 4; mvn test 29, 0 fallos; ITs 11, 0 fallos. Tablero: 25/81 hechas, 1 en curso (F0-T4 al 70 %, a la espera de las clases main de ms-solicitudes y api-gateway), 55 pendientes, 32 % global; F4 5/5 · 100 %.',
+     'e': 'commit 61f97a9 · infrastructure/config/ · infrastructure/messaging/ · GestionProductosServicioTest · CacheProductosIT · KafkaEventoPublisherIT'},
 ]
 
 
