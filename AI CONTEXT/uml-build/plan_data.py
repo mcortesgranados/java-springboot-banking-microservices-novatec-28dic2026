@@ -3,10 +3,15 @@
 
 Para registrar avance se edita este archivo y se ejecuta `python build_plan.py`:
   - el estado de una tarea se cambia en su último campo (HECHO, CURSO o PEND);
+  - el porcentaje sale del estado (hecho 100, en curso 50, pendiente 0) o de AVANCE;
   - cada avance se añade como una fila nueva al final de BITACORA.
+El detalle técnico de cada tarea (columna «Detalle técnico», mínimo 300 caracteres)
+vive en plan_detalle.py y se pega aquí al cargar el módulo: cada tarea queda con
+t['d'] (texto) y t['a'] (avance 0..100).
 Los nombres de clases, tablas, rutas y códigos son los de las páginas publicadas
 y de docs/especificacion-implementacion.md: no se renombran aquí.
 """
+from plan_detalle import AVANCE, DETALLE
 
 HECHO = 'hecho'
 CURSO = 'en curso'
@@ -414,6 +419,15 @@ FASES = [
            'el repositorio es clonable y <code>docker compose up --build</code> funciona desde cero en un equipo limpio', ['VER-01', 'VER-02', 'PC-01'], PEND),
      ]},
 ]
+
+
+# El detalle técnico (plan_detalle.py) y el avance de cada tarea se pegan a la ficha:
+# t['d'] es el texto de la columna «Detalle técnico» y t['a'] el porcentaje 0..100.
+_AVANCE_POR_ESTADO = {HECHO: 100, CURSO: 50, PEND: 0}
+for _f in FASES:
+    for _t in _f['tareas']:
+        _t['d'] = DETALLE[_t['id']]
+        _t['a'] = AVANCE.get(_t['id'], _AVANCE_POR_ESTADO[_t['s']])
 
 
 # Cada avance es una fila. La primera es la publicación de este plan.

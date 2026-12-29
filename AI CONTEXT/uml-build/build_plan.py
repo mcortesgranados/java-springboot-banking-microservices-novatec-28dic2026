@@ -38,6 +38,14 @@ PLAN_CSS = """
   .phase-meta h4 { margin:0; font-size:.62rem; letter-spacing:.09em; }
   .phase-meta p { margin:.2rem 0 0; color:var(--ink); font-size:.8rem; line-height:1.45; }
   .phase-meta .rid { margin-right:.15rem; }
+  /* columnas nuevas de la tabla de tareas: detalle técnico y avance */
+  #fases .table-wrap table.compact td, #fases .table-wrap table.compact th { padding:.34rem .42rem; }
+  .tdet { min-width:16rem; max-width:20rem; font-size:.76rem; line-height:1.5; color:#2b3d53; }
+  .ttask { min-width:10.5rem; max-width:13rem; }
+  .tdone { min-width:10.5rem; max-width:13.5rem; }
+  .tav { min-width:4.2rem; }
+  .tav .bar { min-width:3.6rem; max-width:4.2rem; margin-bottom:.18rem; }
+  .tav b { font-size:.74rem; color:var(--ink); font-variant-numeric:tabular-nums; }
 """
 
 
@@ -111,6 +119,18 @@ def fase_cuentas(f):
     return n, h
 
 
+def avance_total():
+    """Porcentaje del plan: media del avance de las 81 tareas."""
+    tareas = [t for f in D.FASES for t in f['tareas']]
+    return 0 if not tareas else int(round(sum(t['a'] for t in tareas) / len(tareas)))
+
+
+def fase_avance(f):
+    """Porcentaje de una fase: media del avance de sus tareas."""
+    n = len(f['tareas'])
+    return 0 if not n else int(round(sum(t['a'] for t in f['tareas']) / n))
+
+
 # --------------------------------------------------------------------------- secciones HTML
 
 
@@ -125,9 +145,10 @@ def s_tablero():
     kpis = ''.join(
         f'<div class="mini kpi"><h4>{a}</h4><span class="big">{b}</span><p>{d}</p></div>' for a, b, d in tarjetas)
     filas = []
+    av = avance_total()
     for f in D.FASES:
         n, fh = fase_cuentas(f)
-        pp = pct(fh, n)
+        pp = fase_avance(f)
         filas.append([
             f'<a href="#{f["id"].lower()}"><strong>{f["id"]}</strong></a>',
             f['nombre'],
@@ -138,28 +159,28 @@ def s_tablero():
     return f"""
       <section id="tablero">
         <h2>Tablero de avance</h2>
-        <p>El plan se sigue aquí. Cada tarea tiene un estado —pendiente, en curso o hecho— y cada fase tiene una puerta de salida: el comando o la comprobación que tiene que pasar para darla por cerrada. La tabla de abajo se recalcula sola al regenerar la página.</p>
+        <p>El plan se sigue aquí. Cada tarea tiene un estado —pendiente, en curso o hecho—, un detalle técnico y un porcentaje de avance; el de la fase es la media de sus tareas y el del plan, la media de las {tot}. Cada fase tiene además una puerta de salida: el comando o la comprobación que tiene que pasar para darla por cerrada. La tabla de abajo se recalcula sola al regenerar la página.</p>
         <div class="grid-cards">{kpis}</div>
-        {bar(pct(h, tot), lg=True)}
-        <p class="kpi-line">{h} de {tot} tareas hechas · {pct(h, tot)} % del plan · {c} en curso</p>
+        {bar(av, lg=True)}
+        <p class="kpi-line">{h} de {tot} tareas hechas · {av} % del plan · {c} en curso</p>
         {hk.table(['Fase', 'Nombre', 'Tareas', 'Avance', 'Estado'], filas, 'compact')}
-        <div class="note"><strong>La primera fila del tablero que cambia es la única que importa hoy.</strong> El resto del plan está escrito para que la fase siguiente se pueda empezar sin volver a decidir nada: cada tarea dice qué archivo o clase produce y cómo se comprueba.</div>
+        <div class="note"><strong>La primera fila del tablero que cambia es la única que importa hoy.</strong> El resto del plan está escrito para que la fase siguiente se pueda empezar sin volver a decidir nada: cada tarea dice qué archivo o clase produce, qué lleva dentro desde el punto de vista técnico y cómo se comprueba.</div>
       </section>
     """
 
 
 def s_como():
     estados = [
-        [chip(D.PEND), 'No se ha empezado. El criterio de la columna «Hecho cuando» no se cumple.'],
-        [chip(D.CURSO), 'Hay trabajo hecho, pero el criterio no se cumple entero. Una tarea en curso no cuenta como avance en el porcentaje.'],
-        [chip(D.HECHO), 'El criterio se puede enseñar: una prueba que pasa, un comando que responde, un archivo que existe.'],
+        [chip(D.PEND), 'No se ha empezado. El criterio de la columna «Hecho cuando» no se cumple. Avance 0 %.'],
+        [chip(D.CURSO), 'Hay trabajo hecho, pero el criterio no se cumple entero. Aporta su porcentaje parcial: 50 % por defecto, o el que fije <code>AVANCE</code> en <code>plan_detalle.py</code>.'],
+        [chip(D.HECHO), 'El criterio se puede enseñar: una prueba que pasa, un comando que responde, un archivo que existe. Avance 100 %.'],
     ]
     return f"""
       <section id="como-usar">
         <h2>Cómo se registra el avance</h2>
         <p>El plan, el tablero y la bitácora salen del mismo archivo de datos. No se edita el HTML ni el .md a mano: se cambia el estado de la tarea y se regenera. Así el HTML, el .md y este tablero no pueden decir cosas distintas.</p>
         <div class="steps-n">
-          <div class="step-n"><span class="n">1</span><p><strong>Se edita un solo archivo:</strong> <code>AI CONTEXT/uml-build/plan_data.py</code>. El estado de cada tarea es su último campo (<code>HECHO</code>, <code>CURSO</code> o <code>PEND</code>); cada avance se añade como una fila nueva al final de <code>BITACORA</code>.</p></div>
+          <div class="step-n"><span class="n">1</span><p><strong>Se edita un solo archivo:</strong> <code>AI CONTEXT/uml-build/plan_data.py</code>. El estado de cada tarea es su último campo (<code>HECHO</code>, <code>CURSO</code> o <code>PEND</code>) y su porcentaje sale del estado (100, 50 o 0) o del mapa <code>AVANCE</code> de <code>plan_detalle.py</code>; cada avance se añade como una fila nueva al final de <code>BITACORA</code>.</p></div>
           <div class="step-n"><span class="n">2</span><p><strong>Se regenera:</strong> <code>python build_plan.py</code> escribe a la vez <code>docs/plan-implementacion.html</code> y <code>docs/plan-implementacion.md</code>, con el porcentaje, las barras y la bitácora ya calculados.</p></div>
           <div class="step-n"><span class="n">3</span><p><strong>Se comprueba y se publica:</strong> <code>python check.py</code> revisa enlaces y anclas; luego <code>git commit</code> y <code>git push</code>, y GitHub Pages publica la página en un minuto.</p></div>
           <div class="step-n"><span class="n">4</span><p><strong>Al cerrar una fase</strong> se anota en la bitácora la fecha, la fase, qué cambió y el commit, y se marca <code>HECHO</code> solo lo que tenga su evidencia.</p></div>
@@ -184,7 +205,7 @@ def s_fases():
     out = ["""
       <section id="fases">
         <h2>Las 17 fases, una por una</h2>
-        <p>Cada fase tiene un objetivo en una línea, de qué depende, qué requisitos cierra y su puerta de salida. Dentro, cada tarea dice qué entrega y cómo se sabe que está hecha. Las referencias enlazan con las páginas de análisis y con la sección de la especificación que manda.</p>"""]
+        <p>Cada fase tiene un objetivo en una línea, de qué depende, qué requisitos cierra y su puerta de salida. Dentro, cada tarea dice qué entrega, el detalle técnico de lo que hay que construir, cómo se sabe que está hecha y qué porcentaje de avance lleva. Las referencias enlazan con las páginas de análisis y con la sección de la especificación que manda.</p>"""]
     for b in D.BLOQUES:
         out.append(f'        <h3 class="block" id="{b["id"]}">Bloque {b["n"]} · {b["t"]}<span class="rng">{b["rango"]}</span></h3>')
         out.append(f'        <p class="bdesc">{b["desc"]}</p>')
@@ -194,10 +215,12 @@ def s_fases():
             deps = flink(f['deps'])
             filas = [[
                 f'<strong>{t["id"]}</strong>',
-                f'<strong>{t["t"]}.</strong> Entregable: {t["e"]}.',
-                t['h'],
+                f'<div class="ttask"><strong>{t["t"]}.</strong> Entregable: {t["e"]}.</div>',
+                f'<div class="tdet">{t["d"]}</div>',
+                f'<div class="tdone">{t["h"]}</div>',
                 refs(t['r']),
                 chip(t['s']),
+                f'<div class="tav">{bar(t["a"])}<b>{t["a"]} %</b></div>',
             ] for t in f['tareas']]
             out.append(f'        <h4 class="phase" id="{f["id"].lower()}"><span class="fid">{f["id"]}</span> {f["nombre"]} {chip(fase_estado(f))}</h4>')
             out.append(f'        <p class="ph-obj">{f["objetivo"]}</p>')
@@ -207,7 +230,7 @@ def s_fases():
                        f'<div><h4>Requisitos</h4><p>{refs(f["reqs"])}</p></div>'
                        f'<div><h4>Especificación</h4><p>{f["spec"]}</p></div>'
                        '</div>')
-            out.append(hk.table(['ID', 'Tarea y entregable', 'Hecho cuando', 'Refs', 'Estado'], filas, 'compact'))
+            out.append(hk.table(['ID', 'Tarea y entregable', 'Detalle técnico', 'Hecho cuando', 'Refs', 'Estado', 'Avance'], filas, 'compact'))
     out.append('      </section>')
     return '\n'.join(out)
 
@@ -273,13 +296,15 @@ def md_avance():
     filas = []
     for f in D.FASES:
         n, fh = fase_cuentas(f)
-        filas.append(f'| {f["id"]} | {md(f["nombre"])} | {n} | {fh}/{n} · {pct(fh, n)} % | {fase_estado(f)} |')
+        pp = fase_avance(f)
+        filas.append(f'| {f["id"]} | {md(f["nombre"])} | {n} | {fh}/{n} · {pp} % | {fase_estado(f)} |')
     return '\n'.join([
         '## Avance', '',
+        'El porcentaje de cada tarea sale de su estado (hecho 100, en curso 50, pendiente 0) o del mapa `AVANCE` de `plan_detalle.py`; el de la fase es la media de sus tareas y el del plan, la media de las 81.', '',
         '| Fase | Nombre | Tareas | Avance | Estado |',
         '|---|---|---|---|---|',
         *filas, '',
-        f'**Total:** {tot} tareas · {h} {plural(h, "hecha", "hechas")} · {c} en curso · {p} pendientes · {pct(h, tot)} %.', '',
+        f'**Total:** {tot} tareas · {h} {plural(h, "hecha", "hechas")} · {c} en curso · {p} pendientes · {avance_total()} %.', '',
     ])
 
 
@@ -288,15 +313,15 @@ def md_como():
         '## Cómo se registra el avance', '',
         'El plan, el tablero y la bitácora salen del mismo archivo de datos. No se edita el HTML ni este .md a mano:',
         'se cambia el estado de la tarea y se regenera.', '',
-        '1. Se edita `AI CONTEXT/uml-build/plan_data.py`. El estado de cada tarea es su último campo (`HECHO`, `CURSO` o `PEND`); cada avance se añade como una fila nueva al final de `BITACORA`.',
+        '1. Se edita `AI CONTEXT/uml-build/plan_data.py`. El estado de cada tarea es su último campo (`HECHO`, `CURSO` o `PEND`) y su porcentaje sale del estado (100, 50 o 0) o del mapa `AVANCE` de `plan_detalle.py`; cada avance se añade como una fila nueva al final de `BITACORA`.',
         '2. Se ejecuta `python build_plan.py`: escribe a la vez `docs/plan-implementacion.html` y `docs/plan-implementacion.md`.',
         '3. Se ejecuta `python check.py`, y luego `git commit` y `git push`.',
         '4. Al cerrar una fase se anota en la bitácora la fecha, la fase, qué cambió y el commit.', '',
         '| Estado | Qué significa |',
         '|---|---|',
-        '| pendiente | No se ha empezado. El criterio de la columna «Hecho cuando» no se cumple. |',
-        '| en curso | Hay trabajo hecho, pero el criterio no se cumple entero. No cuenta como avance en el porcentaje. |',
-        '| hecho | El criterio se puede enseñar: una prueba que pasa, un comando que responde, un archivo que existe. |', '',
+        '| pendiente | No se ha empezado. El criterio de la columna «Hecho cuando» no se cumple. Avance 0 %. |',
+        '| en curso | Hay trabajo hecho, pero el criterio no se cumple entero. Aporta su porcentaje parcial: 50 % por defecto, o el que fije `AVANCE` en `plan_detalle.py`. |',
+        '| hecho | El criterio se puede enseñar: una prueba que pasa, un comando que responde, un archivo que existe. Avance 100 %. |', '',
         '- Una tarea no se marca hecha por estar escrita, sino cuando su criterio se puede enseñar.',
         '- Una fase se cierra cuando su puerta de salida pasa.',
         '- Lo que se corta no se borra: queda pendiente, se anota en la bitácora y se declara en RD-08 y en §16.2 de la especificación.',
@@ -327,10 +352,10 @@ def md_fases():
             out.append('')
             out.append(f'**Especificación.** {md(f["spec"])}')
             out.append('')
-            out.append('| ID | Tarea y entregable | Hecho cuando | Refs | Estado |')
-            out.append('|---|---|---|---|---|')
+            out.append('| ID | Tarea y entregable | Detalle técnico | Hecho cuando | Refs | Estado | Avance |')
+            out.append('|---|---|---|---|---|---|---|')
             for t in f['tareas']:
-                out.append(f'| {t["id"]} | **{md(t["t"])}.** Entregable: {md(t["e"])}. | {md(t["h"])} | {", ".join(t["r"]) or "—"} | {t["s"]} |')
+                out.append(f'| {t["id"]} | **{md(t["t"])}.** Entregable: {md(t["e"])}. | {md(t["d"])} | {md(t["h"])} | {", ".join(t["r"]) or "—"} | {t["s"]} | {t["a"]} % |')
             out.append('')
     return '\n'.join(out)
 
@@ -423,7 +448,7 @@ def build_html():
         rail=rail,
         sections=sections,
         foot='Plan de implementación · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="modelo-de-datos.html">Modelo de datos</a> · <a href="arquitectura.html">Arquitectura</a> · <a href="despliegue.html">Despliegue</a> · <a href="especificacion-implementacion.md">Especificación (.md)</a> · <a href="plan-implementacion.md">Plan (.md)</a>.',
-        rail_foot=f'Ejecución · Plan por fases<br>{len(D.FASES)} fases · {tot} tareas<br>{h} {plural(h, "hecha", "hechas")} · {pct(h, tot)} %',
+        rail_foot=f'Ejecución · Plan por fases<br>{len(D.FASES)} fases · {tot} tareas<br>{h} {plural(h, "hecha", "hechas")} · {avance_total()} %',
         extra_links='<a class="back" href="especificacion-implementacion.md">Especificación (.md)</a>',
         extra_css=PLAN_CSS,
         brand='Ejecución',
