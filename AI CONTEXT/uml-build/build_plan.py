@@ -265,7 +265,7 @@ def s_traz():
 
 
 def s_bitacora():
-    filas = [[b['f'], b['fase'], b['a'], b['e']] for b in D.BITACORA]
+    filas = [[b['f'], b['fase'], b['a'], b['e']] for b in reversed(D.BITACORA)]
     return f"""
       <section id="bitacora">
         <h2>Bitácora de avances</h2>
@@ -387,7 +387,7 @@ def md_bitacora():
     out = ['## Bitácora de avances', '',
            'Una fila por avance. Es el registro que se lee en la entrevista para contar qué se hizo y en qué orden; los estados del tablero son el resumen.', '',
            '| Fecha | Fase | Avance | Evidencia |', '|---|---|---|---|']
-    for b in D.BITACORA:
+    for b in reversed(D.BITACORA):
         out.append(f'| {b["f"]} | {b["fase"]} | {md(b["a"])} | {md(b["e"])} |')
     out.append('')
     return '\n'.join(out)

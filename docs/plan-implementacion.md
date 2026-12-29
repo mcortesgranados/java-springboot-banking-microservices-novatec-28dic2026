@@ -18,7 +18,7 @@ El porcentaje de cada tarea sale de su estado (hecho 100, en curso 50, pendiente
 
 | Fase | Nombre | Tareas | Avance | Estado |
 |---|---|---|---|---|
-| F0 | Preparación del repositorio y del entorno | 5 | 1/5 · 20 % | en curso |
+| F0 | Preparación del repositorio y del entorno | 5 | 2/5 · 40 % | en curso |
 | F1 | ms-productos: dominio | 5 | 0/5 · 0 % | pendiente |
 | F2 | ms-productos: persistencia | 5 | 0/5 · 0 % | pendiente |
 | F3 | ms-productos: aplicación y web | 6 | 0/6 · 0 % | pendiente |
@@ -36,7 +36,7 @@ El porcentaje de cada tarea sale de su estado (hecho 100, en curso 50, pendiente
 | F15 | README, Postman y supuestos | 4 | 0/4 · 0 % | pendiente |
 | F16 | cierre: verificación y entrega | 5 | 0/5 · 0 % | pendiente |
 
-**Total:** 81 tareas · 1 hecha · 0 en curso · 80 pendientes · 1 %.
+**Total:** 81 tareas · 2 hechas · 0 en curso · 79 pendientes · 2 %.
 
 ## Cómo se registra el avance
 
@@ -80,7 +80,7 @@ El repositorio, el build vacío y este mismo plan. Nada de negocio todavía: lo 
 | ID | Tarea y entregable | Detalle técnico | Hecho cuando | Refs | Estado | Avance |
 |---|---|---|---|---|---|---|
 | F0-T1 | **Publicar el plan y su registro de avance.** Entregable: esta página, `docs/plan-implementacion.html`, y su versión `docs/plan-implementacion.md`, generadas por `build_plan.py` desde `plan_data.py`. | El tablero, las fases, la trazabilidad y la bitácora se generan desde plan_data.py con build_plan.py, que escribe a la vez el HTML y el Markdown; los dos formatos no pueden divergir. La página reutiliza el bloque de estilos de index.html mediante page.page() y añade su propio CSS (barras, chips, cajas de fase) por el parámetro extra_css. check.py valida anclas, enlaces y número de SVG; el commit y el push publican en GitHub Pages en cerca de un minuto. | la página está enlazada desde `index.html` y `check.py` sale limpio | — | hecho | 100 % |
-| F0-T2 | **Crear el esqueleto del monorepo.** Entregable: carpetas `api-gateway/`, `ms-productos/`, `ms-solicitudes/`, `frontend/`, `postman/` y `docs/diagramas/`, más `.gitignore`. | Se crean las carpetas api-gateway, ms-productos, ms-solicitudes, frontend, postman y docs/diagramas, con los paquetes base com.banca.tecnica.productos, com.banca.tecnica.solicitudes y com.banca.tecnica.gateway. El .gitignore deja fuera target/, build/, node_modules/, dist/, .env, .idea y *.iml. Git no versiona carpetas vacías: cada hoja lleva su primer archivo real o un .gitkeep hasta que lleguen los pom.xml de F0-T3. | el árbol coincide con el de la especificación (§2.1) y `git status` no ofrece `target/`, `node_modules/`, `.env` ni `dist/` | ENT-01, ENT-05 | pendiente | 0 % |
+| F0-T2 | **Crear el esqueleto del monorepo.** Entregable: carpetas `api-gateway/`, `ms-productos/`, `ms-solicitudes/`, `frontend/`, `postman/` y `docs/diagramas/`, más `.gitignore`. | Se crean las carpetas api-gateway, ms-productos, ms-solicitudes, frontend, postman y docs/diagramas, con los paquetes base com.banca.tecnica.productos, com.banca.tecnica.solicitudes y com.banca.tecnica.gateway. El .gitignore deja fuera target/, build/, node_modules/, dist/, .env, .idea y *.iml. Git no versiona carpetas vacías: cada hoja lleva su primer archivo real o un .gitkeep hasta que lleguen los pom.xml de F0-T3. | el árbol coincide con el de la especificación (§2.1) y `git status` no ofrece `target/`, `node_modules/`, `.env` ni `dist/` | ENT-01, ENT-05 | hecho | 100 % |
 | F0-T3 | **POM de cada módulo.** Entregable: `pom.xml` de `ms-productos`, `ms-solicitudes` y `api-gateway` con las dependencias de §3.1 (Resilience4j en ms-solicitudes; Spring Cloud Gateway en el gateway). | Cada módulo es un proyecto Maven independiente con spring-boot-starter-parent 3.x: ms-productos y ms-solicitudes usan web, data-jpa, validation, security, oauth2-resource-server, actuator, cache, caffeine, spring-kafka, postgresql, flyway-core y flyway-database-postgresql, y springdoc; ms-solicitudes añade resilience4j-spring-boot3; el gateway usa spring-cloud-starter-gateway con el BOM 2023.x. Pruebas: starter-test, spring-kafka-test y testcontainers. Java 17 en maven-compiler-plugin. | `mvn -q -DskipTests package` produce un jar en los tres módulos y `mvn -q dependency:tree` resuelve sin conflictos | RT-01, RT-05 | pendiente | 0 % |
 | F0-T4 | **application.yml base de los tres módulos.** Entregable: los tres `application.yml` con `server.port` (8080, 8081, 8082), datasource, flyway, kafka, jwt, actuator y springdoc, con los valores de §14.2. | Cada application.yml fija server.port (8080, 8081, 8082), datasource hacia db-productos o db-solicitudes con credenciales por variables de entorno, flyway.enabled=true, kafka en kafka:9092, jwt.secret y jwt.issuer tomados de JWT_SECRET y JWT_ISSUER, management.endpoints.web.exposure.include=health,info, springdoc.swagger-ui.path=/swagger-ui.html y el patrón de log con %X{correlationId}. ms-productos declara spring.cache (Caffeine, productos, 600 s); ms-solicitudes, productos.catalogo.url y resilience4j. | cada módulo arranca con `mvn spring-boot:run` sin fallos de enlace de propiedades y escucha en su puerto | RT-01 | pendiente | 0 % |
 | F0-T5 | **Variables de entorno de ejemplo.** Entregable: `.env.example` con `POSTGRES_USER`, `POSTGRES_PASSWORD`, `JWT_SECRET` y `JWT_ISSUER`; `.env` dentro de `.gitignore`. | El archivo versionado lleva POSTGRES_USER, POSTGRES_PASSWORD, JWT_SECRET (al menos 32 caracteres para HS256) y JWT_ISSUER con valores de ejemplo que se cambian en cada máquina. El compose los inyecta como variables y ninguna contraseña se escribe en el YAML ni en el código; .env está en .gitignore y se copia con cp .env.example .env antes del primer docker compose up. Así se cumple ENT-04 y se deja listo VER-06. | `.env.example` se versiona, `.env` no, y ninguna contraseña aparece en el YAML ni en el código | ENT-04, VER-06 | pendiente | 0 % |
@@ -510,6 +510,7 @@ Una fila por avance. Es el registro que se lee en la entrevista para contar qué
 
 | Fecha | Fase | Avance | Evidencia |
 |---|---|---|---|
+| 2026-12-28 | F0 | Se crea el esqueleto del monorepo: carpetas api-gateway, ms-productos, ms-solicitudes, frontend, postman y docs/diagramas; en los tres módulos Java, el paquete base (com.banca.tecnica.gateway, productos y solicitudes), src/main/resources y src/test/java; en los dos servicios, resources/db/migration. El .gitignore cubre target/, build/, node_modules/, dist/, .angular/, .env, .idea/, *.iml, __pycache__ y *.pyc. F0-T2 pasa a hecho; el tablero queda en 2/81. | commit a707357 · .gitignore · docs/diagramas/ |
 | 2026-12-28 | F0 | Se publica el plan: 17 fases, 81 tareas, tablero de avance, orden de dependencias, trazabilidad y bitácora. F0-T1 pasa a hecho; el resto queda pendiente. | docs/plan-implementacion.html · docs/plan-implementacion.md |
 
 ## Si el reloj aprieta: qué se recorta y en qué orden

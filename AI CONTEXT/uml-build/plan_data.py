@@ -51,7 +51,7 @@ FASES = [
            'la página está enlazada desde <code>index.html</code> y <code>check.py</code> sale limpio', [], HECHO),
          T('F0-T2', 'Crear el esqueleto del monorepo',
            'carpetas <code>api-gateway/</code>, <code>ms-productos/</code>, <code>ms-solicitudes/</code>, <code>frontend/</code>, <code>postman/</code> y <code>docs/diagramas/</code>, más <code>.gitignore</code>',
-           'el árbol coincide con el de la especificación (§2.1) y <code>git status</code> no ofrece <code>target/</code>, <code>node_modules/</code>, <code>.env</code> ni <code>dist/</code>', ['ENT-01', 'ENT-05'], PEND),
+           'el árbol coincide con el de la especificación (§2.1) y <code>git status</code> no ofrece <code>target/</code>, <code>node_modules/</code>, <code>.env</code> ni <code>dist/</code>', ['ENT-01', 'ENT-05'], HECHO),
          T('F0-T3', 'POM de cada módulo',
            '<code>pom.xml</code> de <code>ms-productos</code>, <code>ms-solicitudes</code> y <code>api-gateway</code> con las dependencias de §3.1 (Resilience4j en ms-solicitudes; Spring Cloud Gateway en el gateway)',
            '<code>mvn -q -DskipTests package</code> produce un jar en los tres módulos y <code>mvn -q dependency:tree</code> resuelve sin conflictos', ['RT-01', 'RT-05'], PEND),
@@ -435,6 +435,9 @@ BITACORA = [
     {'f': '2026-12-28', 'fase': 'F0',
      'a': 'Se publica el plan: 17 fases, 81 tareas, tablero de avance, orden de dependencias, trazabilidad y bitácora. F0-T1 pasa a hecho; el resto queda pendiente.',
      'e': 'docs/plan-implementacion.html · docs/plan-implementacion.md'},
+    {'f': '2026-12-28', 'fase': 'F0',
+     'a': 'Se crea el esqueleto del monorepo: carpetas api-gateway, ms-productos, ms-solicitudes, frontend, postman y docs/diagramas; en los tres módulos Java, el paquete base (com.banca.tecnica.gateway, productos y solicitudes), src/main/resources y src/test/java; en los dos servicios, resources/db/migration. El .gitignore cubre target/, build/, node_modules/, dist/, .angular/, .env, .idea/, *.iml, __pycache__ y *.pyc. F0-T2 pasa a hecho; el tablero queda en 2/81.',
+     'e': 'commit a707357 · .gitignore · docs/diagramas/'},
 ]
 
 
