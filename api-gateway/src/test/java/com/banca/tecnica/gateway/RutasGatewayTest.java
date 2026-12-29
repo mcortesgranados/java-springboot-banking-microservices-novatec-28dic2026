@@ -6,12 +6,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.security.config.web.server.ServerHttpSecurity;
-import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -35,11 +31,11 @@ import static org.assertj.core.api.Assertions.assertThat;
  * gateway enruta de verdad por ese prefijo. Como {@code ms-productos} y
  * {@code ms-solicitudes} no tienen que estar levantados, la prueba sustituye las dos URI
  * por servidores HTTP mínimos (reactor-netty) que responden con el servicio y la ruta que
- * recibieron; el resto de la ruta (id y predicado) es el mismo del YAML.</p>
+ * recibieron; el resto de la ruta (id y predicado) es el mismo del YAML. Las peticiones
+ * llevan un token CLIENTE válido porque el gateway ya tiene su filtro de JWT (F10-T2).</p>
  */
 @SpringBootTest(classes = GatewayApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureWebTestClient
-@Import(RutasGatewayTest.SinSeguridad.class)
 class RutasGatewayTest {
 
     private static final DisposableServer PRODUCTOS = stub("productos");
@@ -72,8 +68,8 @@ class RutasGatewayTest {
                 () -> "http://127.0.0.1:" + SOLICITUDES.port());
         registro.add("spring.cloud.gateway.server.webflux.routes[1].predicates[0]",
                 () -> "Path=/api/solicitudes/**");
-        registro.add("jwt.secret", () -> "secreto-de-prueba-para-hs256-banco-tecnica-2026");
-        registro.add("jwt.issuer", () -> "banco-tecnica-pruebas");
+        registro.add("jwt.secret", () -> TokensDePrueba.SECRETO);
+        registro.add("jwt.issuer", () -> TokensDePrueba.EMISOR);
     }
 
     @AfterAll
@@ -82,26 +78,15 @@ class RutasGatewayTest {
         SOLICITUDES.disposeNow();
     }
 
-    /**
-     * Mientras la seguridad del gateway sea F10-T2, Spring Boot, con el arranque de recurso
-     * OAuth2 en el classpath, pone su cadena por defecto y responde 401 a todo. Esta cadena
-     * deja pasar la peticion para probar solo el enrutado; desaparece cuando F10-T2 ponga
-     * la cadena real con {@code JwtGlobalFilter}.
-     */
-    @TestConfiguration
-    static class SinSeguridad {
-
-        @Bean
-        SecurityWebFilterChain cadenaDePrueba(ServerHttpSecurity http) {
-            return http.csrf(ServerHttpSecurity.CsrfSpec::disable)
-                    .authorizeExchange(intercambios -> intercambios.anyExchange().permitAll())
-                    .build();
-        }
+    private String autorizacionCliente() {
+        return "Bearer " + TokensDePrueba.token("CLIENTE");
     }
 
     @Test
     void elPrefijoDeProductosLlegaAlCatalogo() {
-        cliente.get().uri("/api/productos/AHO-01").exchange()
+        cliente.get().uri("/api/productos/AHO-01")
+                .header(HttpHeaders.AUTHORIZATION, autorizacionCliente())
+                .exchange()
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.servicio").isEqualTo("productos")
@@ -110,7 +95,9 @@ class RutasGatewayTest {
 
     @Test
     void elPrefijoDeSolicitudesLlegaASolicitudes() {
-        cliente.get().uri("/api/solicitudes/5d6e7f80-1a2b-4c3d-9e4f-5a6b7c8d9e0f").exchange()
+        cliente.get().uri("/api/solicitudes/5d6e7f80-1a2b-4c3d-9e4f-5a6b7c8d9e0f")
+                .header(HttpHeaders.AUTHORIZATION, autorizacionCliente())
+                .exchange()
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.servicio").isEqualTo("solicitudes")
@@ -119,7 +106,9 @@ class RutasGatewayTest {
 
     @Test
     void unaRutaFueraDeLosDosPrefijosNoLlegaANingunServicio() {
-        cliente.get().uri("/api/otra-cosa").exchange()
+        cliente.get().uri("/api/otra-cosa")
+                .header(HttpHeaders.AUTHORIZATION, autorizacionCliente())
+                .exchange()
                 .expectStatus().isNotFound();
     }
 
