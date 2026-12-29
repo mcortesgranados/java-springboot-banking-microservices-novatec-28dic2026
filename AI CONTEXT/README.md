@@ -5,6 +5,41 @@ Actualizado: 2026-12-29. Idioma de trabajo y de todos los artefactos: **español
 
 ---
 
+## 0. Estado actual (2026-12-29) — retomar por aquí
+
+**Tablero:** 46 de 81 tareas hechas (58 %), 1 en curso (F0-T4 al 70 %) y 34 pendientes. La fuente es `docs/plan-implementacion.html` (`#tablero`) y `plan_data.py`; el detalle de cada fase hecha está en §8 y en la bitácora del plan.
+
+| Fase | Qué es | Tareas | Avance |
+|---|---|---|---|
+| F0 | Preparación del repositorio y del entorno | 4/5 (F0-T4 en curso) | 94 % |
+| F1 | ms-productos: dominio | 5/5 | 100 % |
+| F2 | ms-productos: persistencia | 5/5 | 100 % |
+| F3 | ms-productos: aplicación y web | 6/6 | 100 % |
+| F4 | ms-productos: seguridad, caché y eventos | 5/5 | 100 % |
+| F5 | ms-solicitudes: dominio | 5/5 | 100 % |
+| F6 | ms-solicitudes: persistencia e idempotencia | 5/5 | 100 % |
+| F7 | ms-solicitudes: cliente REST y resiliencia | 5/5 | 100 % |
+| F8 | ms-solicitudes: aplicación, web y seguridad | 6/6 | 100 % |
+| F9 | ms-solicitudes: consumo del evento | 0/5 | 0 % |
+| F10 | api-gateway | 0/4 | 0 % |
+| F11 | frontend Angular | 0/5 | 0 % |
+| F12 | contenedores y docker compose | 0/5 | 0 % |
+| F13 | pruebas de integración y cobertura | 0/4 | 0 % |
+| F14 | pipeline de integración continua | 0/2 | 0 % |
+| F15 | README, Postman y supuestos | 0/4 | 0 % |
+| F16 | cierre: verificación y entrega | 0/5 | 0 % |
+
+**Siguiente tarea:** F9-T1 (`EventoProductoDesactivado`, el mensaje propio del consumidor). Le siguen F9-T2 a F9-T5 (tienda de idempotencia, listener con `@KafkaListener` y `@Transactional`, `rechazarPendientes(codigo, eventoId)` y la prueba con PostgreSQL y Kafka en Testcontainers) y después F10.
+
+**Pendiente inmediato y deuda:**
+- **F0-T4 (en curso, 70 %):** los tres `application.yml` están escritos y verificados; falta el arranque real con `mvn spring-boot:run`. Ya existen las clases `main` de ms-productos (F3) y ms-solicitudes (F8); falta la de `api-gateway` (F10), y para arrancar hacen falta PostgreSQL y Kafka con los nombres del compose (`db-productos`, `db-solicitudes`, `kafka`), que llegan en F12 o se levantaban a mano con contenedores.
+- **Docker Desktop tiene que estar corriendo** para las pruebas `*IT` (Testcontainers). No lo estaba al empezar F6: se arranca con `Start-Process 'C:\Users\user\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe'` y el motor responde en unos segundos.
+- Sin `.gitattributes`: Git avisa de LF → CRLF en los `.md` y los `.py`. Cosmético.
+- Capturas finales de las páginas: opcionales; no hay cambios visuales pendientes conocidos.
+- No se ha levantado nunca el contexto completo de Spring de ninguno de los dos servicios (solo rebanadas: `@DataJpaTest`, `@WebMvcTest`, pruebas unitarias). El primer arranque de verdad será F0-T4 o F13.
+
+---
+
 ## 1. Qué existe y en dónde
 
 Raíz del proyecto: `E:\java-springboot-banking-microservices-novatec-28dic2026` (repo Git en `main`, con remoto en GitHub). La carpeta `docs/` es la que publica GitHub Pages: **el nombre en plural es obligatorio**, porque Pages solo acepta `/` o `/docs`. Lleva `.nojekyll` para que Jekyll no procese `index.md` ni pise el `index.html`.
@@ -166,7 +201,7 @@ El plan **sí** se genera, y en dos formatos a la vez: `plan_data.py` es el dato
 | `page.py` | Plantilla de página: lee el `<style>` de `docs/index.html`, añade `EXTRA_CSS`, arma masthead/hero/rail/quick/footer y el JS de scroll-spy. Acepta `extra_css` (solo el plan lo usa) y `brand` (el texto que sigue a «Líder Técnico Java» en la marca: «Análisis y diseño» por defecto, «Ejecución» en el plan). **Ruta `DOC` hardcodeada** al proyecto. |
 | `build_casos.py` / `build_clases.py` / `build_secuencia.py` / `build_estados.py` / `build_datos.py` / `build_arquitectura.py` / `build_despliegue.py` | Textos de las secciones + tablas + llamadas a los `build()`. |
 | `plan_data.py` | **Datos del plan**: `BLOQUES` (5), `FASES` (17, cada una con objetivo, `deps`, `reqs`, `spec`, `puerta` y `tareas`), `BITACORA`, `TRAZ` (52 requisitos) y `RECORTES`. Los estados son `HECHO` / `CURSO` / `PEND`. Al cargar, pega a cada tarea su detalle (`t['d']`, de `plan_detalle.py`) y su avance (`t['a']` = `AVANCE[id]` o 100/50/0 según el estado). |
-| `plan_detalle.py` | **Detalle técnico por tarea** (añadido el 2026-12-28): `DETALLE` (81 textos, uno por tarea, de 336 a 508 caracteres; mínimo exigido 300) y `AVANCE` (mapa opcional id → % para avances parciales a mano; vacío hoy). Se importa desde `plan_data.py`. Texto plano en español, sin `|`, `<` ni `>` sueltos; admite el mismo marcado mínimo que `plan_data.py`. |
+| `plan_detalle.py` | **Detalle técnico por tarea** (añadido el 2026-12-28): `DETALLE` (81 textos, uno por tarea, de 336 a 508 caracteres; mínimo exigido 300) y `AVANCE` (mapa opcional id → % para avances parciales a mano; hoy solo `{'F0-T4': 70}`). Se importa desde `plan_data.py`. Texto plano en español, sin `|`, `<` ni `>` sueltos; admite el mismo marcado mínimo que `plan_data.py`. |
 | `build_plan.py` | **Generador del plan**: `build_html()` y `build_md()` sobre `plan_data.py`; `PLAN_CSS` (barras, chips, cajas de fase, `td:first-child` sin salto, y las clases de las columnas nuevas: `.tdet`, `.ttask`, `.tdone`, `.tav`, más el ajuste de padding de `#fases`); convierte el marcado mínimo de los datos a Markdown con `md()`. Calcula el avance con `avance_total()` y `fase_avance()` (media de los avances de las tareas), el estado por fase y el grafo inverso (`desbloquea`). |
 | `check.py` | Verificación estructural de las nueve páginas (incluye `despliegue.html` y el plan). |
 | `t_svg.py` / `t_sd.py` / `t_st.py` / `t_er.py` / `t_ar.py` | Render aislado de un diagrama para revisarlo con Chrome. |
@@ -297,7 +332,7 @@ Página **`docs/arquitectura.html`** (DIA-01) creada con `arkit.py` + `ar1..ar2.
 
 **Casos de uso, controlador, seguridad y pruebas (F8 completa: F8-T1 a F8-T6, commit `86ac26f`):** 15 archivos en `main` y 2 de prueba. Se estrena la clase `main` `SolicitudesApplication` (`@SpringBootApplication` en `com.banca.tecnica.solicitudes`), la que esperaba F0-T4 y la que encuentran los `@WebMvcTest`. Puerto `GestionSolicitudesUseCase` (`crear`, `aprobar`, `consultar`, `listarPorCliente`) y excepción `VersionDesactualizadaException` (409, «La solicitud cambió mientras se procesaba: vuelva a consultarla.») para el choque de `version` entre dos aprobaciones. `GestionSolicitudesServicio`: `crear` sigue §7.1 (valida documento, monto y código; `existePendiente` antes del catálogo; obtiene el producto; valida; `Solicitud.crear`; rechaza si hay motivo; guarda; 409 sin llamar al catálogo y 503 sin guardar nada); `aprobar` sigue §7.2 (404, `exigirEstadoPendiente`, revalida el catálogo, `actualizarInstantanea` y `rechazar` o `aprobar` según `validar`, con el asesor en el log); `consultar` y `listarPorCliente` con `readOnly = true` y la regla «un cliente solo ve las suyas»: leen `SecurityContextHolder` y, si el token solo tiene `ROLE_CLIENTE`, exigen que el documento sea el `sub`; si no, lanzan `AccessDeniedException`, que la cadena de seguridad convierte en 403 `SIN_PERMISO`. `SolicitudController` con las cuatro rutas y `@PreAuthorize` (crear CLIENTE; aprobar ASESOR con asesor = `auth.getName()`; consultar y listar ASESOR y CLIENTE), `CrearSolicitudRequest` con validaciones Jakarta, `SolicitudResponse` con `producto` anulable y el subrecord `Producto`, `SolicitudWebMapper`, `PaginaRespuesta` y `ErrorRespuesta` copiados de ms-productos. Seguridad: `SeguridadConfig` (mismas rutas públicas, `JwtDecoder` HS256, 401 `NO_AUTENTICADO`, 403 `SIN_PERMISO`), `JwtAuthenticationFilter`, `RolUsuario` y `CorrelationIdFilter`; el `accessDeniedHandler` usa el mensaje propio cuando la excepción no es `AuthorizationDeniedException` (el 403 de un `@PreAuthorize` lleva el texto genérico y el de una solicitud ajena «Un cliente solo puede consultar sus propias solicitudes.», anotado en §5.8). `ManejadorErrores`: `ErrorDeNegocio`, validación Jakarta, petición ilegible (incluye id que no es UUID y parámetro ausente), `DataIntegrityViolationException` con `ux_solicitud_pendiente` → 409 `SOLICITUD_PENDIENTE_DUPLICADA` y `ObjectOptimisticLockingFailureException` → 409 `VERSION_DESACTUALIZADA`. Pruebas: `GestionSolicitudesServicioTest` con Mockito, 15 pruebas (`crearConProductoSimulado`, `crearSinProducto`, `crearMonedaDistinta`, `crearDuplicada` con `verify(catalogo, never())`, `crearCatalogoCaido`, `crearDocumentoInvalido`, `aprobarCerrada`, `aprobarInexistente`, `aprobarRevalidacionConMotivo`, `aprobarOk` con instantánea refrescada, `aprobarCatalogoCaido`, `consultarInexistente`, `consultarSoloLaPropia`, `asesorVeCualquiera`, `listarRespetaElDocumentoDelCliente`); `SolicitudControllerTest` con `@WebMvcTest`, JWT HS256 reales y 17 pruebas (401 sin token, CLIENTE 403 en la aprobación, ASESOR 403 creando, 201 con `Location` y JSON, rechazo por reglas también 201 y `producto` null para `PRODUCTO_NO_EXISTE`, 400 de validación y de moneda desconocida, 409 duplicado con los tres campos y `correlationId`, 503 con `correlationId`, 200 de aprobación con asesor = `sub`, 200 `RECHAZADA` tras revalidar, 409 `SOLICITUD_NO_PENDIENTE`, 409 `VERSION_DESACTUALIZADA`, 404, 403 de solicitud ajena, 400 de UUID mal formado, listado con `PaginaRespuesta`, y 400 de documento ausente, mal formado, `page` y `size`). `mvn -o package`: 48 pruebas unitarias (15 + 17 + 9 + 5 + 2), 0 fallos, jar `ms-solicitudes-1.0.0.jar`. Tablero: 46/81 hechas, 1 en curso (F0-T4 al 70 %), 34 pendientes, 58 % global; F8 6/6 · 100 %.
 
-**Para la entrega real:** el código de `ms-productos` está hecho hasta F4 (dominio, persistencia, web, seguridad, caché y eventos, `61f97a9`) y el de `ms-solicitudes` hasta F8 (dominio `37e473b`, persistencia e idempotencia `5062f92`, cliente REST con resiliencia `c4fb4d8`, y casos de uso, web y seguridad `86ac26f`); `F0-T4` sigue en curso al 70 % (ya existe la `main` de ms-solicitudes; falta la de `api-gateway` y arrancar con contenedores). Faltan `ms-solicitudes` F9 (consumo del evento `ProductoDesactivado`), las rutas y el filtro de `api-gateway` (F10–F11), el `frontend` Angular (F12–F13), el `docker-compose.yml`, el README del repo con los 8 puntos, la colección Postman y el pipeline (F14–F16). La siguiente tarea pendiente es **F9-T1** (`EventoProductoDesactivado` y la configuración del consumidor). El orden y las puertas viven en `plan_data.py`; el diseño, en `docs/especificacion-implementacion.md`.
+**Para la entrega real:** el código de `ms-productos` está hecho hasta F4 (dominio, persistencia, web, seguridad, caché y eventos, `61f97a9`) y el de `ms-solicitudes` hasta F8 (dominio `37e473b`, persistencia e idempotencia `5062f92`, cliente REST con resiliencia `c4fb4d8`, y casos de uso, web y seguridad `86ac26f`); `F0-T4` sigue en curso al 70 % (ya existe la `main` de ms-solicitudes; falta la de `api-gateway` y arrancar con contenedores). Faltan, en el orden del plan: **F9** (consumo del evento `ProductoDesactivado` en ms-solicitudes), **F10** (`api-gateway`: rutas, filtro JWT y prueba), **F11** (frontend Angular), **F12** (`docker-compose.yml`, Dockerfiles y arranque), **F13** (pruebas de integración de los flujos y cobertura con JaCoCo), **F14** (pipeline de integración continua), **F15** (README del repo con los 8 puntos, colección Postman y supuestos) y **F16** (cierre: verificación y entrega, tag `v1.0.0`). La siguiente tarea pendiente es **F9-T1** (`EventoProductoDesactivado`). El orden y las puertas viven en `plan_data.py`; el diseño, en `docs/especificacion-implementacion.md`.
 
 ---
 
