@@ -146,6 +146,31 @@ public class GestionSolicitudesServicio implements GestionSolicitudesUseCase {
     }
 
     /**
+     * Aplica el evento {@code ProductoDesactivado} (§7.3, COM-02): delega en el UPDATE masivo
+     * del repositorio, que pasa a RECHAZADA con motivo {@code PRODUCTO_DESACTIVADO}, fecha de
+     * actualización nueva y {@code version} incrementada todas las PENDIENTE del código.
+     *
+     * <p>{@code @Transactional} con propagación REQUIRED: la llama el listener del evento, que
+     * ya abrió transacción, y se une a ella para que el INSERT en {@code evento_procesado} y
+     * este UPDATE se confirmen juntos o no se confirme ninguno. Llamada suelta abre su propia
+     * transacción.</p>
+     *
+     * @return filas PENDIENTE que pasaron a RECHAZADA (para el log)
+     */
+    @Override
+    @Transactional
+    public int rechazarPendientes(String codigo, UUID eventoId) {
+        if (codigo == null || codigo.isBlank()) {
+            log.warn("Evento {} sin código de producto: no hay solicitudes que rechazar", eventoId);
+            return 0;
+        }
+        int afectadas = repositorio.rechazarPendientes(codigo);
+        log.info("Evento {}: producto {} desactivado, {} solicitudes PENDIENTE pasan a RECHAZADA con motivo {}",
+                eventoId, codigo, afectadas, MotivoRechazo.PRODUCTO_DESACTIVADO);
+        return afectadas;
+    }
+
+    /**
      * UC-10: un token que solo tiene ROLE_CLIENTE ve únicamente las solicitudes cuyo
      * documento es su {@code sub}. Un ASESOR (o un ADMINISTRADOR) ve cualquiera. Sin
      * autenticación en el contexto (pruebas unitarias, llamadas internas) no restringe: la

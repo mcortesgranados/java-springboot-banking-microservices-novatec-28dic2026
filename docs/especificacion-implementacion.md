@@ -601,7 +601,9 @@ ProductoDesactivadoListener.onProductoDesactivado(EventoProductoDesactivado even
   @KafkaListener(topics = "${productos.eventos.topic}", groupId = "ms-solicitudes")
   @Transactional
   MDC.put("correlationId", evento.correlationId())              se limpia en el finally
-  idempotencia.procesarUnaVez(evento.id(), evento.productoId(),
+  -- el mensaje trae un solo UUID: el id del producto desactivado (ms-productos publica
+  -- Evento(producto.id(), ...)); ese mismo valor viaja como eventoId y como productoId
+  idempotencia.procesarUnaVez(evento.id(), evento.id(),
         () -> casoUso.rechazarPendientes(evento.codigoProducto(), evento.id()))
   el ack del offset ocurre cuando el método vuelve sin excepción (después del commit)
 
@@ -1135,6 +1137,7 @@ Son las únicas; cada una nace de un detalle que el diagrama abrevia y que la im
 | Tema | Diagrama | Implementación | Por qué |
 |---|---|---|---|
 | Firma de `IdempotenciaStore.procesarUnaVez` | `procesarUnaVez(eventoId, accion): boolean` (diagrama 5 de clases) | `procesarUnaVez(UUID eventoId, UUID productoId, Runnable accion)` | La columna `evento_procesado.producto_id` es NOT NULL y el almacén es quien inserta la fila; necesita el id del producto que trae el evento. |
+| `productoId` en el consumo | §7.3 llama `evento.productoId()` | El listener pasa `evento.id()` como `eventoId` y como `productoId` | El payload de §9 solo trae un UUID, `id`, que es el id del producto desactivado (`Evento(producto.id(), …)` en ms-productos): `evento_procesado.evento_id` y `producto_id` guardan el mismo valor. Un producto reactivado y desactivado otra vez llevaría el mismo `id` y la idempotencia lo tomaría por repetido; hoy la reactivación no tiene ruta HTTP (deuda 1) y `DELETE` es idempotente. |
 | Refresco de la instantánea al revalidar | `Solicitud` no lista el método; el modelo de datos dice «copia lo que el catálogo respondió al crear o al revalidar» | `Solicitud.actualizarInstantanea(ProductoConsultado)` (admite null) | Aprobar revalida contra el catálogo actual; sin este método no hay forma de guardar la respuesta nueva antes de `aprobar()` o `rechazar()`. |
 | Retorno de `ProductoCatalogoPort.obtenerProducto` | `: Producto` (diagrama 4 de clases) | `: ProductoConsultado`, anulable si el catálogo responde 404 | En ms-solicitudes no existe la clase `Producto`: lo único que se guarda es la instantánea `ProductoConsultado`. |
 | Retorno de `ValidadorSolicitud.validar` | `: Motivo` (diagrama 2 de clases) | `Optional<MotivoRechazo>` | La nota del mismo diagrama y la secuencia 2 fijan `Optional`; vacío = sin motivo. |

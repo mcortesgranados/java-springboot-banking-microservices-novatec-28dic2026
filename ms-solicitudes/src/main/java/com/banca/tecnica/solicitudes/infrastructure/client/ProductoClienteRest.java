@@ -10,6 +10,7 @@ import io.github.resilience4j.retry.Retry;
 import io.github.resilience4j.retry.RetryRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -51,6 +52,12 @@ public class ProductoClienteRest implements ProductoCatalogoPort {
     private final CircuitBreakerFactory cbFactory;
     private final RetryRegistry retry;
 
+    /**
+     * Constructor que usa Spring. Lleva {@code @Autowired} porque la clase tiene un segundo
+     * constructor para las pruebas: sin la anotación Spring no sabe cuál elegir y falla el
+     * arranque del contexto («No default constructor found»).
+     */
+    @Autowired
     public ProductoClienteRest(RestClient.Builder builder,
                                @Value("${productos.catalogo.url}") String urlBase,
                                CorrelationIdInterceptor correlationIdInterceptor,

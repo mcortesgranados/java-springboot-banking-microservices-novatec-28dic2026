@@ -340,4 +340,27 @@ class GestionSolicitudesServicioTest {
         when(repositorio.listarPorCliente(eq(otro), any())).thenReturn(pagina);
         assertThat(servicio.listarPorCliente(otro, PageRequest.of(0, 20))).isSameAs(pagina);
     }
+
+    // ---------------------------------------------------------------- evento ProductoDesactivado
+
+    @Test
+    @DisplayName("rechazarPendientes: devuelve las filas que informa el repositorio y no toca el catálogo")
+    void rechazarPendientes() {
+        UUID eventoId = UUID.randomUUID();
+        when(repositorio.rechazarPendientes("AHO-01")).thenReturn(3);
+
+        int afectadas = servicio.rechazarPendientes("AHO-01", eventoId);
+
+        assertThat(afectadas).isEqualTo(3);
+        verify(repositorio).rechazarPendientes("AHO-01");
+        verifyNoInteractions(catalogo);
+    }
+
+    @Test
+    @DisplayName("rechazarPendientes sin código de producto no llama al repositorio y devuelve 0")
+    void rechazarPendientesSinCodigo() {
+        assertThat(servicio.rechazarPendientes(null, UUID.randomUUID())).isZero();
+        assertThat(servicio.rechazarPendientes("  ", UUID.randomUUID())).isZero();
+        verifyNoInteractions(repositorio);
+    }
 }
