@@ -117,22 +117,22 @@ FASES = [
      'tareas': [
          T('F3-T1', 'Servicio de aplicación',
            '<code>GestionProductosServicio</code> con <code>registrar</code>, <code>consultarPorCodigo</code>, <code>listar(filtro, pagina)</code>, <code>actualizar</code>, <code>desactivar</code> y <code>reactivar</code>',
-           'registrar comprueba <code>existePorCodigo</code> antes de guardar y actualizar compara el <code>version</code> recibido, lanzando <code>VersionDesactualizadaException</code> si no coincide', ['PRD-01', 'PRD-04', 'PRD-05'], PEND),
+           'registrar comprueba <code>existePorCodigo</code> antes de guardar y actualizar compara el <code>version</code> recibido, lanzando <code>VersionDesactualizadaException</code> si no coincide', ['PRD-01', 'PRD-04', 'PRD-05'], HECHO),
          T('F3-T2', 'DTO de entrada y salida',
            '<code>ProductoRequest</code>, <code>ProductoActualizarRequest</code> (con <code>version</code>), <code>ProductoResponse</code>, <code>FiltroProducto</code>, <code>PaginaRespuesta</code> y <code>ProductoWebMapper</code>',
-           'los JSON de §5.1 a §5.4 se leen y escriben con esos campos, en camelCase y con dos decimales en importes y tasa', ['§3.5', '§5'], PEND),
+           'los JSON de §5.1 a §5.4 se leen y escriben con esos campos, en camelCase y con dos decimales en importes y tasa', ['§3.5', '§5'], HECHO),
          T('F3-T3', 'Controlador de productos',
            '<code>ProductoController</code> con las cinco rutas, <code>@PreAuthorize</code> por método y <code>Location</code> en el 201',
-           'POST devuelve 201 con <code>Location: /api/productos/{codigo}</code>; el listado fuerza <code>estado = ACTIVO</code> si el rol no es ADMINISTRADOR; DELETE responde 204', ['PRD-01', 'PRD-02', 'PRD-03', 'PRD-05'], PEND),
+           'POST devuelve 201 con <code>Location: /api/productos/{codigo}</code>; el listado fuerza <code>estado = ACTIVO</code> si el rol no es ADMINISTRADOR; DELETE responde 204', ['PRD-01', 'PRD-02', 'PRD-03', 'PRD-05'], HECHO),
          T('F3-T4', 'Errores con el JSON único',
            '<code>ErrorRespuesta</code> y <code>ManejadorErrores</code> con <code>@RestControllerAdvice</code>, cubriendo los 11 códigos de §3.2',
-           '400, 404 y 409 devuelven <code>{codigo, mensaje, correlationId}</code> con el mismo formato que usará ms-solicitudes', ['RT-07'], PEND),
+           '400, 404 y 409 devuelven <code>{codigo, mensaje, correlationId}</code> con el mismo formato que usará ms-solicitudes', ['RT-07'], HECHO),
          T('F3-T5', 'Filtro de correlación',
            '<code>CorrelationIdFilter</code> con <code>HEADER = "X-Correlation-Id"</code>, MDC y limpieza en <code>finally</code>; patrón de log con <code>%X{correlationId}</code>',
-           'sin cabecera se genera un UUID, se devuelve en la respuesta y aparece en cada línea de log de la petición', ['PA-07'], PEND),
+           'sin cabecera se genera un UUID, se devuelve en la respuesta y aparece en cada línea de log de la petición', ['PA-07'], HECHO),
          T('F3-T6', 'Prueba del controlador',
            '<code>ProductoControllerTest</code> con <code>@WebMvcTest</code>',
-           '401 sin token, 403 con rol CLIENTE en POST, 201 con ADMINISTRADOR y listado con estado forzado para CLIENTE', ['RT-04'], PEND),
+           '401 sin token, 403 con rol CLIENTE en POST, 201 con ADMINISTRADOR y listado con estado forzado para CLIENTE', ['RT-04'], HECHO),
      ]},
 
     # ------------------------------------------------------------------ F4
@@ -453,6 +453,9 @@ BITACORA = [
     {'f': '2026-12-29', 'fase': 'F2',
      'a': 'Fase F2 completa (F2-T1 a F2-T5): persistencia de ms-productos. V1__crear_producto.sql con las 12 columnas y las 7 restricciones de §8.1; ProductoEntity con codigo y tipo updatable=false, enums STRING, @Version y longitudes explícitas; ProductoMapper estático en los dos sentidos (aDominio usa Producto.rehidratar); ProductoEspecificaciones con una Specification por criterio no nulo combinadas con and; ProductoJpaRepository con findByCodigo y existsByCodigo; ProductoJpaAdapter con saveAndFlush y traducción de uq_producto_codigo a CodigoDuplicadoException, y orden por codigo por defecto si el Pageable no trae sort. ProductoJpaAdapterIT: 4 pruebas contra PostgreSQL 16 con Testcontainers y Flyway real (guardar y buscar, código duplicado 409, bloqueo optimista con dos versiones iguales y filtros, paginación y orden), 0 fallos en 15,7 s. Tablero: 14/81 hechas, 1 en curso, 18 % global; F2 5/5 · 100 %.',
      'e': 'commit e1fd4cb · V1__crear_producto.sql · infrastructure/persistence/ · ProductoJpaAdapterIT'},
+    {'f': '2026-12-29', 'fase': 'F3',
+     'a': 'Fase F3 completa (F3-T1 a F3-T6): aplicación y web de ms-productos, 12 archivos y 928 líneas. GestionProductosServicio con @Transactional/readOnly, @Cacheable y @CacheEvict en la caché productos, 409 CODIGO_DUPLICADO antes de guardar, 409 VERSION_DESACTUALIZADA comparando version, evento solo si el producto estaba activo (con correlationId del MDC) y reactivar() sin ruta. DTOs en infrastructure/web/dto: ProductoRequest, ProductoActualizarRequest, ProductoResponse, PaginaRespuesta y ErrorRespuesta; ProductoWebMapper; ProductoController con las cinco rutas, @PreAuthorize por método y estado forzado a ACTIVO para quien no es ADMINISTRADOR; ManejadorErrores con el mismo ErrorRespuesta de tres campos para ErrorDeNegocio, validación, JSON ilegible, uq_producto_codigo y bloqueo optimista; CorrelationIdFilter con HEADER y MDC. Se añade ProductosApplication (@SpringBootApplication). ProductoControllerTest: 11 pruebas con @WebMvcTest y seguridad simulada, 0 fallos; suite mvn test: 20 pruebas (9 + 11), 0 fallos; el IT de persistencia sigue en 4, 0 fallos. Tablero: 20/81 hechas, 1 en curso, 26 % global; F3 6/6 · 100 %.',
+     'e': 'commit 49a4e12 · application/GestionProductosServicio.java · infrastructure/web/ · ProductoControllerTest'},
 ]
 
 
