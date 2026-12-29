@@ -160,7 +160,7 @@ DETALLE = {
     'F5-T3': 'Solicitud.crear valida el documento, asigna id y fechas, nace PENDIENTE sin motivo y guarda la instantánea, '
              'que puede ser null. aprobar y rechazar llaman a exigirEstadoPendiente, que lanza SolicitudNoPendienteException '
              'si el estado es APROBADA o RECHAZADA; rechazar exige motivo no nulo. actualizarInstantanea reemplaza la copia '
-             'del producto al revalidar y admite null. esDelProducto compara el código y estaPendiente mira el enum.',
+             'del producto al revalidar y admite null. esDelProducto compara el código y estaPendiente mira el enum. exigirEstadoPendiente es público porque lo llama el servicio antes de consultar el catálogo (secuencia 3, paso 5) y rehidratar reconstruye el agregado para el mapper de JPA.',
     'F5-T4': 'ValidadorSolicitud es un componente sin estado con validar(producto, monto, moneda) que devuelve un Optional '
              'con el MotivoRechazo y aplica el orden estable publicado: primero producto nulo (PRODUCTO_NO_EXISTE), después '
              'inactivo (PRODUCTO_INACTIVO), luego moneda distinta (MONEDA_NO_COINCIDE) y por último importe por debajo del '
