@@ -1,2 +1,24 @@
+# --- build de Maven ---
+target/
+build/
+
+# --- Node / Angular ---
+node_modules/
+dist/
+.angular/
+
+# --- entorno y secretos (ENT-04, ENT-05) ---
+.env
+
+# --- IDE ---
+.idea/
+*.iml
+.vscode/
+
+# --- Python de AI CONTEXT/uml-build ---
 __pycache__/
 *.pyc
+
+# --- sistema operativo ---
+.DS_Store
+Thumbs.db
