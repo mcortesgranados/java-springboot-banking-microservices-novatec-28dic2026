@@ -301,7 +301,7 @@ public record FiltroProducto(TipoProducto tipo, EstadoProducto estado, BigDecima
 | `rechazar(motivo): void` | `exigirEstadoPendiente()`; estado `RECHAZADA`; `motivoRechazo = motivo` (no nulo); renueva `actualizadoEn`. |
 | `estaPendiente(): boolean` | `estado == PENDIENTE`. |
 | `esDelProducto(codigo): boolean` | `codigoProducto.equals(codigo)`. |
-| `exigirEstadoPendiente()` (privado) | Si no está `PENDIENTE` lanza `SolicitudNoPendienteException` → 409 `SOLICITUD_NO_PENDIENTE`. |
+| `exigirEstadoPendiente()` (público) | Si no está `PENDIENTE` lanza `SolicitudNoPendienteException` → 409 `SOLICITUD_NO_PENDIENTE`. Lo llama el servicio como primera comprobación de `aprobar()` (secuencia 3, paso 5; §7.2) y también lo usan `aprobar()` y `rechazar()`. |
 | `validarDocumento()` (privado) | Construye `DocumentoCliente`; si falla, 400. |
 | `actualizarInstantanea(ProductoConsultado p)` | (decisión, sección 16) Reemplaza la instantánea con lo que respondió el catálogo al revalidar; admite `null` cuando el producto ya no existe. La llama el servicio antes de `aprobar()` o `rechazar()`. |
 

@@ -27,7 +27,7 @@ def build(uid='cd2'):
                            '+ rechazar(motivo): void',
                            '+ estaPendiente(): boolean',
                            '+ esDelProducto(codigo): boolean',
-                           '- exigirEstadoPendiente(): void',
+                           '+ exigirEstadoPendiente(): void',
                            '- validarDocumento(): void'])
     s.append(b)
     pb = 56 + h                                   # 452
