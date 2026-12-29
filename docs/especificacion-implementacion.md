@@ -500,7 +500,7 @@ El cuerpo real es el `SolicitudResponse` completo con el estado nuevo (los diagr
 
 ### 5.8 `GET /api/solicitudes/{id}` — roles `ASESOR`, `CLIENTE`
 
-`200 OK` con `SolicitudResponse`; 404 `SOLICITUD_NO_ENCONTRADA`. Si quien consulta es `CLIENTE` y la solicitud no es de su documento (`sub` del token) → 403 `SIN_PERMISO` (decisión; UC-10: «Un cliente solo ve las suyas»).
+`200 OK` con `SolicitudResponse`; 404 `SOLICITUD_NO_ENCONTRADA`. Si quien consulta es `CLIENTE` y la solicitud no es de su documento (`sub` del token) → 403 `SIN_PERMISO` (decisión; UC-10: «Un cliente solo ve las suyas»). Ese 403 lleva el `ErrorRespuesta` de §3.2 con el mensaje «Un cliente solo puede consultar sus propias solicitudes.»; el 403 de un `@PreAuthorize` que no pasa lleva el mensaje genérico «El rol del token no alcanza para esta operación.».
 
 ### 5.9 `GET /api/solicitudes?documento=…` — roles `ASESOR`, `CLIENTE`
 
