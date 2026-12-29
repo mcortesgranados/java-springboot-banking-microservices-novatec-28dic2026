@@ -409,4 +409,8 @@ DETALLE = {
 
 # Avance manual por tarea (0 a 100). Lo que no esté aquí se deriva del estado:
 # hecho = 100, en curso = 50, pendiente = 0.
-AVANCE = {}
+AVANCE = {
+    # F0-T4: los tres application.yml están escritos y validados; falta el arranque con
+    # mvn spring-boot:run, que no se puede comprobar hasta que exista la clase main (F3, F8, F10).
+    'F0-T4': 70,
+}

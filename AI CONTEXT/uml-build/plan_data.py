@@ -57,7 +57,7 @@ FASES = [
            '<code>mvn -q -DskipTests package</code> produce un jar en los tres módulos y <code>mvn -q dependency:tree</code> resuelve sin conflictos', ['RT-01', 'RT-05'], HECHO),
          T('F0-T4', 'application.yml base de los tres módulos',
            'los tres <code>application.yml</code> con <code>server.port</code> (8080, 8081, 8082), datasource, flyway, kafka, jwt, actuator y springdoc, con los valores de §14.2',
-           'cada módulo arranca con <code>mvn spring-boot:run</code> sin fallos de enlace de propiedades y escucha en su puerto', ['RT-01'], PEND),
+           'cada módulo arranca con <code>mvn spring-boot:run</code> sin fallos de enlace de propiedades y escucha en su puerto', ['RT-01'], CURSO),
          T('F0-T5', 'Variables de entorno de ejemplo',
            '<code>.env.example</code> con <code>POSTGRES_USER</code>, <code>POSTGRES_PASSWORD</code>, <code>JWT_SECRET</code> y <code>JWT_ISSUER</code>; <code>.env</code> dentro de <code>.gitignore</code>',
            '<code>.env.example</code> se versiona, <code>.env</code> no, y ninguna contraseña aparece en el YAML ni en el código', ['ENT-04', 'VER-06'], PEND),
@@ -441,6 +441,9 @@ BITACORA = [
     {'f': '2026-12-28', 'fase': 'F0',
      'a': 'Se crean los tres pom.xml: ms-productos y ms-solicitudes con spring-boot-starter-parent 3.5.16, java.version 17 y las dependencias de §3.1 (web, data-jpa, validation, security, oauth2-resource-server, actuator, cache, caffeine, spring-kafka, postgresql, flyway-core, flyway-database-postgresql, springdoc 2.8.13); ms-solicitudes añade resilience4j-spring-boot3 2.4.0; el gateway importa el BOM Spring Cloud 2025.0.3 y usa spring-cloud-starter-gateway 4.3.5, oauth2-resource-server, actuator y springdoc-openapi-starter-webflux-ui. mvn -q -DskipTests package produce un jar en los tres módulos y dependency:tree sale sin conflictos. F0-T3 pasa a hecho; el tablero queda en 3/81. La especificación §3.1 se actualizó a Spring Boot 3.5.16 y Spring Cloud 2025.0.3.',
      'e': 'commit d0ada68 · ms-productos/pom.xml · ms-solicitudes/pom.xml · api-gateway/pom.xml'},
+    {'f': '2026-12-29', 'fase': 'F0',
+     'a': 'Se escriben los tres application.yml con los valores de §14.2: puertos 8081, 8082 y 8080; datasource hacia db-productos y db-solicitudes con usuario y contraseña por entorno; Flyway activo; Kafka en kafka:9092 con productor idempotente en ms-productos y consumidor con grupo ms-solicitudes en ms-solicitudes; caché Caffeine productos (600 s); resilience4j instancia catalogo; jwt.secret y jwt.issuer por entorno; actuator health,info; springdoc en /swagger-ui.html; patrón de log con %X{correlationId}. Los tres YAML se validaron por script (56 comprobaciones, 0 fallos) y viajan dentro del jar. F0-T4 queda en curso al 70 %: el arranque con mvn spring-boot:run no se puede comprobar hasta que exista la clase main (F3, F8, F10).',
+     'e': 'commit cb17f81 · ms-productos/src/main/resources/application.yml · ms-solicitudes/src/main/resources/application.yml · api-gateway/src/main/resources/application.yml'},
 ]
 
 
