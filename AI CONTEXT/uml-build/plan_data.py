@@ -60,7 +60,7 @@ FASES = [
            'cada módulo arranca con <code>mvn spring-boot:run</code> sin fallos de enlace de propiedades y escucha en su puerto', ['RT-01'], CURSO),
          T('F0-T5', 'Variables de entorno de ejemplo',
            '<code>.env.example</code> con <code>POSTGRES_USER</code>, <code>POSTGRES_PASSWORD</code>, <code>JWT_SECRET</code> y <code>JWT_ISSUER</code>; <code>.env</code> dentro de <code>.gitignore</code>',
-           '<code>.env.example</code> se versiona, <code>.env</code> no, y ninguna contraseña aparece en el YAML ni en el código', ['ENT-04', 'VER-06'], PEND),
+           '<code>.env.example</code> se versiona, <code>.env</code> no, y ninguna contraseña aparece en el YAML ni en el código', ['ENT-04', 'VER-06'], HECHO),
      ]},
 
     # ------------------------------------------------------------------ F1
@@ -444,6 +444,9 @@ BITACORA = [
     {'f': '2026-12-29', 'fase': 'F0',
      'a': 'Se escriben los tres application.yml con los valores de §14.2: puertos 8081, 8082 y 8080; datasource hacia db-productos y db-solicitudes con usuario y contraseña por entorno; Flyway activo; Kafka en kafka:9092 con productor idempotente en ms-productos y consumidor con grupo ms-solicitudes en ms-solicitudes; caché Caffeine productos (600 s); resilience4j instancia catalogo; jwt.secret y jwt.issuer por entorno; actuator health,info; springdoc en /swagger-ui.html; patrón de log con %X{correlationId}. Los tres YAML se validaron por script (56 comprobaciones, 0 fallos) y viajan dentro del jar. F0-T4 queda en curso al 70 %: el arranque con mvn spring-boot:run no se puede comprobar hasta que exista la clase main (F3, F8, F10).',
      'e': 'commit cb17f81 · ms-productos/src/main/resources/application.yml · ms-solicitudes/src/main/resources/application.yml · api-gateway/src/main/resources/application.yml'},
+    {'f': '2026-12-29', 'fase': 'F0',
+     'a': 'Se crea .env.example en la raíz con POSTGRES_USER, POSTGRES_PASSWORD, JWT_SECRET (43 caracteres, por encima del mínimo de 32 de HS256) y JWT_ISSUER, con el uso comentado (cp .env.example .env). Comprobado: git check-ignore confirma que .env está ignorado y .env.example no, git ls-files no lista ningún .env, y ninguno de los valores de ejemplo aparece en los tres application.yml ni en los tres pom.xml. F0-T5 pasa a hecho; el tablero queda en 4/81 con F0-T4 todavía en curso al 70 %.',
+     'e': 'commit 401eaeb · .env.example · .gitignore'},
 ]
 
 
