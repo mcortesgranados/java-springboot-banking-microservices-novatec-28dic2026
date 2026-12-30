@@ -53,6 +53,8 @@ class CorrelacionGatewayTest {
                 String cuerpo = "{\"authorization\":\"" + autorizacion + "\",\"correlationId\":\"" + correlacion + "\"}";
                 return respuesta.status(200)
                         .header(HttpHeaders.CONTENT_TYPE, "application/json")
+                        // el servicio real también devuelve X-Correlation-Id en su respuesta
+                        .header(CorrelationIdGlobalFilter.HEADER, correlacion)
                         .sendString(Mono.just(cuerpo))
                         .then();
             })
@@ -120,6 +122,21 @@ class CorrelacionGatewayTest {
                 .expectBody()
                 .jsonPath("$.correlationId").isEqualTo("corr-entrada-01")
                 .jsonPath("$.authorization").isEqualTo(token);
+    }
+
+    @Test
+    void elServicioQueDevuelveSuPropiaCabeceraNoDuplicaLaDelGateway() {
+        EntityExchangeResult<String> resultado = cliente.get().uri("/api/productos/AHO-01")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + TokensDePrueba.token("CLIENTE"))
+                .header(CorrelationIdGlobalFilter.HEADER, "corr-unica-01")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(String.class).returnResult();
+
+        assertThat(resultado.getResponseHeaders().get(CorrelationIdGlobalFilter.HEADER))
+                .containsExactly("corr-unica-01");
+        String enServicio = JsonPath.read(resultado.getResponseBody(), "$.correlationId");
+        assertThat(enServicio).isEqualTo("corr-unica-01");
     }
 
     @Test

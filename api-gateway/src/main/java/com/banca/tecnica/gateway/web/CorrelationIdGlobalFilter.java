@@ -55,7 +55,14 @@ public class CorrelationIdGlobalFilter implements GlobalFilter, Ordered {
                 .headers(cabeceras -> cabeceras.set(HEADER, correlationId))
                 .build();
         ServerWebExchange conCorrelacion = exchange.mutate().request(peticion).build();
-        conCorrelacion.getResponse().getHeaders().set(HEADER, correlationId);
+        // La cabecera se fija justo antes de confirmar la respuesta (no al entrar): el servicio de
+        // destino ya puso la suya con el mismo valor y reenviarla deja dos cabeceras iguales; un
+        // set en el ultimo momento deja una sola, y tambien cubre los 401/403 que escribe el
+        // JwtGlobalFilter sin pasar por ningun servicio.
+        conCorrelacion.getResponse().beforeCommit(() -> {
+            conCorrelacion.getResponse().getHeaders().set(HEADER, correlationId);
+            return Mono.empty();
+        });
         MDC.put(MDC_KEY, correlationId);
         log.info("Peticion {} {} con correlacion {}", peticion.getMethod().name(),
                 peticion.getPath().value(), correlationId);
