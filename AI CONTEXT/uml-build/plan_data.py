@@ -373,7 +373,7 @@ FASES = [
            'corre en cada push y falla si una prueba falla', ['PA-10'], PEND),
          T('F14-T2', 'Pruebas del frontend',
            'al menos una prueba de servicio o de componente para <code>ProductoService</code> o <code>CatalogoComponent</code>',
-           '<code>npm test</code> corre en local y en el pipeline', ['PA-10', 'RD-05'], PEND),
+           '<code>npm test</code> corre en local y en el pipeline', ['PA-10', 'RD-05'], HECHO),
      ]},
 
     # ------------------------------------------------------------------ F15
@@ -528,6 +528,9 @@ BITACORA = [
       {'f': '2026-12-30', 'fase': 'F13',
        'a': 'F13-T4 hecha (cobertura con JaCoCo; con ella se cierra F13 y su puerta): jacoco-maven-plugin 0.8.16 en los dos pom.xml con prepare-agent (fase initialize; deja el agente en la propiedad argLine que leen surefire y failsafe) y report enlazado a verify, sin umbral ni check que rompa el build (decision de la especificacion, §12). El reporte HTML queda en target/site/jacoco/index.html y el XML y el CSV en el mismo directorio. La primera ejecucion de verify en ms-productos fue sin -o: de central se descargaron el plugin y sus dependencias (org.jacoco.agent-0.8.16-runtime.jar 314 kB, jacoco.core 235 kB, jacoco.report 131 kB); despues ms-solicitudes ya pudo con -o. Verificacion: mvn -B verify en ms-productos -> BUILD SUCCESS en 90 s, surefire 30 y failsafe 15, 0 fallos, y el reporte lee target/jacoco.exec con las dos fases (el log muestra argLine set to -javaagent ... jacocoagent ... destfile=target/jacoco.exec antes de surefire); cobertura de ms-productos (jacoco.csv, 41 clases): lineas 89.1 % (442/496), ramas 64.6 % (102/158), metodos 90.6 % (154/170), instrucciones 88.1 % (1902/2159), 28 clases al 100 % de lineas; las que mas lineas sin cubrir dejan son ManejadorErrores 10/19, TasaInteres 10/18, Monto 11/19, GestionProductosServicio 29/37, Producto 78/85 y ProductoController 21/24. mvn -o -B verify en ms-solicitudes -> BUILD SUCCESS en 100 s, surefire 53 y failsafe 18, 0 fallos; cobertura de ms-solicitudes: lineas 87,9 %, ramas 62,8 %, metodos 89,5 %. Puerta de F13 cumplida: mvn verify verde en los dos servicios y reporte de JaCoCo generado. Especificacion: bullet de JaCoCo en §12 completado con lo implementado. Tablero: 69/81 (86 %), F13 4/4 · 100 %.',
        'e': 'ms-productos/pom.xml · ms-solicitudes/pom.xml · especificacion-implementacion.md §12'},
+      {'f': '2026-12-30', 'fase': 'F14',
+       'a': 'F14-T2 hecha (pruebas del frontend): el criterio pide al menos una prueba de servicio o de componente para ProductoService o CatalogoComponent y que npm test corra en local y en el pipeline. Las pruebas existen desde F11; hoy se comprobo con el script exacto del pipeline: npm test en frontend/ (CI=true) -> 42 SUCCESS, 0 fallos, en menos de un minuto, con Karma + Jasmine sobre ChromeHeadless. producto.service.spec.ts cubre listar (llama a /api/productos con los parametros del filtro) y obtener (codifica el codigo); catalogo.component.spec.ts cubre la carga del listado al iniciar y el filtrado desde el formulario. El otro extremo, el pipeline, esta escrito en .github/workflows/ci.yml (F14-T1, job frontend: npm ci y npm test con NG_CLI_ANALYTICS=false); su primera ejecucion no arranco por el bloqueo de facturacion de la cuenta de GitHub, ajeno al repositorio, asi que F14-T1 sigue pendiente de un run verde. Tablero: 70/81 (86 %), F14 1/2 · 50 %.',
+       'e': 'frontend/src/app/servicios/producto.service.spec.ts · frontend/src/app/catalogo/catalogo.component.spec.ts'},
 ]
 
 

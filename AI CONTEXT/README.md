@@ -1,13 +1,13 @@
 # AI CONTEXT — Prueba técnica · Líder Técnico Java
 
 Contexto de trabajo del hilo anterior, escrito para retomar en un hilo nuevo sin releer la conversación.
-Actualizado: 2026-12-30 (después de F13-T4, F13 cerrada; el punto de retome es §0). Idioma de trabajo y de todos los artefactos: **español**. Sin emojis en los entregables.
+Actualizado: 2026-12-30 (después de F14-T2; F14-T1 escrito y empujado, pendiente de un run verde; el punto de retome es §0). Idioma de trabajo y de todos los artefactos: **español**. Sin emojis en los entregables.
 
 ---
 
 ## 0. Estado actual (2026-12-30) — retomar por aquí
 
-**Tablero:** 69 de 81 tareas hechas (86 %), 1 en curso (F0-T4 al 70 %) y 11 pendientes. La fuente es `docs/plan-implementacion.html` (`#tablero`) y `plan_data.py`; el detalle de cada fase hecha está en §8 y en la bitácora del plan.
+**Tablero:** 70 de 81 tareas hechas (86 %), 1 en curso (F0-T4 al 70 %) y 10 pendientes. La fuente es `docs/plan-implementacion.html` (`#tablero`) y `plan_data.py`; el detalle de cada fase hecha está en §8 y en la bitácora del plan.
 
 | Fase | Qué es | Tareas | Avance |
 |---|---|---|---|
@@ -25,11 +25,11 @@ Actualizado: 2026-12-30 (después de F13-T4, F13 cerrada; el punto de retome es 
 | F11 | frontend Angular | 5/5 | 100 % |
 | F12 | contenedores y docker compose | 5/5 | 100 % |
 | F13 | pruebas de integración y cobertura | 4/4 | 100 % |
-| F14 | pipeline de integración continua | 0/2 | 0 % |
+| F14 | pipeline de integración continua | 1/2 (T1 escrito, esperando run) | 50 % |
 | F15 | README, Postman y supuestos | 0/4 | 0 % |
 | F16 | cierre: verificación y entrega | 0/5 | 0 % |
 
-**Siguiente tarea:** F14-T1 (workflow de integración continua, PA-10): `.github/workflows/ci.yml` con `mvn -B verify` en `ms-productos` y `ms-solicitudes` y `npm test` en `frontend/`, disparado en cada push (y `pull_request`) y que falle si una prueba falla. Los runners `ubuntu-latest` de GitHub Actions traen Docker (Testcontainers funciona) y Chrome (karma con `ChromeHeadlessNoSandbox`); falta fijar la versión de Java (`actions/setup-java` con `temurin` 17 y caché de Maven) y la de Node (`actions/setup-node` con caché de npm), `NG_CLI_ANALYTICS=false` y `CHROME_BIN` si hace falta. Después F14-T2 (pruebas del frontend), F15 (README, Postman y supuestos) y F16 (cierre y entrega). F13 queda cerrada con F13-T4: `jacoco-maven-plugin` 0.8.16 con `prepare-agent` y `report` en `verify` en los dos servicios, reporte en `target/site/jacoco/index.html`.
+**Siguiente tarea:** F14-T1 (workflow de integración continua, PA-10): `.github/workflows/ci.yml` ya está escrito y empujado (commit `0cd1ad5`), con el job `servicios` en matriz (ms-productos, ms-solicitudes, api-gateway; `mvn -B verify`) y el job `frontend` (Node 22, `npm ci`, `npm test`). Ningún run ha llegado a arrancar: las cuatro anotaciones del run #1 dicen «The job was not started because your account is locked due to a billing issue». Es un bloqueo de la cuenta de GitHub, no del repositorio; se resuelve en Settings → Billing and plans y después se relanza el run (Actions → CI → Re-run jobs). Cuando salga verde, marcar F14-T1 hecha en `plan_data.py`. Mientras tanto, lo siguiente es F15 (README raíz con RD-01…RD-08, colección Postman, supuestos y diagramas en `docs/diagramas/`), que no depende del CI.
 
 **Mapa del repositorio y estado de las pruebas (2026-12-30):**
 - `ms-productos/`: código completo de F1 a F4 (dominio, persistencia, aplicación y web, seguridad, caché y eventos) más `Dockerfile`, `.dockerignore` y `spring-boot-maven-plugin` en el pom. `mvn -o -B test` → 30 pruebas, 0 fallos.
