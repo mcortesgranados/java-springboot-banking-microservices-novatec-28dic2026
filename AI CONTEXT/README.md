@@ -7,7 +7,7 @@ Actualizado: 2026-12-30 (después de F14-T2; F14-T1 escrito y empujado, pendient
 
 ## 0. Estado actual (2026-12-30) — retomar por aquí
 
-**Tablero:** 70 de 81 tareas hechas (86 %), 1 en curso (F0-T4 al 70 %) y 10 pendientes. La fuente es `docs/plan-implementacion.html` (`#tablero`) y `plan_data.py`; el detalle de cada fase hecha está en §8 y en la bitácora del plan.
+**Tablero:** 74 de 81 tareas hechas (92 % de avance), 1 en curso (F0-T4 al 70 %) y 6 pendientes. La fuente es `docs/plan-implementacion.html` (`#tablero`) y `plan_data.py`; el detalle de cada fase hecha está en §8 y en la bitácora del plan.
 
 | Fase | Qué es | Tareas | Avance |
 |---|---|---|---|
@@ -26,10 +26,10 @@ Actualizado: 2026-12-30 (después de F14-T2; F14-T1 escrito y empujado, pendient
 | F12 | contenedores y docker compose | 5/5 | 100 % |
 | F13 | pruebas de integración y cobertura | 4/4 | 100 % |
 | F14 | pipeline de integración continua | 1/2 (T1 escrito, esperando run) | 50 % |
-| F15 | README, Postman y supuestos | 0/4 | 0 % |
+| F15 | README, Postman y supuestos | 4/4 | 100 % |
 | F16 | cierre: verificación y entrega | 0/5 | 0 % |
 
-**Siguiente tarea:** F14-T1 (workflow de integración continua, PA-10): `.github/workflows/ci.yml` ya está escrito y empujado (commit `0cd1ad5`), con el job `servicios` en matriz (ms-productos, ms-solicitudes, api-gateway; `mvn -B verify`) y el job `frontend` (Node 22, `npm ci`, `npm test`). Ningún run ha llegado a arrancar: las cuatro anotaciones del run #1 dicen «The job was not started because your account is locked due to a billing issue». Es un bloqueo de la cuenta de GitHub, no del repositorio; se resuelve en Settings → Billing and plans y después se relanza el run (Actions → CI → Re-run jobs). Cuando salga verde, marcar F14-T1 hecha en `plan_data.py`. Mientras tanto, lo siguiente es F15 (README raíz con RD-01…RD-08, colección Postman, supuestos y diagramas en `docs/diagramas/`), que no depende del CI.
+**Siguiente tarea:** F16 (cierre y entrega) es lo que queda del plan, salvo F14-T1: el workflow existe y está empujado (`0cd1ad5`) pero la cuenta de GitHub sigue bloqueada por facturación, así que el run #1 no arranca los jobs; cuando se resuelva en Settings → Billing and plans se relanza (Actions → CI → Re-run jobs) y, si sale verde, se marca hecha. F16 empieza por F16-T1: la evidencia de VER-01 a VER-06 con comando o enlace (las seis se pueden comprobar con el compose levantado: repo accesible, `docker compose up` en una máquina limpia, `mvn verify` y `npm test`, README con los ocho puntos, los diagramas en docs/diagramas y ningún secreto versionado).
 
 **Mapa del repositorio y estado de las pruebas (2026-12-30):**
 - `ms-productos/`: código completo de F1 a F4 (dominio, persistencia, aplicación y web, seguridad, caché y eventos) más `Dockerfile`, `.dockerignore` y `spring-boot-maven-plugin` en el pom. `mvn -o -B test` → 30 pruebas, 0 fallos.
@@ -38,7 +38,7 @@ Actualizado: 2026-12-30 (después de F14-T2; F14-T1 escrito y empujado, pendient
 - `frontend/`: F11 completo (Angular 20 LTS: rutas, modelos, servicios, interceptor, catálogo, formulario) más `Dockerfile`, `.dockerignore`, `nginx.conf` (proxy de `/api/` y `try_files`, F12-T4) y `proxy.conf.json` para `ng serve`. `npm test` → 42 SUCCESS en ChromeHeadless; `npm run build` verde.
 - `dev/`: `tokens.sh` (token HS256 de prueba: `dev/tokens.sh <sub> <rol>[,<rol>...]`, con `JWT_SECRET` y `JWT_ISSUER` del entorno o del archivo de entorno) y `humo-compose.sh` (prueba de humo del compose, F12-T5); necesitan bash, curl y openssl (en esta máquina, Git Bash).
 - cobertura (F13-T4): `mvn verify` deja el reporte JaCoCo en `ms-productos/target/site/jacoco/index.html` (89,1 % de líneas, 64,6 % de ramas, 90,6 % de métodos) y `ms-solicitudes/target/site/jacoco/index.html` (87,9 % de líneas, 62,8 % de ramas, 89,5 % de métodos); sin umbral que rompa el build.
-- raíz: `docker-compose.yml` (siete servicios, F12-T2), `.env.example`, `.gitignore`; `postman/` solo tiene `.gitkeep` (la colección es F15-T3); `docs/` publica GitHub Pages; `AI CONTEXT/uml-build/` guarda los generadores del plan y de las páginas.
+- raíz: `docker-compose.yml` (siete servicios, F12-T2), `.env.example`, `.gitignore`; `postman/banco-tecnica.postman_collection.json` (26 peticiones, F15-T3), `README.md` en la raíz (RD-01 a RD-08, F15-T1 a F15-T4) y `docs/diagramas/` con 26 SVG y su índice (F15-T4); `docs/` publica GitHub Pages; `AI CONTEXT/uml-build/` guarda los generadores del plan y de las páginas.
 - pruebas de integración (`*IT`): las de persistencia, Kafka y caché usan Testcontainers, se lanzan con `mvn -o -B test -Dtest=NombreIT` (o `-Dtest=A,B`) y necesitan el daemon de Docker; ya están enlazadas a `verify` con failsafe (F13-T1): `mvn verify` → productos 30 unitarias + 15 `*IT` y solicitudes 53 + 18, verde con Docker arriba; `mvn test` sigue solo con unitarias; F13-T4 añade JaCoCo.
 
 **Pendiente inmediato y deuda:**

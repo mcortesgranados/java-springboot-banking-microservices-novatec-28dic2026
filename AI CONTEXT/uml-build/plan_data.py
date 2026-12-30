@@ -384,16 +384,16 @@ FASES = [
      'tareas': [
          T('F15-T1', 'README: solución y decisiones',
            'RD-01 con Kafka frente a RabbitMQ, dos bases, el índice parcial de RN-05, gateway y doble capa, e instantánea del producto',
-           'cada decisión dice también qué alternativa se descartó y por qué', ['RD-01'], PEND),
+           'cada decisión dice también qué alternativa se descartó y por qué', ['RD-01'], HECHO),
          T('F15-T2', 'README: requisitos, arranque y puertos',
            'RD-02, RD-03 y RD-04: Docker con Compose v2, <code>cp .env.example .env</code>, <code>docker compose up --build</code>, URLs, usuarios de prueba con token y cómo regenerarlo',
-           'alguien con Git y Docker sigue el README en una máquina limpia y llega a la SPA', ['RD-02', 'RD-03', 'RD-04', 'ENT-06'], PEND),
+           'alguien con Git y Docker sigue el README en una máquina limpia y llega a la SPA', ['RD-02', 'RD-03', 'RD-04', 'ENT-06'], HECHO),
          T('F15-T3', 'README: pruebas, ejemplos y adicionales',
            'RD-05, RD-06 y RD-07: comandos de prueba, colección <code>postman/banco-tecnica.postman_collection.json</code> con variable <code>token</code> y PA-01 a PA-11 con una línea y dónde verlo',
-           'la colección importa en Postman y corre de arriba abajo contra el compose', ['RD-05', 'RD-06', 'RD-07'], PEND),
+           'la colección importa en Postman y corre de arriba abajo contra el compose', ['RD-05', 'RD-06', 'RD-07'], HECHO),
          T('F15-T4', 'README: supuestos, mejoras y diagramas',
            'RD-08 con los supuestos de §16 y los de cada página, qué se mejoraría con más tiempo, y los tres diagramas (más la vista de despliegue) enlazados o copiados a <code>docs/diagramas/</code>',
-           'DIA-01, DIA-02 y DIA-03 son alcanzables desde el README y los supuestos coinciden con la especificación', ['RD-08', 'VER-05'], PEND),
+           'DIA-01, DIA-02 y DIA-03 son alcanzables desde el README y los supuestos coinciden con la especificación', ['RD-08', 'VER-05'], HECHO),
      ]},
 
     # ------------------------------------------------------------------ F16
@@ -531,6 +531,18 @@ BITACORA = [
       {'f': '2026-12-30', 'fase': 'F14',
        'a': 'F14-T2 hecha (pruebas del frontend): el criterio pide al menos una prueba de servicio o de componente para ProductoService o CatalogoComponent y que npm test corra en local y en el pipeline. Las pruebas existen desde F11; hoy se comprobo con el script exacto del pipeline: npm test en frontend/ (CI=true) -> 42 SUCCESS, 0 fallos, en menos de un minuto, con Karma + Jasmine sobre ChromeHeadless. producto.service.spec.ts cubre listar (llama a /api/productos con los parametros del filtro) y obtener (codifica el codigo); catalogo.component.spec.ts cubre la carga del listado al iniciar y el filtrado desde el formulario. El otro extremo, el pipeline, esta escrito en .github/workflows/ci.yml (F14-T1, job frontend: npm ci y npm test con NG_CLI_ANALYTICS=false); su primera ejecucion no arranco por el bloqueo de facturacion de la cuenta de GitHub, ajeno al repositorio, asi que F14-T1 sigue pendiente de un run verde. Tablero: 70/81 (86 %), F14 1/2 · 50 %.',
        'e': 'frontend/src/app/servicios/producto.service.spec.ts · frontend/src/app/catalogo/catalogo.component.spec.ts'},
+      {'f': '2026-12-30', 'fase': 'F15',
+       'a': 'F15-T1 hecha (README: solucion y decisiones): README.md en la raiz abre con los ocho RD numerados y un indice de la documentacion (sitio publicado, siete paginas UML, especificacion, plan y diagramas como SVG). La seccion 1 describe los siete servicios con puerto y responsabilidad, el camino de una solicitud en siete pasos (gateway, doble capa de rol, RN-05, REST con resiliencia, orden de motivos, 201 con RECHAZADA, 503 sin guardar, revalidacion al aprobar y evento idempotente) y una tabla de diez decisiones con la alternativa descartada y el porque: Kafka frente a RabbitMQ, base por servicio, RestClient frente a WebClient u OpenFeign, indice unico parcial de RN-05, JWT HS256 de desarrollo, instantanea del producto, revalidacion al aprobar, doble capa de autorizacion, CacheEvict total y hexagonal. Cierra con la deuda declarada y el enlace a §16.2.',
+       'e': 'README.md §1'},
+      {'f': '2026-12-30', 'fase': 'F15',
+       'a': 'F15-T2 hecha (README: requisitos, arranque y puertos): secciones 2 a 4. Requisitos: Docker con Compose v2, puertos 8080 y 4200 libres, JDK 17, Maven 3.9 y Node 20 solo fuera de Docker, bash y openssl para los tokens. Instalacion: git clone, cp .env.example .env (POSTGRES_USER, POSTGRES_PASSWORD, JWT_SECRET de 32 caracteres, JWT_ISSUER), docker compose up --build -d, docker compose ps y curl a /actuator/health; parar con down y borrar volumenes con down -v. Direcciones: 4200 (SPA y /api por nginx), 8080, Swagger agregado, los dos /docs/.../v3/api-docs y actuator; puertos internos 8081, 8082, 5432 y 9092. Usuarios: los tres comandos de dev/tokens.sh (usuario-admin, usuario-asesor, 1032456789) y vigencia de 600 s. Cierra con la matriz de quien puede hacer que en las nueve rutas.',
+       'e': 'README.md §2 a §4'},
+      {'f': '2026-12-30', 'fase': 'F15',
+       'a': 'F15-T3 hecha (README: pruebas, ejemplos y adicionales): secciones 5 a 7. Pruebas: mvn test y mvn verify en los dos servicios, mvn test en el gateway, npm ci y npm test en el frontend, cobertura JaCoCo, prueba de integracion suelta con -Dtest, pipeline de Actions y humo-compose.sh. Ejemplos: ocho curl (alta, consulta, listado con filtros, actualizacion con version, solicitud, aprobacion, consultas y baja) y la tabla de errores con 401, 403, 409 CODIGO_DUPLICADO, VERSION_DESACTUALIZADA, PRODUCTO_INACTIVO, SOLICITUD_PENDIENTE_DUPLICADA, SOLICITUD_NO_PENDIENTE, 400 DATOS_INVALIDOS y 503 CATALOGO_NO_DISPONIBLE. Puntos adicionales: PA-01 a PA-11 con la clase o el archivo donde verlo. La coleccion Postman (26 peticiones, cinco carpetas) va en su propio commit (b54f1f6).',
+       'e': 'README.md §5 a §7 · postman/banco-tecnica.postman_collection.json'},
+      {'f': '2026-12-30', 'fase': 'F15',
+       'a': 'F15-T4 hecha (README: supuestos, mejoras y diagramas): seccion 8 con los supuestos que pesan (UC-06 derivado de RN-04, 409 sin registro en RN-05, motivos como enum en orden fijo, revalidacion al aprobar con 200 y RECHAZADA, moneda explicita, documento sin normalizar, modelo propio por servicio, datos de prueba por API), nueve mejoras con mas tiempo (outbox, dead-letter, ruta de reactivacion, OIDC, lista de solicitudes, pruebas de contrato y e2e, purga de evento_procesado, rate limiting y mTLS, dominio sin Spring) y los diagramas. Se extraen 26 figuras SVG a docs/diagramas (arquitectura, modelo-de-datos, secuencia, estados, despliegue, casos de uso y clases) con docs/diagramas/README.md como indice; arquitectura.svg se abrio en Chrome y se dibuja completo. Commit 5505ac8.',
+       'e': 'README.md §8 · docs/diagramas/'},
 ]
 
 
