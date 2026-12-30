@@ -416,7 +416,7 @@ FASES = [
            'el repositorio queda con lo justo y los commits cuentan el avance', ['ENT-03', 'ENT-05', 'VER-06'], HECHO),
          T('F16-T5', 'Entrega',
            'tag <code>v1.0.0</code>, README con el enlace al repositorio y comprobación final de la fecha límite',
-           'el repositorio es clonable y <code>docker compose up --build</code> funciona desde cero en un equipo limpio', ['VER-01', 'VER-02', 'PC-01'], PEND),
+           'el repositorio es clonable y <code>docker compose up --build</code> funciona desde cero en un equipo limpio', ['VER-01', 'VER-02', 'PC-01'], HECHO),
      ]},
 ]
 
@@ -558,6 +558,9 @@ BITACORA = [
        {'f': '2026-12-30', 'fase': 'F16',
         'a': 'F16-T4 hecha (limpieza del repositorio): git status limpio tras F16-T3; git ls-files (288 ficheros) sin nada de target/, node_modules/, dist/, .angular/, build/, __pycache__, .env, .log, .png/.jpg ni capturas; el unico .env es el ignorado de la raiz (.gitignore:11) y .env.example es el versionado; los ignorados presentes en el arbol local (target/ de los tres modulos, node_modules/ y dist/ del frontend, __pycache__ y .env) no estan versionados. Se retiran los dos .gitkeep que quedaban sin funcion (docs/diagramas y postman, que ya tienen contenido). El fichero versionado mas grande es package-lock.json del frontend (307,6 KB), seguido de docs/plan-implementacion.html (225,2 KB); no hay binarios ni artefactos de build. Los commits de la sesion cuentan el avance: F0-T4 (5767019), F16-T1 (52e5dc2), F16-T2 (d0dfdea), F16-T3 (1735923) y este. Tablero: 79/81 (98 %), F16 4/5 · 80 %.',
         'e': 'docs/diagramas/.gitkeep (retirado) · postman/.gitkeep (retirado) · git status · git ls-files'},
+       {'f': '2026-12-30', 'fase': 'F16',
+        'a': 'F16-T5 hecha (entrega; con ella se cierra F16): README con la fila del repositorio en GitHub en la tabla de documentacion (commit cf7aec2). Comprobacion final con un clon nuevo desde GitHub en un directorio temporal (git clone, 13 entradas en la raiz, HEAD cf7aec2), siguiendo el README 3: cp .env.example .env y docker compose up --build -d; como el 8080 de esta maquina lo ocupa otro proyecto se cambio el puerto publicado en el docker-compose.yml del clon (18080:8080, como el README 3 indica). Los siete contenedores en marcha y los cinco con sonda en healthy; /actuator/health del gateway en el 18080 UP; bash dev/humo-compose.sh http://localhost:18080 con 30 comprobaciones, 0 fallos y salida 0 (alta, consulta, PENDIENTE, RECHAZADA por moneda, segunda PENDIENTE, aprobacion, DELETE y rechazo por evento con PRODUCTO_DESACTIVADO); down -v al terminar. El tag anotado v1.0.0 va sobre este commit de cierre. Fecha: PC-01 (48 horas) se cumple con holgura (plan del 2026-12-28, entrega el 2026-12-30). Tablero final: 80/81 (99 %), F16 5/5 · 100 %; el unico pendiente es F14-T1 (run verde de GitHub Actions, bloqueado por la cuenta).',
+        'e': 'README.md · tag v1.0.0 · clon nuevo y docker compose up --build · dev/humo-compose.sh'},
 ]
 
 

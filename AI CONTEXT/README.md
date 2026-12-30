@@ -1,13 +1,13 @@
 # AI CONTEXT — Prueba técnica · Líder Técnico Java
 
 Contexto de trabajo del hilo anterior, escrito para retomar en un hilo nuevo sin releer la conversación.
-Actualizado: 2026-12-30 (después de F0-T4, F16-T1, F16-T2, F16-T3 y F16-T4; F14-T1 escrito y empujado, pendiente de un run verde; el cierre F16 sigue por F16-T5; el punto de retome es §0). Idioma de trabajo y de todos los artefactos: **español**. Sin emojis en los entregables.
+Actualizado: 2026-12-30 (F16 cerrada y tag v1.0.0 creado; solo queda F14-T1, pendiente de un run verde; el punto de retome es §0). Idioma de trabajo y de todos los artefactos: **español**. Sin emojis en los entregables.
 
 ---
 
 ## 0. Estado actual (2026-12-30) — retomar por aquí
 
-**Tablero:** 79 de 81 tareas hechas (98 % de avance), 0 en curso y 2 pendientes (F14-T1 y F16-T5). La fuente es `docs/plan-implementacion.html` (`#tablero`) y `plan_data.py`; el detalle de cada fase hecha está en §8 y en la bitácora del plan.
+**Tablero:** 80 de 81 tareas hechas (99 % de avance), 0 en curso y 1 pendiente (F14-T1). La fuente es `docs/plan-implementacion.html` (`#tablero`) y `plan_data.py`; el detalle de cada fase hecha está en §8 y en la bitácora del plan.
 
 | Fase | Qué es | Tareas | Avance |
 |---|---|---|---|
@@ -27,9 +27,9 @@ Actualizado: 2026-12-30 (después de F0-T4, F16-T1, F16-T2, F16-T3 y F16-T4; F14
 | F13 | pruebas de integración y cobertura | 4/4 | 100 % |
 | F14 | pipeline de integración continua | 1/2 (T1 escrito, esperando run) | 50 % |
 | F15 | README, Postman y supuestos | 4/4 | 100 % |
-| F16 | cierre: verificación y entrega | 4/5 | 80 % |
+| F16 | cierre: verificación y entrega | 5/5 | 100 % |
 
-**Siguiente tarea:** F16-T5 (entrega): crear el tag `v1.0.0`, dejar el enlace al repositorio en el README y hacer la comprobación final con un clon nuevo (`docker compose up --build` desde cero; en esta máquina, con el override a 18080 porque el 8080 lo ocupa otro proyecto). F16-T4 quedó hecha el 2026-12-30: `git status` limpio, 288 ficheros versionados sin `target/`, `node_modules/`, `dist/`, `.env` ni capturas, y retirados los dos `.gitkeep` que sobraban. F14-T1 sigue pendiente del run verde: el workflow existe y está empujado (`0cd1ad5`), pero los runs #1 y #2 terminaron en failure con los cuatro jobs fallando en segundos sin pasos ejecutados; la causa que apunta el README es el bloqueo de facturación de la cuenta de GitHub, por confirmar en Settings → Billing and plans. Cuando se resuelva se relanza (Actions → CI → Re-run jobs) y, si sale verde, se marca hecha.
+**Siguiente tarea:** nada del plan salvo F14-T1: el workflow `.github/workflows/ci.yml` existe y está empujado (`0cd1ad5`), pero los runs #1 y #2 terminaron en failure con los cuatro jobs fallando en segundos sin pasos ejecutados; la causa que apunta el README es el bloqueo de facturación de la cuenta de GitHub, por confirmar en Settings → Billing and plans. Cuando se resuelva se relanza (Actions → CI → Re-run jobs) y, si sale verde, se marca hecha (el tablero queda en 80/81 hasta entonces). La entrega está cerrada: tag `v1.0.0` sobre el commit de cierre, README con el enlace al repositorio y comprobación final con un clon nuevo desde GitHub (`docker compose up --build -d` con el gateway en el 18080 por el choque de puerto de esta máquina, `dev/humo-compose.sh` con 30 comprobaciones y salida 0, `down -v` después).
 
 **Mapa del repositorio y estado de las pruebas (2026-12-30):**
 - `ms-productos/`: código completo de F1 a F4 (dominio, persistencia, aplicación y web, seguridad, caché y eventos) más `Dockerfile`, `.dockerignore` y `spring-boot-maven-plugin` en el pom. `mvn -o -B test` → 30 pruebas, 0 fallos.
