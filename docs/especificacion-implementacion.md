@@ -1032,8 +1032,10 @@ services:
   # db-solicitudes: igual que db-productos con ms_solicitudes y pg-solicitudes
   # ms-solicitudes: igual que ms-productos, puerto 8082, con
   #   PRODUCTOS_CATALOGO_URL: http://ms-productos:8081
-  # kafka: apache/kafka en KRaft de un nodo (KAFKA_NODE_ID=1, PROCESS_ROLES=broker,controller,
-  #   listener anunciado PLAINTEXT://kafka:9092, KAFKA_AUTO_CREATE_TOPICS_ENABLE=false)
+  # kafka: apache/kafka:3.9.0 en KRaft de un nodo (KAFKA_NODE_ID=1, KAFKA_PROCESS_ROLES=broker,controller,
+  #   listener anunciado PLAINTEXT://kafka:9092, KAFKA_AUTO_CREATE_TOPICS_ENABLE=false,
+  #   KAFKA_LOG_DIRS=/var/lib/kafka/data, volumen kafka-data:/var/lib/kafka/data y healthcheck con
+  #   kafka-broker-api-versions.sh); ms-productos y ms-solicitudes esperan kafka: condition: service_healthy
 
 volumes:
   pg-productos:
@@ -1044,6 +1046,7 @@ volumes:
 - `api-gateway` y `frontend` esperan a que los servicios estén `healthy`; `ms-solicitudes` espera a su base y a Kafka; `ms-productos` igual. El orden que exige RT-06 queda en los `depends_on`.
 - Las imágenes de los servicios son multi-etapa: `maven:3.9-eclipse-temurin-17` para compilar y `eclipse-temurin:17-jre-alpine` para ejecutar (decisión); el `Dockerfile` de `frontend` usa `node:20-alpine` y `nginx:1.27-alpine` (decisión). Cada módulo lleva su `Dockerfile` y su `.dockerignore` y el contexto de build es la carpeta del módulo (`build: ./ms-productos`, etc.): la etapa de compilación copia `pom.xml` y `src`, ejecuta `mvn -B -ntp -DskipTests package` y la de ejecución copia solo el jar como `/app/app.jar`, crea el usuario `app` (no root) y arranca con `java $JAVA_OPTS -jar /app/app.jar`; el `frontend` hace `npm ci` y `npm run build` y copia `dist/frontend/browser` a `/usr/share/nginx/html`. Los tres `pom.xml` declaran `spring-boot-maven-plugin` para que el jar sea ejecutable (decisión).
 - `kafka` con `apache/kafka` en modo KRaft de un nodo; el topic lo crea `ms-productos` al arrancar (bean `NewTopic`) y el broker no auto-crea topics.
+- Decisiones del compose (F12-T2): el broker tarda unos 15 s en aceptar clientes y `KafkaAdmin` no crea el topic si al arrancar el broker no responde, así que `kafka` lleva healthcheck (`kafka-broker-api-versions.sh --bootstrap-server localhost:9092`) y los dos microservicios lo esperan con `condition: service_healthy`. `KAFKA_LOG_DIRS=/var/lib/kafka/data` hace que el volumen `kafka-data` guarde los logs (el valor por defecto de la imagen es `/tmp/kraft-combined-logs`). Los dos servicios reciben `POSTGRES_USER` y `POSTGRES_PASSWORD` (los placeholders del `application.yml`) además de `SPRING_DATASOURCE_*`; `ms-solicitudes` recibe `PRODUCTOS_CATALOGO_URL=http://ms-productos:8081`. El proyecto se llama como la carpeta (`java-springboot-banking-microservices-novatec-28dic2026`), sin `name:` propio.
 - `.env.example` (ENT-04):
 
 ```text

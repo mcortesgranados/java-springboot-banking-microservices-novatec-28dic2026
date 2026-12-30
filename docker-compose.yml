@@ -1,0 +1,150 @@
+# docker-compose.yml · los siete contenedores de la entrega (RT-06, VER-02, §14.1)
+#
+# Uso:  cp .env.example .env  y  docker compose up --build
+# Solo frontend (4200) y api-gateway (8080) publican puerto; las dos bases y Kafka viven en la
+# red interna del compose. Las variables POSTGRES_USER, POSTGRES_PASSWORD, JWT_SECRET y
+# JWT_ISSUER salen del .env (no versionado; .env.example es la plantilla).
+#
+# Orden de arranque (depends_on):
+#   db-productos, db-solicitudes, kafka  ->  ms-productos, ms-solicitudes  ->  api-gateway  ->  frontend
+
+services:
+
+  # --- bases de datos: una por servicio (autonomía de despliegue) -------------------------
+
+  db-productos:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ms_productos
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pg-productos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d ms_productos"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  db-solicitudes:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ms_solicitudes
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pg-solicitudes:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d ms_solicitudes"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # --- broker: un solo nodo en modo KRaft (sin ZooKeeper) --------------------------------
+
+  kafka:
+    image: apache/kafka:3.9.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9094
+      # Anuncia el nombre del servicio, que es como lo resuelven los dos microservicios.
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,CONTROLLER://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9094
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # El topic productos.eventos lo crea ms-productos al arrancar (bean NewTopic, F12-T3).
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+  # --- microservicios: la imagen se construye desde la carpeta del módulo (F12-T1) -------
+
+  ms-productos:
+    build: ./ms-productos
+    environment:
+      # POSTGRES_USER/POSTGRES_PASSWORD resuelven los placeholders del application.yml;
+      # SPRING_DATASOURCE_* fija la URL interna del compose (db-productos:5432).
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-productos:5432/ms_productos
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ISSUER: ${JWT_ISSUER}
+    depends_on:
+      db-productos:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+
+  ms-solicitudes:
+    build: ./ms-solicitudes
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-solicitudes:5432/ms_solicitudes
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      PRODUCTOS_CATALOGO_URL: http://ms-productos:8081
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ISSUER: ${JWT_ISSUER}
+    depends_on:
+      db-solicitudes:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8082/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+
+  # --- entrada única: valida el JWT y enruta por prefijo (PA-05, PA-06) ------------------
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ISSUER: ${JWT_ISSUER}
+    depends_on:
+      ms-productos:
+        condition: service_healthy
+      ms-solicitudes:
+        condition: service_healthy
+
+  # --- SPA: nginx sirve los estáticos y hace de proxy de /api/** (F12-T4) ----------------
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      api-gateway:
+        condition: service_started
+
+volumes:
+  pg-productos:
+  pg-solicitudes:
+  kafka-data:
