@@ -6,6 +6,7 @@ Solución de la prueba técnica: dos microservicios (catálogo de productos y so
 
 | Documento | Dónde |
 |---|---|
+| Repositorio en GitHub | <https://github.com/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026> |
 | Enunciado original | [docs/Prueba técnica Líder Técnico Java.pdf](docs/Prueba%20t%C3%A9cnica%20L%C3%ADder%20T%C3%A9cnico%20Java.pdf) |
 | Sitio publicado (índice de todo) | <https://mcortesgranados.github.io/java-springboot-banking-microservices-novatec-28dic2026/> |
 | Análisis y diseño UML | [casos de uso](docs/casos-de-uso.html) · [clases](docs/diagrama-de-clases.html) · [secuencia](docs/diagrama-de-secuencia.html) · [estados](docs/diagrama-de-estados.html) · [modelo de datos](docs/modelo-de-datos.html) · [arquitectura](docs/arquitectura.html) · [despliegue](docs/despliegue.html) |
