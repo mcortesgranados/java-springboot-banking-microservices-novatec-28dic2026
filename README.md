@@ -150,6 +150,29 @@ El token dura 600 segundos (`TOKEN_VIGENCIA_S` lo cambia). Cuando caduque, se vu
 
 Las dos capas repiten la misma matriz: el gateway responde 401/403 antes de enrutar y el servicio lo vuelve a exigir.
 
+### 4.4 Usar el frontend (http://localhost:4200)
+
+La SPA no tiene pantalla de login (decisión de la entrega, especificación §13): guarda el JWT en `sessionStorage` con la clave `token` y el interceptor lo añade a cada llamada. Si se abre `/catalogo` sin token, el gateway responde 401 `NO_AUTENTICADO` y la pantalla muestra «El token es obligatorio o no es válido. (correlationId: …)»; es lo esperado, no un fallo.
+
+1. Emitir un token con el rol con el que se quiere entrar. La pantalla del catálogo llama a `GET /api/productos` (listado): funciona con `CLIENTE` (solo productos activos; es también el único rol que puede enviar el formulario de solicitud) y con `ADMINISTRADOR` (todos, también los INACTIVOS). Con `ASESOR` el listado responde 403 `SIN_PERMISO` (el asesor aprueba por API o Swagger, no navega el catálogo). En Git Bash, `| clip` deja el token en el portapapeles:
+
+   ```bash
+   TOKEN_VIGENCIA_S=3600 bash dev/tokens.sh 1032456789 CLIENTE | clip
+   # otras opciones: usuario-admin ADMINISTRADOR
+   ```
+
+   Si `clip` no está disponible, copiar a mano la salida del script (una sola línea).
+
+2. Con `http://localhost:4200` abierto, abrir la consola del navegador (F12 → Console), pegar el token entre las comillas y recargar:
+
+   ```js
+   sessionStorage.setItem('token', '<pegar aquí el token>'); location.reload();
+   ```
+
+3. El token vive en `sessionStorage`: al cerrar la pestaña se borra y, cuando caduca (600 s por omisión), hay que repetir el paso 1. Para cerrar sesión: `sessionStorage.removeItem('token')`.
+
+Para ver el catálogo con contenido: `bash dev/demo-datos.sh` (sección 6) deja cinco productos y siete solicitudes de demostración.
+
 ---
 
 ## 5. Pruebas automáticas (RD-05)
