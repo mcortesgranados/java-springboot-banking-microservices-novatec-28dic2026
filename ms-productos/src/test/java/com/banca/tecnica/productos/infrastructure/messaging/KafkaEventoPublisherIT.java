@@ -225,7 +225,9 @@ class KafkaEventoPublisherIT {
         assertThat(json).containsOnlyKeys("id", "codigoProducto", "ocurridoEn", "correlationId");
         assertThat(json.get("id")).isEqualTo(evento.id().toString());
         assertThat(json.get("codigoProducto")).isEqualTo("AHO-01");
+        // ocurridoEn viaja como texto ISO-8601 (§9) y no como número epoch: se parsea y da el mismo instante
         assertThat(json.get("ocurridoEn")).isInstanceOf(String.class);
+        assertThat(Instant.parse((String) json.get("ocurridoEn"))).isEqualTo(evento.ocurridoEn());
         assertThat(json.get("correlationId")).isEqualTo("corr-kafka-01");
     }
 

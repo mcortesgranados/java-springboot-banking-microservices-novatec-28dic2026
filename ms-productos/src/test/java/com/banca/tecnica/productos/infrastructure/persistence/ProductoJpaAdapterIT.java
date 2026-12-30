@@ -20,10 +20,12 @@ import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -39,6 +41,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -73,6 +76,9 @@ class ProductoJpaAdapterIT {
     @Autowired
     private ProductoJpaRepository jpa;
 
+    @Autowired
+    private JdbcTemplate jdbc;
+
     @BeforeEach
     void limpiar() {
         jpa.deleteAll();
@@ -93,6 +99,18 @@ class ProductoJpaAdapterIT {
 
     private static List<String> codigos(Page<Producto> pagina) {
         return pagina.map(p -> p.codigo().valor()).getContent();
+    }
+
+    /**
+     * Inserta una fila saltándose el dominio para probar los CHECK de la tabla (F13-T2): el
+     * agregado no deja construir values inválidos, así que la única forma de ver la restricción
+     * de la base es el INSERT crudo.
+     */
+    private int insertarCrudo(String codigo, String tipo, String moneda, String estado, String tasa, String monto) {
+        return jdbc.update("insert into producto (id, codigo, nombre, tipo, descripcion, tasa_anual, monto_minimo, "
+                        + "moneda, estado, creado_en, actualizado_en, version) "
+                        + "values (?, ?, 'Producto crudo', ?, 'Fila insertada sin pasar por el dominio', ?, ?, ?, ?, now(), now(), 0)",
+                UUID.randomUUID(), codigo, tipo, new BigDecimal(tasa), new BigDecimal(monto), moneda, estado);
     }
 
     // ---------------------------------------------------------------- casos
@@ -227,6 +245,69 @@ class ProductoJpaAdapterIT {
 
         // buscar un código inexistente no rompe
         assertThat(repositorio.buscar("ZZZ-99")).isEmpty();
+    }
+
+    // ---------------------------------------------------------------- restricciones de la tabla (F13-T2)
+
+    @Test
+    @DisplayName("ck_producto_tasa: una tasa fuera de [0, 100] se rechaza en la base y los extremos se admiten")
+    void checkTasa() {
+        assertThatThrownBy(() -> insertarCrudo("CHK-01", "CDT", "COP", "ACTIVO", "100.01", "1000.00"))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("ck_producto_tasa");
+        assertThatThrownBy(() -> insertarCrudo("CHK-02", "CDT", "COP", "ACTIVO", "-0.01", "1000.00"))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("ck_producto_tasa");
+
+        assertThat(insertarCrudo("CHK-03", "CDT", "COP", "ACTIVO", "0.00", "1000.00")).isEqualTo(1);
+        assertThat(insertarCrudo("CHK-04", "CDT", "COP", "ACTIVO", "100.00", "1000.00")).isEqualTo(1);
+        assertThat(jpa.count()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("ck_producto_monto: un monto mínimo negativo se rechaza en la base y cero se admite")
+    void checkMonto() {
+        assertThatThrownBy(() -> insertarCrudo("CHK-11", "CDT", "COP", "ACTIVO", "5.00", "-0.01"))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("ck_producto_monto");
+
+        assertThat(insertarCrudo("CHK-12", "CDT", "COP", "ACTIVO", "5.00", "0.00")).isEqualTo(1);
+        assertThat(jpa.count()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("ck_producto_usd: en USD solo se admiten CUENTA_AHORROS y CDT; en COP cabe cualquier tipo")
+    void checkMonedaUsd() {
+        assertThatThrownBy(() -> insertarCrudo("CHK-21", "TARJETA_CREDITO", "USD", "ACTIVO", "24.90", "0.00"))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("ck_producto_usd");
+        assertThatThrownBy(() -> insertarCrudo("CHK-22", "CUENTA_CORRIENTE", "USD", "ACTIVO", "1.00", "0.00"))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("ck_producto_usd");
+        assertThatThrownBy(() -> insertarCrudo("CHK-23", "CREDITO_CONSUMO", "USD", "ACTIVO", "15.00", "0.00"))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("ck_producto_usd");
+
+        assertThat(insertarCrudo("CHK-24", "CUENTA_AHORROS", "USD", "ACTIVO", "0.50", "100.00")).isEqualTo(1);
+        assertThat(insertarCrudo("CHK-25", "CDT", "USD", "ACTIVO", "7.00", "2000.00")).isEqualTo(1);
+        assertThat(insertarCrudo("CHK-26", "TARJETA_CREDITO", "COP", "ACTIVO", "24.90", "0.00")).isEqualTo(1);
+        assertThat(jpa.count()).isEqualTo(3);
+    }
+
+    @Test
+    @DisplayName("ck_producto_tipo, ck_producto_moneda y ck_producto_estado rechazan valores fuera de dominio")
+    void checkTipoMonedaYEstado() {
+        assertThatThrownBy(() -> insertarCrudo("CHK-31", "INVERSION", "COP", "ACTIVO", "5.00", "1000.00"))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("ck_producto_tipo");
+        assertThatThrownBy(() -> insertarCrudo("CHK-32", "CDT", "EUR", "ACTIVO", "5.00", "1000.00"))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("ck_producto_moneda");
+        assertThatThrownBy(() -> insertarCrudo("CHK-33", "CDT", "COP", "SUSPENDIDO", "5.00", "1000.00"))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("ck_producto_estado");
+
+        assertThat(jpa.count()).isZero();
     }
 
     /** Configuración mínima del slice JPA: no hay todavía clase @SpringBootApplication (llega en F3). */
