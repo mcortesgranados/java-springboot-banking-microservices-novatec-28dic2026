@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificación de la entrega · Prueba técnica Líder Técnico Java</title>
+<style>
+  /* Sistema visual tomado de technovasoftware.website/articulos/nexsys-de-colombia/ */
+  :root { --navy:#071a35; --blue:#0f4c8a; --cyan:#22d3ee; --ink:#12223a; --muted:#53647a; --line:#d9e3ef; --bg:#eff5fb; --green:#047857; }
+
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; font-size:17px; }
+  body { margin:0; min-height:100vh; color:var(--ink); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:.94rem; line-height:1.55;
+    background:radial-gradient(circle at 96% 4%,rgba(34,211,238,.12),transparent 22rem),linear-gradient(180deg,#f7faff 0%,var(--bg) 100%); }
+  a { color:inherit; }
+
+  .page { width:min(1680px,calc(100% - 2.5rem)); margin:0 auto; padding:.25rem 0 1rem; }
+
+  .masthead { display:flex; justify-content:space-between; align-items:center; gap:.6rem; margin-bottom:.35rem; }
+  .brand { display:inline-flex; align-items:center; gap:.5rem; color:var(--blue); font-weight:800; text-decoration:none; }
+  .brand span { font-size:.88rem; }
+  .back { display:inline-flex; align-items:center; gap:.5rem; min-height:2rem; border:1px solid var(--line); border-radius:999px; background:#fff; padding:.35rem .7rem; color:var(--ink); font-size:.78rem; font-weight:800; text-decoration:none; }
+  .back:hover { border-color:var(--blue); color:var(--blue); }
+  .links { display:inline-flex; flex-wrap:wrap; gap:.3rem; }
+.masthead .links .back { padding:.3rem .45rem; font-size:.71rem; }
+
+  .hero { overflow:hidden; border-radius:16px; padding:clamp(.8rem,1.7vw,1.3rem); color:#f8fafc;
+    background:radial-gradient(circle at 88% 12%,rgba(34,211,238,.28),transparent 22%),radial-gradient(circle at 8% 95%,rgba(20,184,166,.22),transparent 28%),linear-gradient(135deg,#06152d,#0b3d70 63%,#0f766e);
+    box-shadow:0 12px 28px rgba(15,23,42,.18); }
+  .eyebrow { margin:0; color:#a5f3fc; font-size:.7rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+  h1 { max-width:40ch; margin:.3rem 0 0; font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.5rem,3vw,2.45rem); font-weight:700; line-height:1.04; letter-spacing:-.035em; }
+  .lead { max-width:105ch; margin:.55rem 0 0; color:#e2e8f0; font-size:.95rem; line-height:1.55; }
+  .notice { max-width:120ch; margin:.6rem 0 0; border-left:3px solid #a5f3fc; padding-left:.6rem; color:#dbeafe; font-size:.8rem; line-height:1.45; }
+  .badge { display:inline-flex; align-items:center; gap:.35rem; margin-top:.5rem; margin-right:.35rem; border:1px solid rgba(165,243,252,.5); border-radius:999px; padding:.22rem .55rem; color:#a5f3fc; font-size:.66rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; }
+
+  .doc-shell { display:grid; grid-template-columns:15.5rem minmax(0,1fr); gap:.9rem; margin-top:.35rem; }
+  .doc-rail { background:none; box-shadow:none; padding:0; }
+  .doc-rail__inner { position:sticky; top:.6rem; max-height:calc(100vh - 1.2rem); overflow:auto; border-radius:14px;
+    background:linear-gradient(180deg,#06152d,#0b2a4a); box-shadow:0 10px 26px rgba(7,26,53,.22); padding:.75rem .6rem .6rem; scrollbar-width:thin; }
+  .doc-rail__title { margin:0 0 .35rem; padding-left:.45rem; color:#a5f3fc; font-family:Georgia,"Times New Roman",serif; font-size:.9rem; letter-spacing:.02em; }
+  .doc-rail__nav { display:grid; gap:.08rem; }
+  .doc-rail__nav a { display:block; border-left:2px solid transparent; border-radius:7px; padding:.3rem .5rem; color:#c7d6e6; font-size:.77rem; font-weight:600; line-height:1.25; text-decoration:none; transition:background .15s ease,color .15s ease,border-color .15s ease; }
+  .doc-rail__nav a:hover { background:rgba(255,255,255,.07); color:#fff; }
+  .doc-rail__nav a.is-active { border-left-color:#22d3ee; background:rgba(34,211,238,.15); color:#fff; }
+  .doc-rail__group { display:block; margin:.55rem 0 .15rem; padding-left:.52rem; color:#7dd3fc; font-size:.58rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
+  .doc-rail__foot { margin-top:.6rem; border-top:1px solid rgba(165,243,252,.2); padding:.5rem .45rem 0; color:#9fb4cc; font-size:.68rem; line-height:1.4; }
+  .doc-main { min-width:0; }
+
+  .quick { display:none; flex-wrap:wrap; gap:.3rem; margin:.45rem 0 0; padding:.35rem; border:1px solid rgba(15,76,138,.12); border-radius:10px; background:rgba(255,255,255,.85); }
+  .quick a { border:1px solid var(--line); border-radius:999px; background:#fff; padding:.28rem .55rem; color:var(--blue); font-size:.75rem; font-weight:800; text-decoration:none; }
+
+  section { margin-top:.4rem; scroll-margin-top:.5rem; border:1px solid rgba(15,76,138,.12); border-radius:12px; background:rgba(255,255,255,.9); padding:clamp(.6rem,1.2vw,.95rem); box-shadow:0 5px 14px rgba(15,23,42,.05); }
+  .doc-main > section { border-top:3px solid var(--blue); }
+  .doc-main > section:target { border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.14); }
+
+  h2 { margin:0; font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.02rem,1.8vw,1.45rem); font-weight:700; line-height:1.14; letter-spacing:-.02em; }
+  h2.sub { font-size:clamp(.95rem,1.5vw,1.18rem); }
+  h3 { margin:1.15rem 0 0; font-size:.94rem; line-height:1.24; }
+  section > h3:first-of-type { margin-top:.95rem; }
+  h4 { margin:.55rem 0 0; font-size:.76rem; color:var(--blue); letter-spacing:.04em; text-transform:uppercase; }
+
+  p, li { line-height:1.52; font-size:.89rem; }
+  section p { margin:.5rem 0 0; }
+  section ul, section ol { margin:.5rem 0 0; padding-left:1.15rem; }
+  section li { margin:.22rem 0 0; }
+  .intro { max-width:120ch; color:var(--muted); }
+
+  .rid { display:inline-block; margin-right:.35rem; border:1px solid #d5e6f2; border-radius:999px; background:#eef6fb; color:var(--blue); font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:.66rem; font-weight:700; letter-spacing:.02em; line-height:1.55; padding:0 .38rem; vertical-align:.04em; white-space:nowrap; }
+  h3 .rid, .ask h3 .rid { font-size:.62rem; }
+  .note .rid { margin-right:.3rem; }
+  code { font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:.8em; background:#eef6fb; border:1px solid #d5e6f2; color:var(--blue); border-radius:6px; padding:.08rem .38rem; white-space:nowrap; }
+
+  .asks { display:grid; gap:.45rem; margin-top:.65rem; }
+  .ask { display:grid; grid-template-columns:2rem minmax(0,1fr); gap:.6rem; border:1px solid var(--line); border-radius:11px; background:#fff; padding:.55rem .65rem; }
+  .ask__n { display:grid; place-items:center; width:2rem; height:2rem; border-radius:50%; background:linear-gradient(135deg,#0b3d70,#0f766e); color:#a5f3fc; font-size:.82rem; font-weight:800; font-variant-numeric:tabular-nums; }
+  .ask h3 { margin:0; font-size:.9rem; }
+  .ask p { margin:.22rem 0 0; color:var(--muted); font-size:.84rem; }
+  .ask .ask__t { margin:0; color:var(--ink); font-size:.87rem; line-height:1.5; }
+  .ask b, .ask strong { color:var(--ink); }
+
+  .note { margin:.55rem 0 0; border-left:3px solid #f59e0b; border-radius:0 8px 8px 0; background:#fffbeb; padding:.5rem .65rem; color:#78350f; font-size:.82rem; line-height:1.45; }
+  .note strong { color:#78350f; }
+
+  .lit { margin:.55rem 0 0; border-left:3px solid var(--cyan); border-radius:0 10px 10px 0; background:#f8fbff; padding:.1rem .85rem .55rem; }
+  .lit ul { margin:.5rem 0 0; padding-left:1.1rem; }
+  .lit li { color:var(--ink); font-size:.88rem; }
+  .lit li { margin:.28rem 0 0; }
+  .lit li:first-child { margin-top:.45rem; }
+  .lit li:last-child { margin-bottom:.35rem; }
+
+  .checks { list-style:none; display:grid; gap:.4rem; margin:.6rem 0 0; padding:0; }
+  .checks li { display:grid; grid-template-columns:1.15rem minmax(0,1fr); gap:.55rem; align-items:start; margin:0; border:1px solid var(--line); border-radius:9px; background:#fff; padding:.5rem .65rem; }
+  .checks .box { width:1.05rem; height:1.05rem; margin-top:.16rem; border:1.5px solid #9fb6d0; border-radius:5px; background:#f8fbff; }
+  .checks .txt { color:var(--ink); font-size:.86rem; line-height:1.45; }
+
+  .footer { margin-top:.45rem; border-radius:10px; background:var(--navy); padding:.7rem; color:#dbeafe; text-align:center; font-size:.82rem; }
+  .footer p { margin:0; font-size:.82rem; line-height:1.45; }
+  .footer a { color:#a5f3fc; font-weight:800; text-decoration:none; }
+
+  @media (min-width:981px) { .quick { display:none; } }
+  @media (max-width:980px) {
+    .doc-shell { grid-template-columns:minmax(0,1fr); }
+    .doc-rail { display:none; }
+    .quick { display:flex; }
+  }
+  @media (max-width:620px) {
+    html { font-size:16px; }
+    .page { width:calc(100% - .8rem); }
+    .masthead { flex-direction:column; align-items:stretch; }
+    .back { justify-content:center; }
+    .ask { grid-template-columns:1fr; }
+    .ask__n { width:1.7rem; height:1.7rem; font-size:.75rem; }
+    .lit { padding:.1rem .6rem .5rem; }
+    code { white-space:normal; }
+  }
+  @media print {
+    body { background:#fff; }
+    .masthead, .quick, .doc-rail, .checks .box { display:none; }
+    .doc-shell { display:block; }
+    .hero { box-shadow:none; }
+    section { break-inside:avoid; box-shadow:none; }
+    .page { width:100%; padding:0; }
+  }
+/* --- añadidos para las páginas de análisis y diseño --- */
+  .uml { margin:.65rem 0 0; padding:.55rem .6rem .5rem; border:1px solid var(--line); border-radius:11px;
+    background:linear-gradient(180deg,#fbfdff,#f4f9fd); overflow-x:auto; }
+  .uml svg { display:block; width:100%; height:auto; min-width:900px; }
+  .uml__cap { display:flex; justify-content:space-between; gap:.6rem; flex-wrap:wrap; margin:.45rem .15rem 0; color:var(--muted); font-size:.76rem; line-height:1.4; }
+  .uml__cap b { color:var(--blue); }
+  .uml__cap span { max-width:75ch; }
+
+  .table-wrap { margin:.6rem 0 0; overflow-x:auto; border:1px solid var(--line); border-radius:11px; background:#fff; }
+  table { width:100%; border-collapse:collapse; }
+  th { padding:.5rem .6rem; border-bottom:1px solid var(--line); background:#f2f8fd; color:var(--blue); font-size:.66rem; font-weight:800; letter-spacing:.08em; text-align:left; text-transform:uppercase; vertical-align:bottom; white-space:nowrap; }
+  td { padding:.5rem .6rem; border-bottom:1px solid #e8eff7; color:#2b3d53; font-size:.8rem; line-height:1.45; vertical-align:top; }
+  tr:last-child td { border-bottom:none; }
+  td code { white-space:nowrap; }
+  td .rid { margin-right:0; }
+  .table-wrap table.compact td, .table-wrap table.compact th { padding:.38rem .5rem; }
+  table.matrix td, table.matrix th { text-align:center; }
+  table.matrix td:first-child, table.matrix th:first-child { text-align:left; }
+  table.matrix td:first-child { font-weight:700; color:var(--ink); }
+  .mark { display:inline-block; min-width:1.15rem; border-radius:5px; background:#e8f4fb; color:var(--blue); font-size:.68rem; font-weight:800; line-height:1.5; padding:0 .22rem; }
+  .mark--soft { background:#f1f5f9; color:#64748b; }
+  .yes { color:#047857; font-weight:800; }
+
+  .grid-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(14.5rem,1fr)); gap:.5rem; margin-top:.65rem; }
+  .mini { border:1px solid var(--line); border-radius:11px; background:#fff; padding:.55rem .65rem .6rem; }
+  .mini h4 { margin:0; font-size:.66rem; letter-spacing:.09em; }
+  .mini .big { display:block; margin-top:.15rem; color:var(--ink); font-size:.9rem; font-weight:700; line-height:1.3; }
+  .mini p { margin:.3rem 0 0; color:var(--muted); font-size:.8rem; line-height:1.45; }
+  .dot { display:inline-block; width:.68rem; height:.68rem; margin-right:.32rem; border:1px solid rgba(9,30,66,.14); border-radius:3px; vertical-align:-.03rem; }
+
+  .steps-n { display:grid; gap:.4rem; margin-top:.6rem; }
+  .step-n { display:grid; grid-template-columns:1.55rem minmax(0,1fr); gap:.55rem; align-items:start; border:1px solid var(--line); border-radius:10px; background:#fff; padding:.45rem .6rem; }
+  .step-n .n { display:grid; place-items:center; width:1.55rem; height:1.55rem; border-radius:50%; background:linear-gradient(135deg,#0b3d70,#0f766e); color:#a5f3fc; font-size:.72rem; font-weight:800; }
+  .step-n p { margin:0; color:var(--ink); font-size:.84rem; line-height:1.45; }
+
+  pre.sql { margin:.6rem 0 0; overflow-x:auto; border:1px solid #0b2a4a; border-radius:11px; background:#0b2a4a; padding:.6rem .8rem; color:#dbeafe; font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:.74rem; line-height:1.6; }
+  pre.sql .c { color:#7cc4e8; }
+  pre.sql .k { color:#a5f3fc; font-weight:700; }
+  @media (max-width:620px) { .uml { padding:.4rem; } .uml svg { min-width:820px; } }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="masthead">
+    <span class="brand"><span>Prueba técnica · Líder Técnico Java · Análisis y diseño</span></span>
+    <span class="links">
+      <a class="back" href="index.html">← Volver al índice</a> <a class="back" href="plan-implementacion.html">← Plan</a>
+    </span>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">Cierre · Verificación de la entrega</p>
+    <h1>Lista de verificación: seis puntos, seis evidencias</h1>
+    <p class="lead">La lista de verificación del PDF (VER-01 a VER-06) repasada punto por punto: qué pide cada uno, con qué comando se demostró, qué salió y dónde verlo. Las seis están cumplidas y se pueden repetir en un equipo con Git, Docker, JDK 17, Maven y Node 20.</p>
+    <p class="notice"><strong>Evidencia, no promesas:</strong> cada punto lleva el comando o el enlace que lo demuestra; los resultados son los de la última ejecución registrada en la bitácora del plan.</p><p class="notice"><strong>La casilla abierta no es una de las seis:</strong> el pipeline de GitHub Actions (PA-10, opcional) sigue pendiente de un run verde por un bloqueo de la cuenta; las mismas órdenes pasan en local.</p>
+    <span class="badge">VER-01 … VER-06</span><span class="badge">6 de 6 con evidencia</span><span class="badge">182 unitarias · 33 IT</span><span class="badge">26 SVG</span>
+  </section>
+
+  <div class="doc-shell">
+    <aside class="doc-rail" aria-label="Índice de la página">
+      <div class="doc-rail__inner">
+        <p class="doc-rail__title">Contenido</p>
+        <nav class="doc-rail__nav">
+          <span class="doc-rail__group">Empezar</span>
+          <a href="#como-leer">Cómo leer la verificación</a>
+          <a href="#resultado">Las seis, de un vistazo</a>
+          <span class="doc-rail__group">Checklist</span>
+          <a href="#ver-01">VER-01 · Repositorio</a>
+          <a href="#ver-02">VER-02 · Compose desde cero</a>
+          <a href="#ver-03">VER-03 · Pruebas</a>
+          <a href="#ver-04">VER-04 · README</a>
+          <a href="#ver-05">VER-05 · Diagramas</a>
+          <a href="#ver-06">VER-06 · Secretos</a>
+          <span class="doc-rail__group">Reproducir</span>
+          <a href="#comandos">Los comandos</a>
+          <a href="#pipeline">El pipeline de Actions</a>
+          <span class="doc-rail__group">Referencia</span>
+          <a href="#trazabilidad">Trazabilidad</a>
+          <a href="#limites">Alcance de la verificación</a>
+        </nav>
+        <p class="doc-rail__foot">Cierre · Verificación de la entrega<br>6 de 6 con evidencia<br>VER-01 … VER-06</p>
+      </div>
+    </aside>
+
+    <div class="doc-main">
+
+      <nav class="quick" aria-label="Índice de la página">
+        <a href="#como-leer">Cómo leer la verificación</a>
+        <a href="#resultado">Las seis, de un vistazo</a>
+        <a href="#ver-01">VER-01 · Repositorio</a>
+        <a href="#ver-02">VER-02 · Compose desde cero</a>
+        <a href="#ver-03">VER-03 · Pruebas</a>
+        <a href="#ver-04">VER-04 · README</a>
+        <a href="#ver-05">VER-05 · Diagramas</a>
+        <a href="#ver-06">VER-06 · Secretos</a>
+        <a href="#comandos">Los comandos</a>
+        <a href="#pipeline">El pipeline de Actions</a>
+        <a href="#trazabilidad">Trazabilidad</a>
+        <a href="#limites">Alcance de la verificación</a>
+      </nav>
+
+
+      <section id="como-leer">
+        <h2>Cómo leer esta página</h2>
+        <p>El PDF cierra con seis comprobaciones antes de enviar (VER-01 a VER-06, en la sección <a href="index.html#verificacion">Lista de verificación</a>). Esta página las repasa una a una: qué pide cada una, con qué comando se demostró, qué salió y dónde verlo. Las seis se pueden repetir en cualquier equipo con Git, Docker, JDK 17, Maven y Node 20.</p>
+        <div class="grid-cards">
+          <div class="mini"><h4>VER-01</h4><span class="big">Repositorio accesible</span><p>Público en GitHub, rama <code>main</code>; la API responde 200 sin credenciales.</p></div>
+          <div class="mini"><h4>VER-02</h4><span class="big">Compose desde cero</span><p><code>docker compose up --build</code> levanta los siete contenedores y la prueba de humo pasa entera.</p></div>
+          <div class="mini"><h4>VER-03</h4><span class="big">Pruebas en verde</span><p>182 unitarias (30 + 53 + 57 + 42) y 33 de integración con Testcontainers en <code>mvn verify</code>.</p></div>
+          <div class="mini"><h4>VER-04</h4><span class="big">README con los ocho puntos</span><p>RD-01 a RD-08, uno por sección del <code>README.md</code>.</p></div>
+          <div class="mini"><h4>VER-05</h4><span class="big">Los tres diagramas</span><p>DIA-01, DIA-02 y DIA-03 como páginas HTML y como SVG sueltos en <code>docs/diagramas/</code>.</p></div>
+          <div class="mini"><h4>VER-06</h4><span class="big">Sin secretos versionados</span><p>Solo <code>.env.example</code> con valores de ejemplo; <code>.env</code> está ignorado.</p></div>
+        </div>
+        <div class="lit">
+          <ul>
+            <li><strong>Cada punto tiene tres piezas:</strong> la frase literal del PDF, el comando o el enlace que lo demuestra y el resultado observado al ejecutarlo (2026-12-30).</li>
+            <li><strong>Los comandos se escriben tal como se lanzaron</strong> en esta máquina (Windows con PowerShell 7, Docker Desktop, JDK 17 y Maven 3.9); en Linux o macOS los mismos comandos sirven cambiando los de PowerShell por sus equivalentes de <code>grep</code> y <code>ls</code>.</li>
+            <li><strong>Los números de pruebas y tiempos</strong> son los de la última ejecución registrada en la <a href="plan-implementacion.html#bitacora">bitácora del plan</a>; los detalles de cada fase están en el <a href="plan-implementacion.html">plan de implementación</a>.</li>
+          </ul>
+        </div>
+        <div class="note"><strong>Lo que esta página no afirma:</strong> no se ha ejecutado el compose en un segundo equipo, el pipeline de GitHub Actions todavía no tiene un run verde (ver <a href="#pipeline">el pipeline</a>) y no se pasó un escáner de secretos dedicado. El alcance exacto está en <a href="#limites">Alcance de la verificación</a>.</div>
+      </section>
+
+
+      <section id="resultado">
+        <h2>Las seis, de un vistazo</h2>
+        <p>La misma lista del PDF con el veredicto y la evidencia en una línea. Debajo hay una sección por punto con el comando completo y lo que devolvió.</p>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>ID</th><th>Qué pide el PDF</th><th>Veredicto</th><th>Evidencia</th></tr></thead>
+<tbody>
+<tr><td><strong style="white-space:nowrap">VER-01</strong></td><td>El repositorio está en GitHub, GitLab o Bitbucket, y el banco tiene acceso.</td><td><span class="yes">cumple</span></td><td>Repositorio público en GitHub; <code>git remote -v</code> y la API responden sin credenciales (200).</td></tr>
+<tr><td><strong style="white-space:nowrap">VER-02</strong></td><td>Cloné el repositorio desde cero y <code>docker compose up</code> levanta todo siguiendo el README.</td><td><span class="yes">cumple</span></td><td>Siete contenedores sanos desde cero y <code>dev/humo-compose.sh</code> con 30 comprobaciones y salida 0 (tres ciclos en F12-T5).</td></tr>
+<tr><td><strong style="white-space:nowrap">VER-03</strong></td><td>Las pruebas automáticas pasan.</td><td><span class="yes">cumple</span></td><td><code>mvn test</code> 30 + 53 + 57, <code>npm test</code> 42, <code>mvn verify</code> +15 y +18 de integración; 0 fallos.</td></tr>
+<tr><td><strong style="white-space:nowrap">VER-04</strong></td><td>El README tiene los ocho puntos de la sección 3.</td><td><span class="yes">cumple</span></td><td><code>README.md</code>: RD-01 a RD-08, uno por sección (§1 a §8), cada uno rotulado.</td></tr>
+<tr><td><strong style="white-space:nowrap">VER-05</strong></td><td>Los tres diagramas están en el repositorio.</td><td><span class="yes">cumple</span></td><td>DIA-01 <a href="arquitectura.html">arquitectura</a>, DIA-02 <a href="modelo-de-datos.html">modelo de datos</a> y DIA-03 <a href="diagrama-de-secuencia.html">secuencia</a>; 26 SVG en <code>docs/diagramas/</code>.</td></tr>
+<tr><td><strong style="white-space:nowrap">VER-06</strong></td><td>No hay contraseñas ni llaves reales en el código.</td><td><span class="yes">cumple</span></td><td>Solo se versiona <code>.env.example</code> con valores de ejemplo; <code>.env</code> está en <code>.gitignore</code>; los YAML leen variables.</td></tr>
+</tbody></table></div>
+        <div class="note"><strong>Las seis están cumplidas</strong> y cada una se puede reproducir con los comandos de <a href="#comandos">Los comandos</a>. La única casilla que sigue abierta en el plan no es una de las seis: es el pipeline de <a href="#pipeline">GitHub Actions</a> (PA-10, opcional), pendiente de un run verde por un bloqueo de la cuenta.</div>
+      </section>
+
+
+      <section id="ver-01">
+        <h2>VER-01 · El repositorio está en GitHub, GitLab o Bitbucket, y el banco tiene acceso</h2>
+        <div class="note"><strong>Lo que pide el PDF:</strong> el repositorio está alojado en un servicio accesible y la persona que evalúa puede leerlo.</div>
+        <p>El repositorio está en GitHub, es público y su rama de entrega es <code>main</code>: <a href="https://github.com/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026">github.com/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026</a>.</p>
+        <pre class="sql"><span class="c"># el remoto configurado en el clon</span>
+git remote -v
+<span class="c"># lectura sin credenciales: la API pública responde 200</span>
+curl -s -o /dev/null -w '%{http_code}\n' https://api.github.com/repos/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026</pre>
+        <div class="lit">
+          <ul>
+            <li><strong><code>git remote -v</code></strong> devuelve el mismo repositorio para <code>fetch</code> y <code>push</code>, en la rama <code>main</code>.</li>
+            <li><strong>La API pública respondió <code>200</code></strong> sin <code>Authorization</code> (comprobado el 2026-12-30): no hace falta invitación para leer el código. Es lo que cubre ENT-02 (<em>acceso de lectura al repositorio</em>).</li>
+            <li><strong>El historial cuenta el avance:</strong> un commit por tarea o por cierre de fase (ENT-03); el último de esta verificación es el cierre de F0-T4 (<code>5767019</code>).</li>
+          </ul>
+        </div>
+        <p><strong>Dónde verlo:</strong> <a href="https://github.com/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026">el repositorio en GitHub</a> · <a href="https://github.com/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026/blob/main/README.md">README.md</a> · esta publicación en <a href="index.html">GitHub Pages</a>.</p>
+      </section>
+
+
+      <section id="ver-02">
+        <h2>VER-02 · Cloné el repositorio desde cero y <code>docker compose up</code> levanta todo siguiendo el README</h2>
+        <div class="note"><strong>Lo que pide el PDF:</strong> un clon nuevo, los pasos del README y un solo comando que deje el sistema arriba.</div>
+        <p>El README §3 da la secuencia exacta: <code>git clone</code>, <code>cp .env.example .env</code>, <code>docker compose up --build -d</code>, <code>docker compose ps</code> y <code>curl http://localhost:8080/actuator/health</code>. El compose declara siete servicios (<code>db-productos</code>, <code>db-solicitudes</code>, <code>kafka</code>, <code>ms-productos</code>, <code>ms-solicitudes</code>, <code>api-gateway</code> y <code>frontend</code>) y tres volúmenes.</p>
+        <pre class="sql"><span class="c"># desde un directorio vacío</span>
+git clone https://github.com/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026.git
+cd java-springboot-banking-microservices-novatec-28dic2026
+cp .env.example .env
+docker compose up --build -d
+docker compose ps
+curl -s http://localhost:8080/actuator/health
+
+<span class="c"># con los contenedores arriba: el recorrido completo por la API (30 comprobaciones)</span>
+bash dev/humo-compose.sh</pre>
+        <div class="lit">
+          <ul>
+            <li><strong>Tres ciclos completos desde cero (F12-T5):</strong> <code>docker compose down -v</code> deja 0 contenedores y 0 volúmenes; <code>up -d --build</code> tarda 60, 57 y 79 s y deja los siete contenedores en marcha con los cinco que tienen sonda en <code>healthy</code>.</li>
+            <li><strong>La prueba de humo pasó en los tres ciclos:</strong> <code>dev/humo-compose.sh</code> recorre la salud del gateway, el alta de un producto como ADMINISTRADOR, su consulta, una solicitud PENDIENTE, una RECHAZADA por moneda (<code>MONEDA_NO_COINCIDE</code>), una segunda PENDIENTE, la aprobación como ASESOR, el <code>DELETE</code> del producto y la espera a que el evento de Kafka rechace la PENDIENTE con <code>PRODUCTO_DESACTIVADO</code>: 30 comprobaciones y salida 0.</li>
+            <li><strong>El topic lo crea la aplicación:</strong> Kafka arranca con la auto-creación apagada y ms-productos declara <code>productos.eventos</code> con un bean <code>NewTopic</code> (una partición, una réplica).</li>
+            <li><strong>En esta máquina, el 8080 lo ocupa otro proyecto</strong> (<code>nexsys-marketplace-core-1</code>), así que las pruebas se hicieron con un override temporal (no versionado) que publica el gateway en 18080, como el propio README §3 permite («cambia el puerto publicado»). El <code>docker-compose.yml</code> versionado sigue publicando <code>8080:8080</code>.</li>
+            <li><strong>La comprobación final con un clon nuevo</strong> se repite al cerrar la entrega (F16-T5) y su resultado queda en la <a href="plan-implementacion.html#bitacora">bitácora</a>.</li>
+          </ul>
+        </div>
+        <p><strong>Dónde verlo:</strong> <a href="despliegue.html">Despliegue</a> (los siete contenedores y el orden de arranque) · <a href="https://github.com/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026/blob/main/docker-compose.yml">docker-compose.yml</a> · <a href="https://github.com/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026/blob/main/dev/humo-compose.sh">dev/humo-compose.sh</a> · README §3.</p>
+      </section>
+
+
+      <section id="ver-03">
+        <h2>VER-03 · Las pruebas automáticas pasan</h2>
+        <div class="note"><strong>Lo que pide el PDF:</strong> la suite automática del proyecto en verde.</div>
+        <p>Hay cuatro suites unitarias y dos de integración. Las unitarias no levantan Spring (JUnit 5, Mockito y AssertJ); las de integración (<code>*IT</code>) usan Testcontainers con PostgreSQL 16 y Kafka reales y corren en la fase <code>verify</code> (failsafe), así que necesitan el daemon de Docker.</p>
+        <pre class="sql"><span class="c"># unitarias (sin Docker)</span>
+cd ms-productos    &amp;&amp; mvn -o -B test      <span class="c"># 30</span>
+cd ../ms-solicitudes &amp;&amp; mvn -o -B test     <span class="c"># 53</span>
+cd ../api-gateway  &amp;&amp; mvn -o -B test      <span class="c"># 57</span>
+cd ../frontend     &amp;&amp; npm test            <span class="c"># 42 SUCCESS en ChromeHeadless</span>
+
+<span class="c"># integración + cobertura (con Docker)</span>
+cd ../ms-productos   &amp;&amp; mvn -B verify     <span class="c"># 30 unitarias + 15 IT + JaCoCo</span>
+cd ../ms-solicitudes &amp;&amp; mvn -B verify     <span class="c"># 53 unitarias + 18 IT + JaCoCo</span></pre>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Suite</th><th>Unitarias</th><th>Integración (<code>verify</code>)</th><th>Cobertura (JaCoCo)</th></tr></thead>
+<tbody>
+<tr><td><code>ms-productos</code></td><td>30 unitarias</td><td>15 integración (PostgreSQL 16, Kafka, caché)</td><td>89,1 % líneas · 64,6 % ramas · 90,6 % métodos</td></tr>
+<tr><td><code>ms-solicitudes</code></td><td>53 unitarias</td><td>18 integración (PostgreSQL 16, Kafka)</td><td>87,9 % líneas · 62,8 % ramas · 89,5 % métodos</td></tr>
+<tr><td><code>api-gateway</code></td><td>57 unitarias</td><td>— (rutas, JWT, correlación y documentación con servidores stub)</td><td>—</td></tr>
+<tr><td><code>frontend</code></td><td>42 (Karma + Jasmine, ChromeHeadless)</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+        <div class="lit">
+          <ul>
+            <li><strong>Las unitarias se repitieron el 2026-12-30</strong> con los comandos de arriba: ms-productos 30, ms-solicitudes 53, api-gateway 57 y frontend 42, todos con 0 fallos.</li>
+            <li><strong>Las de integración están enlazadas a <code>verify</code> desde F13-T1:</strong> ms-productos 15 (persistencia 8, caché 3, Kafka 4) y ms-solicitudes 18 (persistencia 14, evento 4). <code>mvn test</code> sigue corriendo solo las unitarias (surefire excluye <code>*IT</code>).</li>
+            <li><strong>Cobertura con JaCoCo sin umbral que rompa el build:</strong> ms-productos 89,1 % de líneas, 64,6 % de ramas y 90,6 % de métodos; ms-solicitudes 87,9 %, 62,8 % y 89,5 %. El reporte queda en <code>target/site/jacoco/index.html</code>.</li>
+            <li><strong>Una prueba suelta:</strong> <code>mvn -o -B test -Dtest=ProductoJpaAdapterIT</code>.</li>
+            <li><strong>En GitHub Actions</strong> las mismas órdenes están escritas en <code>.github/workflows/ci.yml</code>; su estado está en <a href="#pipeline">el pipeline</a>.</li>
+          </ul>
+        </div>
+        <p><strong>Dónde verlo:</strong> README §5 · <a href="plan-implementacion.html#f13">F13 en el plan</a> · <a href="especificacion-implementacion.md">§12 de la especificación</a>.</p>
+      </section>
+
+
+      <section id="ver-04">
+        <h2>VER-04 · El README tiene los ocho puntos de la sección 3</h2>
+        <div class="note"><strong>Lo que pide el PDF:</strong> el README de la raíz cubre los ocho puntos de la sección 3 de la prueba (RD-01 a RD-08).</div>
+        <p>El <a href="https://github.com/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026/blob/main/README.md">README.md</a> abre con los ocho RD numerados y dedica una sección a cada uno, en el mismo orden:</p>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Punto</th><th>Qué pide</th><th>Sección</th><th>Qué contiene</th></tr></thead>
+<tbody>
+<tr><td><strong style="white-space:nowrap">RD-01</strong></td><td>La solución y las decisiones</td><td>§1</td><td>Componentes, camino de una solicitud, diez decisiones con la alternativa descartada y la deuda declarada.</td></tr>
+<tr><td><strong style="white-space:nowrap">RD-02</strong></td><td>Requisitos previos</td><td>§2</td><td>Docker con Compose v2, puertos 8080 y 4200 libres; JDK, Maven y Node solo fuera de Docker.</td></tr>
+<tr><td><strong style="white-space:nowrap">RD-03</strong></td><td>Instalación desde el repositorio</td><td>§3</td><td><code>git clone</code>, <code>cp .env.example .env</code>, <code>docker compose up --build -d</code> y comprobación de salud.</td></tr>
+<tr><td><strong style="white-space:nowrap">RD-04</strong></td><td>Direcciones, puertos y usuarios de prueba</td><td>§4</td><td>URLs publicadas, usuarios de prueba con <code>dev/tokens.sh</code> y la matriz de quién puede hacer qué.</td></tr>
+<tr><td><strong style="white-space:nowrap">RD-05</strong></td><td>Pruebas automáticas</td><td>§5</td><td>Comandos de test y verify, cobertura, prueba suelta, pipeline y prueba de humo.</td></tr>
+<tr><td><strong style="white-space:nowrap">RD-06</strong></td><td>Ejemplos de uso de la API</td><td>§6</td><td>Ocho ejemplos con <code>curl</code>, la colección de Postman y la tabla de errores.</td></tr>
+<tr><td><strong style="white-space:nowrap">RD-07</strong></td><td>Puntos adicionales implementados</td><td>§7</td><td>PA-01 a PA-11 con una línea y dónde verlo; PA-10 declarado como no implementado como run verde.</td></tr>
+<tr><td><strong style="white-space:nowrap">RD-08</strong></td><td>Supuestos, deuda y qué mejoraría</td><td>§8</td><td>Supuestos, nueve mejoras con más tiempo y enlace a los diagramas de <code>docs/diagramas/</code>.</td></tr>
+</tbody></table></div>
+        <div class="lit">
+          <ul>
+            <li><strong>El orden del README es el del PDF:</strong> §1 decisiones (RD-01) hasta §8 supuestos y mejoras (RD-08), con los rótulos <code>(RD-0n)</code> en cada título para que se puedan buscar.</li>
+            <li><strong>Los ejemplos son ejecutables:</strong> ocho bloques <code>curl</code> en §6 y la colección de Postman (<code>postman/banco-tecnica.postman_collection.json</code>, 26 peticiones) como alternativa.</li>
+            <li><strong>La deuda y las mejoras están dichas:</strong> §1.4 y §8.2, enlazadas con §16.2 de la especificación.</li>
+          </ul>
+        </div>
+        <p><strong>Dónde verlo:</strong> <a href="https://github.com/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026/blob/main/README.md">README.md</a> · <a href="plan-implementacion.html#f15">F15 en el plan</a>.</p>
+      </section>
+
+
+      <section id="ver-05">
+        <h2>VER-05 · Los tres diagramas están en el repositorio</h2>
+        <div class="note"><strong>Lo que pide el PDF:</strong> DIA-01 (arquitectura), DIA-02 (modelo de datos) y DIA-03 (secuencia del flujo de creación) dentro del repositorio.</div>
+        <p>Los tres están de dos formas: como página HTML con el SVG en línea (<code>docs/</code>) y como archivo SVG suelto (<code>docs/diagramas/</code>, con su índice en <code>docs/diagramas/README.md</code>).</p>
+        <pre class="sql"><span class="c"># cuantos SVG sueltos hay en el repositorio</span>
+(Get-ChildItem docs/diagramas -Filter *.svg).Count      <span class="c"># 26</span>
+<span class="c"># o, en bash</span>
+ls docs/diagramas/*.svg | wc -l</pre>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>Diagrama</th><th>Qué es</th><th>Página</th><th>SVG en <code>docs/diagramas/</code></th></tr></thead>
+<tbody>
+<tr><td><strong>DIA-01</strong></td><td>Arquitectura</td><td><a href="arquitectura.html">arquitectura.html</a></td><td><code>docs/diagramas/arquitectura.svg</code> (+ <code>arquitectura-2.svg</code>, <code>arquitectura-3.svg</code>)</td></tr>
+<tr><td><strong>DIA-02</strong></td><td>Modelo de datos</td><td><a href="modelo-de-datos.html">modelo-de-datos.html</a></td><td><code>docs/diagramas/modelo-de-datos.svg</code> (+ <code>modelo-de-datos-2.svg</code>, <code>modelo-de-datos-3.svg</code>)</td></tr>
+<tr><td><strong>DIA-03</strong></td><td>Secuencia de creación</td><td><a href="diagrama-de-secuencia.html">diagrama-de-secuencia.html</a></td><td><code>docs/diagramas/diagrama-de-secuencia.svg</code> (+ tres figuras más)</td></tr>
+</tbody></table></div>
+        <div class="lit">
+          <ul>
+            <li><strong>26 figuras SVG</strong> repartidas por página: arquitectura 3, modelo de datos 3, secuencia 4, estados 3, despliegue 2, casos de uso 5 y clases 6.</li>
+            <li><strong>Cada página HTML es autocontenida</strong> (CSS y SVG en línea, sin CDN): se abre con doble clic. Los SVG de <code>docs/diagramas/</code> se pueden ampliar y reutilizar.</li>
+            <li><strong>Las cifras y los nombres</strong> de los diagramas son los del código (F16-T2 los cruza contra las páginas y la especificación).</li>
+          </ul>
+        </div>
+        <p><strong>Dónde verlo:</strong> <a href="arquitectura.html">arquitectura.html</a> · <a href="modelo-de-datos.html">modelo-de-datos.html</a> · <a href="diagrama-de-secuencia.html">diagrama-de-secuencia.html</a> · <a href="https://github.com/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026/tree/main/docs/diagramas">docs/diagramas/</a>.</p>
+      </section>
+
+
+      <section id="ver-06">
+        <h2>VER-06 · No hay contraseñas ni llaves reales en el código</h2>
+        <div class="note"><strong>Lo que pide el PDF:</strong> el repositorio no lleva credenciales ni llaves reales; lo que se necesita para arrancar entra por el <code>.env</code>, que no se versiona.</div>
+        <p>Los tres <code>application.yml</code> leen <code>${POSTGRES_PASSWORD}</code>, <code>${JWT_SECRET}</code> y <code>${JWT_ISSUER}</code>; el compose lee las cuatro variables del <code>.env</code>; <code>dev/tokens.sh</code> toma el secreto del entorno o del archivo de entorno. Lo único versionado es la plantilla <code>.env.example</code>, con valores que dicen «cambia esta clave».</p>
+        <pre class="sql"><span class="c"># 1) que archivos .env hay versionados (solo .env.example)</span>
+git ls-files | Select-String -Pattern '(^|/)\.env'
+<span class="c"># 2) que .env esta ignorado y por que regla</span>
+git check-ignore -v .env
+<span class="c"># 3) asignaciones literales de secreto fuera de la documentacion</span>
+git grep -n -E '(POSTGRES_PASSWORD|JWT_SECRET)=' -- ':!*.md'</pre>
+        <div class="lit">
+          <ul>
+            <li><strong><code>git ls-files</code> solo lista <code>.env.example</code>.</strong> Ningún <code>.env</code> está versionado; <code>git check-ignore -v .env</code> responde <code>.gitignore:11:.env</code>.</li>
+            <li><strong>Las únicas asignaciones literales</strong> están en <code>.env.example</code> (<code>cambia_esta_clave</code> y <code>cambia_esta_clave_de_al_menos_32_caracteres</code>) y en la documentación que lo explica.</li>
+            <li><strong>La clave de prueba de los tests</strong> (<code>clave-de-prueba-para-hs256-0123456789abcdef</code>, en <code>ProductoControllerTest</code> y <code>SolicitudControllerTest</code>) es una cadena de test, no un secreto de producción.</li>
+            <li><strong>Los <code>application.yml</code></strong> de ms-productos, ms-solicitudes y api-gateway no llevan ninguna contraseña: solo marcadores <code>${...}</code>.</li>
+            <li><strong>Límite dicho:</strong> la comprobación es por listado de archivos versionados y búsqueda de asignaciones; no se pasó un escáner de secretos dedicado (como gitleaks) ni hay análisis de dependencias.</li>
+          </ul>
+        </div>
+        <p><strong>Dónde verlo:</strong> <a href="https://github.com/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026/blob/main/.env.example">.env.example</a> · <a href="https://github.com/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026/blob/main/.gitignore">.gitignore</a> · README §3 y §4.2 · <a href="plan-implementacion.html#f0">F0-T5</a>.</p>
+      </section>
+
+
+      <section id="comandos">
+        <h2>Los comandos, de arriba abajo</h2>
+        <p>La lista completa para repetir la verificación en un equipo limpio, en el orden del README: clonar, levantar, humo, pruebas y comprobaciones de secretos.</p>
+        <pre class="sql"><span class="c"># --- VER-01: repositorio accesible ---</span>
+git remote -v
+curl -s -o /dev/null -w '%{http_code}\n' https://api.github.com/repos/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026
+
+<span class="c"># --- VER-02: clonar y levantar (README §3) ---</span>
+git clone https://github.com/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026.git
+cd java-springboot-banking-microservices-novatec-28dic2026
+cp .env.example .env
+docker compose up --build -d
+docker compose ps
+curl -s http://localhost:8080/actuator/health
+bash dev/humo-compose.sh
+
+<span class="c"># --- VER-03: pruebas ---</span>
+(cd ms-productos   &amp;&amp; mvn -o -B test)
+(cd ms-solicitudes &amp;&amp; mvn -o -B test)
+(cd api-gateway    &amp;&amp; mvn -o -B test)
+(cd frontend       &amp;&amp; npm ci &amp;&amp; npm test)
+(cd ms-productos   &amp;&amp; mvn -B verify)
+(cd ms-solicitudes &amp;&amp; mvn -B verify)
+
+<span class="c"># --- VER-05: diagramas ---</span>
+ls docs/diagramas/*.svg | wc -l
+
+<span class="c"># --- VER-06: secretos ---</span>
+git ls-files | grep -E '(^|/)\.env$'
+git check-ignore -v .env
+git grep -n -E '(POSTGRES_PASSWORD|JWT_SECRET)=' -- ':!*.md'
+
+<span class="c"># --- parar y empezar de cero ---</span>
+docker compose down -v</pre>
+        <div class="lit">
+          <ul>
+            <li><strong>Si el 8080 o el 4200 están ocupados,</strong> cambia el puerto publicado en <code>docker-compose.yml</code> (por ejemplo <code>18080:8080</code>) y usa esa dirección en <code>dev/humo-compose.sh http://localhost:18080</code> (lo dice el README §3).</li>
+            <li><strong>Las pruebas de integración (<code>mvn verify</code>) necesitan Docker</strong> porque usan Testcontainers; <code>mvn test</code> y <code>npm test</code> no.</li>
+            <li><strong>El humo se puede repetir sin <code>down -v</code>:</strong> la segunda pasada avisa del 409 <code>CODIGO_DUPLICADO</code> y sale con 1; para un ciclo limpio, <code>down -v</code> primero.</li>
+          </ul>
+        </div>
+      </section>
+
+
+      <section id="pipeline">
+        <h2>El pipeline de GitHub Actions (PA-10, opcional)</h2>
+        <p>El workflow <code>.github/workflows/ci.yml</code> está en el repositorio y corre en cada push y pull request: una matriz para <code>ms-productos</code>, <code>ms-solicitudes</code> y <code>api-gateway</code> (<code>mvn -B verify</code>, con el Docker del runner para los Testcontainers, y el reporte de JaCoCo como artefacto) y un trabajo para <code>frontend</code> (<code>npm ci</code> y <code>npm test</code>).</p>
+        <div class="lit">
+          <ul>
+            <li><strong>Lo observado:</strong> los runs #1 (<code>0cd1ad5</code>) y #2 (<code>5391b5e</code>) terminaron en <code>failure</code>; los cuatro jobs (<code>frontend · npm test</code>, <code>ms-productos · mvn -B verify</code>, <code>ms-solicitudes · mvn -B verify</code> y <code>api-gateway · mvn -B verify</code>) fallaron a los pocos segundos, sin pasos ejecutados y sin runner asignado en la respuesta de la API.</li>
+            <li><strong>La causa que apunta el README</strong> es el bloqueo de facturación de la cuenta de GitHub: está por confirmar en Settings → Billing and plans. Cuando se resuelva, se relanza (Actions → CI → Re-run jobs) y, si sale verde, la tarea F14-T1 pasa a hecha.</li>
+            <li><strong>Mientras tanto, las mismas órdenes pasan en local:</strong> los comandos del workflow son los de <a href="#ver-03">VER-03</a>, ejecutados con JDK 17, Maven 3.9, Node 20 y Docker.</li>
+            <li><strong>El pipeline no es una de las seis casillas del PDF:</strong> es PA-10 (punto adicional). Las seis casillas de arriba se verifican sin él.</li>
+          </ul>
+        </div>
+        <p><strong>Dónde verlo:</strong> <a href="https://github.com/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026/blob/main/.github/workflows/ci.yml">.github/workflows/ci.yml</a> · <a href="https://github.com/mcortesgranados/java-springboot-banking-microservices-novatec-28dic2026/actions">Actions</a> · <a href="plan-implementacion.html#f14">F14 en el plan</a>.</p>
+      </section>
+
+
+      <section id="trazabilidad">
+        <h2>Trazabilidad: de la lista de verificación al requisito</h2>
+        <p>Cada casilla del PDF, los requisitos que toca y la evidencia con la que se demostró.</p>
+        <div class="table-wrap"><table class="compact">
+<thead><tr><th>VER</th><th>Punto</th><th>Requisitos</th><th>Evidencia</th><th>Cómo se comprueba</th></tr></thead>
+<tbody>
+<tr><td><strong>VER-01</strong></td><td>Repositorio accesible</td><td>ENT-01 · ENT-02 · ENT-03</td><td>Repo público en GitHub, rama <code>main</code></td><td>sin comando: enlace</td></tr>
+<tr><td><strong>VER-02</strong></td><td>Compose desde cero</td><td>RT-06 · ENT-06 · VER-02</td><td>Siete contenedores sanos; humo con 30 comprobaciones</td><td><code>docker compose up --build -d</code> + <code>dev/humo-compose.sh</code></td></tr>
+<tr><td><strong>VER-03</strong></td><td>Pruebas automáticas</td><td>RT-04 · PA-09 · PA-10</td><td>182 unitarias y 33 de integración en verde; JaCoCo</td><td><code>mvn test</code> · <code>mvn verify</code> · <code>npm test</code></td></tr>
+<tr><td><strong>VER-04</strong></td><td>README con los ocho puntos</td><td>RD-01 … RD-08 · ENT-06</td><td><code>README.md</code> §1 a §8</td><td>enlace al README</td></tr>
+<tr><td><strong>VER-05</strong></td><td>Tres diagramas en el repositorio</td><td>DIA-01 · DIA-02 · DIA-03 · VER-05</td><td>26 SVG en <code>docs/diagramas/</code> y las páginas HTML</td><td><code>ls docs/diagramas/*.svg</code></td></tr>
+<tr><td><strong>VER-06</strong></td><td>Sin contraseñas ni llaves reales</td><td>ENT-04 · VER-06</td><td>Solo <code>.env.example</code>; <code>.env</code> ignorado</td><td><code>git ls-files</code> · <code>git check-ignore -v .env</code></td></tr>
+</tbody></table></div>
+      </section>
+
+
+      <section id="limites">
+        <h2>Alcance de la verificación</h2>
+        <p>Lo que se comprobó, dónde y con qué límites, para que la respuesta a «¿esto está probado?» sea exacta.</p>
+        <div class="steps-n">
+          <div class="step-n"><span class="n">1</span><p><strong>Una sola máquina.</strong> Todo se ejecutó en Windows con Docker Desktop, JDK 17, Maven 3.9 y Node 20. El <code>docker compose up --build</code> no se ha probado en un segundo equipo; el README está escrito para que no haga falta nada más que Git y Docker.</p></div>
+          <div class="step-n"><span class="n">2</span><p><strong>El puerto 8080 está ocupado por otro proyecto</strong> en esta máquina. Las pruebas del compose usaron un override temporal a 18080; el archivo versionado publica <code>8080:8080</code> y el README §3 dice cómo cambiarlo.</p></div>
+          <div class="step-n"><span class="n">3</span><p><strong>El pipeline de GitHub Actions no tiene un run verde</strong> (F14-T1). Los dos primeros terminaron en <code>failure</code> sin pasos ejecutados; la causa que apunta el README es el bloqueo de facturación de la cuenta, por confirmar. Las mismas pruebas pasan en local.</p></div>
+          <div class="step-n"><span class="n">4</span><p><strong>Sin escáner de secretos ni de dependencias.</strong> VER-06 se comprobó por listado de archivos versionados y búsqueda de asignaciones literales, no con gitleaks ni con un análisis de vulnerabilidades de dependencias.</p></div>
+          <div class="step-n"><span class="n">5</span><p><strong>Las pruebas de integración dependen de Docker</strong> (Testcontainers): sin el daemon, <code>mvn verify</code> falla en <code>integration-test</code>; <code>mvn test</code> y <code>npm test</code> no lo necesitan.</p></div>
+          <div class="step-n"><span class="n">6</span><p><strong>«El banco tiene acceso» se verificó como repositorio público:</strong> la API de GitHub responde 200 sin credenciales. Si el repositorio pasara a privado, habría que invitar a la persona que evalúa (ENT-02).</p></div>
+        </div>
+        <div class="note"><strong>Lo que sigue:</strong> el estado día a día de las tareas está en la <a href="plan-implementacion.html#tablero">bitácora y el tablero del plan</a>; los requisitos, en la <a href="especificacion-implementacion.md">especificación de implementación</a>.</div>
+      </section>
+
+
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Verificación de la entrega · Prueba técnica Líder Técnico Java · Dec 16, 2026. <a href="index.html">Volver al índice</a> · <a href="casos-de-uso.html">Casos de uso</a> · <a href="diagrama-de-clases.html">Diagrama de clases</a> · <a href="diagrama-de-secuencia.html">Diagrama de secuencia</a> · <a href="diagrama-de-estados.html">Diagrama de estados</a> · <a href="modelo-de-datos.html">Modelo de datos</a> · <a href="arquitectura.html">Arquitectura</a> · <a href="despliegue.html">Despliegue</a> · <a href="plan-implementacion.html">Plan de implementación</a> · <a href="especificacion-implementacion.md">Especificación (.md)</a>.</p>
+  </footer>
+
+</main>
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.doc-rail__nav a[href^="#"]'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    var byId = {};
+    links.forEach(function (a) {
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el) byId[id] = a;
+    });
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var link = byId[e.target.id];
+        if (!link) return;
+        links.forEach(function (l) { l.classList.remove('is-active'); });
+        link.classList.add('is-active');
+      });
+    }, { rootMargin: '-8% 0px -72% 0px', threshold: 0 });
+    Object.keys(byId).forEach(function (id) { obs.observe(document.getElementById(id)); });
+  })();
+</script>
+</body>
+</html>
