@@ -241,6 +241,8 @@ Errores: todos tienen la forma `{"codigo":"…","mensaje":"…","correlationId":
 | Aprobar una solicitud que ya no está PENDIENTE | 409 `SOLICITUD_NO_PENDIENTE` |
 | Catálogo caído al crear o al aprobar (COM-03) | 503 `CATALOGO_NO_DISPONIBLE` con `correlationId` |
 
+Para dejar el sistema con datos de demostración (un producto de cada tipo y solicitudes en los tres estados), con los contenedores arriba: `bash dev/demo-datos.sh` crea por la API, con los tokens de `dev/tokens.sh`, los productos `DEMO-AHO`, `DEMO-COR`, `DEMO-CDT`, `DEMO-TC` y `DEMO-CRE` y cuatro solicitudes (1032456789 · `DEMO-AHO` 100.000 COP → PENDIENTE; 1032456790 · `DEMO-COR` 500.000 COP → APROBADA por el asesor; 1032456791 · `DEMO-CDT` 100 USD → RECHAZADA con `MONTO_INSUFICIENTE`; 1032456790 · `DEMO-CDT` 2.000 USD → PENDIENTE); al final relista las solicitudes por documento y resume (2 PENDIENTE · 1 APROBADA · 1 RECHAZADA). Acepta la URL base por argumento (`bash dev/demo-datos.sh http://localhost:18080`) o por `URL_BASE`. Sobre los mismos datos se puede repetir, pero crearía otra APROBADA y otra RECHAZADA por monto; para empezar limpio, `docker compose down -v`.
+
 ---
 
 ## 7. Puntos adicionales implementados (RD-07)
@@ -308,7 +310,7 @@ ms-productos/        microservicio de catálogo (Java 17, Spring Boot 3.5, Postg
 ms-solicitudes/      microservicio de solicitudes (Java 17, Spring Boot 3.5, PostgreSQL, Kafka)
 api-gateway/         Spring Cloud Gateway: rutas, JWT, correlación, Swagger agregado
 frontend/            Angular 20 + nginx
-dev/                 tokens.sh (token de prueba) y humo-compose.sh (prueba de humo)
+dev/                 tokens.sh (token de prueba), humo-compose.sh (prueba de humo) y demo-datos.sh (datos de demostración)
 postman/             colección de Postman
 docs/                enunciado, análisis UML, especificación, plan y diagramas (GitHub Pages)
 AI CONTEXT/          contexto de trabajo y generadores de las páginas

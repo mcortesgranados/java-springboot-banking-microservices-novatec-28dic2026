@@ -234,7 +234,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"codigo\": \"CDT-01\",\n  \"nombre\": \"CDT a 180 días\",\n  \"tipo\": \"CDT\",\n  \"descripcion\": \"Certificado de depósito a término por 180 días\",\n  \"tasaAnual\": 9.25,\n  \"montoMinimo\": 1000,\n  \"moneda\": \"USD\",\n  \"estado\": \"ACTIVO\"\n}",
+              "raw": "{\n  \"codigo\": \"CDT-01\",\n  \"nombre\": \"CDT a 180 dias\",\n  \"tipo\": \"CDT\",\n  \"descripcion\": \"Certificado de deposito a termino por 180 dias\",\n  \"tasaAnual\": 9.25,\n  \"montoMinimo\": 1000,\n  \"moneda\": \"USD\",\n  \"estado\": \"ACTIVO\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
