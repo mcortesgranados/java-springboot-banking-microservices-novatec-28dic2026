@@ -1,0 +1,119 @@
+.solicitud h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+}
+
+.producto {
+  margin: 0 0 1rem;
+  color: #475569;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-width: 26rem;
+  padding: 1.1rem;
+  background: #ffffff;
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+}
+
+.formulario label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.88rem;
+  color: #475569;
+}
+
+.formulario input,
+.formulario select {
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+  color: #1f2937;
+}
+
+.error-campo {
+  color: #b42318;
+  font-size: 0.8rem;
+}
+
+.acciones {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: #0f4c8a;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button.secundario {
+  background: #e2e8f0;
+  color: #1f2937;
+}
+
+.aviso {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid #f2b8b5;
+  border-radius: 6px;
+  background: #fdecea;
+  color: #8a1c1c;
+  max-width: 26rem;
+}
+
+.resultado {
+  margin-top: 1.2rem;
+  padding: 1rem 1.1rem;
+  border-radius: 8px;
+  max-width: 26rem;
+}
+
+.resultado h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.resultado.pendiente {
+  border: 1px solid #b7dfc0;
+  background: #eaf7ee;
+  color: #14532d;
+}
+
+.resultado.rechazada {
+  border: 1px solid #f2b8b5;
+  background: #fdecea;
+  color: #8a1c1c;
+}
+
+.resultado dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 0.8rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+}
+
+.resultado dt {
+  color: #475569;
+}
+
+.resultado dd {
+  margin: 0;
+  word-break: break-all;
+}

@@ -1,0 +1,67 @@
+<section class="solicitud">
+  <h2>Nueva solicitud</h2>
+  <p class="producto">Producto: <strong>{{ codigoProducto }}</strong></p>
+
+  <form class="formulario" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    <label>
+      Documento del cliente
+      <input formControlName="documento" type="text" autocomplete="off" placeholder="1032456789" />
+      @if (documento.touched && documento.invalid) {
+        <span class="error-campo">El documento es obligatorio: entre 6 y 20 letras o números.</span>
+      }
+    </label>
+
+    <label>
+      Monto inicial
+      <input formControlName="montoInicial" type="number" min="0" step="0.01" placeholder="200000" />
+      @if (montoInicial.touched && montoInicial.invalid) {
+        <span class="error-campo">El monto inicial es obligatorio y no puede ser negativo.</span>
+      }
+    </label>
+
+    <label>
+      Moneda
+      <select formControlName="moneda">
+        @for (moneda of monedas; track moneda) {
+          <option [value]="moneda">{{ moneda }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="acciones">
+      <button type="submit" [disabled]="enviando">{{ enviando ? 'Enviando…' : 'Enviar solicitud' }}</button>
+      <button type="button" class="secundario" (click)="volverAlCatalogo()">Volver al catálogo</button>
+    </div>
+  </form>
+
+  @if (aviso) {
+    <p class="aviso" role="alert">{{ aviso }}</p>
+  }
+
+  @if (resultado; as solicitud) {
+    @if (solicitud.estado === 'PENDIENTE') {
+      <div class="resultado pendiente" role="status">
+        <h3>Solicitud registrada (PENDIENTE)</h3>
+        <p>Su solicitud quedó pendiente de aprobación por un asesor.</p>
+        <dl>
+          <dt>Identificador</dt>
+          <dd>{{ solicitud.id }}</dd>
+          <dt>Documento</dt>
+          <dd>{{ solicitud.documento }}</dd>
+          <dt>Producto</dt>
+          <dd>{{ solicitud.codigoProducto }}</dd>
+          <dt>Monto inicial</dt>
+          <dd>{{ solicitud.montoInicial | number: '1.2-2' }} {{ solicitud.moneda }}</dd>
+        </dl>
+      </div>
+    } @else {
+      <div class="resultado rechazada" role="alert">
+        <h3>Solicitud RECHAZADA</h3>
+        <p>{{ motivoLegible(solicitud) }}</p>
+        <p>
+          Motivo: <code>{{ solicitud.motivoRechazo }}</code> · Identificador: <code>{{ solicitud.id }}</code>
+        </p>
+      </div>
+    }
+  }
+</section>
