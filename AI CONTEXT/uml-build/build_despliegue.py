@@ -59,8 +59,8 @@ s_arranque = """
         __FIG_DP2__
         <div class="lit">
           <ul>
-            <li><strong>Primero los datos y el broker:</strong> las dos bases esperan a <code>pg_isready -U $POSTGRES_USER -d &lt;base&gt;</code>; Kafka no tiene healthcheck y su condición es <code>service_started</code>.</li>
-            <li><strong>Después los servicios:</strong> ms-productos y ms-solicitudes esperan a su base en <code>healthy</code> y a Kafka en <code>started</code>. Al arrancar, Flyway aplica sus migraciones (V1 en productos; V1 y V2 en solicitudes) y ms-productos crea el topic.</li>
+            <li><strong>Primero los datos y el broker:</strong> las dos bases esperan a <code>pg_isready -U $POSTGRES_USER -d &lt;base&gt;</code> y Kafka a <code>kafka-broker-api-versions.sh --bootstrap-server localhost:9092</code>, cada 10 s con 12 intentos y 15 s de gracia.</li>
+            <li><strong>Después los servicios:</strong> ms-productos y ms-solicitudes esperan a su base en <code>healthy</code> y a Kafka en <code>healthy</code>. Al arrancar, Flyway aplica sus migraciones (V1 en productos; V1 y V2 en solicitudes) y ms-productos crea el topic.</li>
             <li><strong>El healthcheck de los servicios</strong> es <code>wget -qO- http://localhost:8081/actuator/health | grep -q '"status":"UP"'</code>, cada 10 s con 12 intentos; el de las bases, cada 5 s con 20 intentos. Son valores del compose y dejan margen para que Flyway termine.</li>
             <li><strong>El gateway espera a los dos servicios en <code>healthy</code></strong> y el frontend espera al gateway en <code>started</code>: nada espera al frontend, que es la última pieza.</li>
             <li><strong>Si un healthcheck no pasa,</strong> lo que depende de él no arranca y el compose lo dice: el fallo se ve en <code>docker compose ps</code>, no en un 503 tres capas más arriba.</li>
@@ -74,7 +74,7 @@ s_contenedores = """
         <h2>Los siete contenedores</h2>
         <p>La misma información de la figura 1, con el healthcheck y la dependencia de cada uno. <code>—</code> significa que el compose no declara nada para ese contenedor.</p>
         __TBL_CONT__
-        <div class="note"><strong>Sin healthcheck en tres contenedores, a propósito:</strong> nadie espera al gateway, al frontend ni a Kafka. Añadirles uno alargaría el arranque sin que nadie lo consulte; el gateway y el frontend se comprueban desde el navegador.</div>
+        <div class="note"><strong>Sin healthcheck en dos contenedores, a propósito:</strong> nadie espera al gateway ni al frontend; se comprueban desde el navegador y con <code>/actuator/health</code>. Los otros cinco lo llevan porque alguien los espera: las bases con <code>pg_isready</code>, Kafka con <code>kafka-broker-api-versions.sh</code> y los servicios con <code>/actuator/health</code>.</div>
       </section>
 """
 
@@ -110,7 +110,7 @@ s_decisiones = """
           <div class="step-n"><span class="n">1</span><p><strong>Compose y no Kubernetes.</strong> Siete contenedores, un archivo y un comando; el evaluador tiene Git y Docker (ENT-06). Un clúster, manifiestos e ingress serían ruido para una prueba de 48 horas.</p></div>
           <div class="step-n"><span class="n">2</span><p><strong>Imágenes multi-etapa.</strong> El build ocurre dentro de Docker: quien evalúa no instala JDK, Maven ni Node. La imagen final lleva solo el JRE y el jar, y el frontend solo nginx con el <code>dist/</code>.</p></div>
           <div class="step-n"><span class="n">3</span><p><strong>Solo dos puertos publicados (PA-05).</strong> Publicar 8081 o 5432 haría que el gateway y la seguridad de los servicios dejaran de ser la única puerta. En la red interna los servicios se llaman por su nombre de servicio: <code>http://ms-productos:8081</code>.</p></div>
-          <div class="step-n"><span class="n">4</span><p><strong>Healthchecks donde alguien espera.</strong> Bases con <code>pg_isready</code>, servicios con <code>/actuator/health</code>. Kafka se conforma con <code>service_started</code> porque su arranque es rápido y el topic lo crea la aplicación; el gateway y el frontend no llevan healthcheck porque nadie los espera.</p></div>
+          <div class="step-n"><span class="n">4</span><p><strong>Healthchecks donde alguien espera.</strong> Bases con <code>pg_isready</code>, Kafka con <code>kafka-broker-api-versions.sh</code> y servicios con <code>/actuator/health</code>. Kafka lo lleva porque tarda unos 15 s en aceptar clientes y <code>KafkaAdmin</code> necesita el broker vivo para crear el topic; el gateway y el frontend no llevan healthcheck porque nadie los espera.</p></div>
           <div class="step-n"><span class="n">5</span><p><strong>Kafka en KRaft y de un nodo.</strong> Sin Zookeeper: un contenedor menos que mantener. La auto-creación de topics está apagada a propósito: el topic es explícito (<code>NewTopic</code>) y no aparece por accidente con una configuración rara.</p></div>
           <div class="step-n"><span class="n">6</span><p><strong>Volúmenes nombrados.</strong> Los datos sobreviven a <code>docker compose down</code> y se borran con <code>-v</code>. Es lo que permite repetir la prueba de humo desde cero sin tocar el disco a mano.</p></div>
           <div class="step-n"><span class="n">7</span><p><strong>Secretos por entorno.</strong> <code>.env</code> fuera de Git, <code>.env.example</code> al lado y los <code>application.yml</code> leyendo variables. El <code>JWT_SECRET</code> del ejemplo es de 32 caracteres o más porque HS256 lo exige.</p></div>
@@ -125,11 +125,11 @@ s_decisiones = """
 TBL_CONT = [
     ('<code>frontend</code>', 'build ./frontend · node:20-alpine → nginx:1.27-alpine', '<code>4200:80</code>', '—', '—', 'api-gateway (<code>service_started</code>)'),
     ('<code>api-gateway</code>', 'build ./api-gateway', '<code>8080:8080</code>', '—', '—', 'ms-productos y ms-solicitudes (<code>service_healthy</code>)'),
-    ('<code>ms-productos</code>', 'build ./ms-productos · maven:3.9-eclipse-temurin-17 → eclipse-temurin:17-jre-alpine', 'interno 8081', '—', '<code>wget</code> a <code>/actuator/health</code> · 10 s · 12 intentos', 'db-productos (<code>healthy</code>), kafka (<code>started</code>)'),
-    ('<code>ms-solicitudes</code>', 'build ./ms-solicitudes · la misma imagen base', 'interno 8082', '—', '<code>wget</code> a <code>/actuator/health</code> · 10 s · 12 intentos', 'db-solicitudes (<code>healthy</code>), kafka (<code>started</code>)'),
+    ('<code>ms-productos</code>', 'build ./ms-productos · maven:3.9-eclipse-temurin-17 → eclipse-temurin:17-jre-alpine', 'interno 8081', '—', '<code>wget</code> a <code>/actuator/health</code> · 10 s · 12 intentos', 'db-productos (<code>healthy</code>), kafka (<code>healthy</code>)'),
+    ('<code>ms-solicitudes</code>', 'build ./ms-solicitudes · la misma imagen base', 'interno 8082', '—', '<code>wget</code> a <code>/actuator/health</code> · 10 s · 12 intentos', 'db-solicitudes (<code>healthy</code>), kafka (<code>healthy</code>)'),
     ('<code>db-productos</code>', 'postgres:16-alpine', 'interno 5432', '<code>pg-productos</code>', '<code>pg_isready -U $POSTGRES_USER -d ms_productos</code> · 5 s · 20 intentos', '—'),
     ('<code>db-solicitudes</code>', 'postgres:16-alpine', 'interno 5432', '<code>pg-solicitudes</code>', '<code>pg_isready -U $POSTGRES_USER -d ms_solicitudes</code> · 5 s · 20 intentos', '—'),
-    ('<code>kafka</code>', 'apache/kafka · KRaft de un nodo', 'interno 9092', '<code>kafka-data</code>', '—', '—'),
+    ('<code>kafka</code>', 'apache/kafka · KRaft de un nodo', 'interno 9092', '<code>kafka-data</code>', '<code>kafka-broker-api-versions.sh</code> · 10 s · 12 intentos · 15 s de gracia', '—'),
 ]
 
 TBL_ENV = [

@@ -207,7 +207,7 @@ El 409 de una violación de unicidad en la base (índice `uq_producto_codigo` o 
 
 ### 3.3 Seguridad: JWT en dos capas (PA-06)
 
-- **Emisor**: en la entrega no hay proveedor de identidad. Para que `docker compose up` baste, los tokens son JWT HS256 firmados con `JWT_SECRET` e issuer `JWT_ISSUER`; el README lista tres usuarios de prueba con su token ya emitido y el comando para regenerarlo (decisión, alineada con RD-04).
+- **Emisor**: en la entrega no hay proveedor de identidad. Para que `docker compose up` baste, los tokens son JWT HS256 firmados con `JWT_SECRET` e issuer `JWT_ISSUER`; el README lista tres usuarios de prueba con el comando que emite su token (600 s de vigencia; decisión, alineada con RD-04).
 - **Claims**: `sub` (identificador del usuario, por ejemplo el documento del cliente), `roles` (arreglo: `ADMINISTRADOR`, `ASESOR`, `CLIENTE`), `iss`, `iat`, `exp`. El enum `RolUsuario` del diagrama de clases 5 tiene `autoridad(): String`, que devuelve `ROLE_` + el nombre; `jwtAuthenticationConverter()` mapea la claim `roles` a autoridades `ROLE_*`.
 - **Gateway**: `JwtGlobalFilter` valida firma, vigencia y emisor con el `JwtDecoder` HS256 y deja pasar o responde 401; la regla de rol por ruta se aplica con el mismo filtro (por prefijo: `ADMINISTRADOR` para POST/PUT/DELETE de `/api/productos/**`; `CLIENTE` para POST `/api/solicitudes`; `ASESOR` para aprobar; lectura para los roles que la tabla de la sección 5 indica). Un rol insuficiente es 403, no 401.
 - **Servicio**: `SeguridadConfig` (`securityFilterChain(http)`) deja públicas solo las rutas de `rutasPublicas` (Swagger, `/actuator/health`, `/actuator/info`), exige autenticación en el resto y habilita `@EnableMethodSecurity`. `JwtAuthenticationFilter` valida el mismo token en cada servicio. El controlador declara el rol: `@PreAuthorize("hasRole('ADMINISTRADOR')")` en las escrituras de productos y `@PreAuthorize("hasRole('ASESOR')")` en la aprobación (publicado en el diagrama 5 y en la secuencia 3).
@@ -1015,7 +1015,7 @@ services:
       JWT_ISSUER: ${JWT_ISSUER}
     depends_on:
       db-productos: { condition: service_healthy }
-      kafka: { condition: service_started }
+      kafka: { condition: service_healthy }
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health | grep -q '\"status\":\"UP\"'"]
       interval: 10s

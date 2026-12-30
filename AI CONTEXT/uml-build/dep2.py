@@ -25,7 +25,7 @@ def build(uid='dp2'):
 
     # columna 1: datos y broker
     o.append(d.sbox(40, 118, 240, 'db-productos', ['pg_isready · :5432', 'base ms_productos'], kind='db'))
-    o.append(d.sbox(40, 232, 240, 'kafka', ['apache/kafka · KRaft', 'sin healthcheck'], kind='broker'))
+    o.append(d.sbox(40, 232, 240, 'kafka', ['apache/kafka · KRaft', 'kafka-broker-api-versions.sh'], kind='broker'))
     o.append(d.sbox(40, 346, 240, 'db-solicitudes', ['pg_isready · :5432', 'base ms_solicitudes'], kind='db'))
     # columna 2: servicios
     o.append(d.sbox(360, 118, 250, 'ms-productos', ['Flyway V1 · /actuator/health', 'crea el topic'], kind='svc'))
@@ -38,9 +38,9 @@ def build(uid='dp2'):
     o.append(d.arrow([(280, 151), (360, 151)], uid=uid))
     o.append(d.lab(320, 143, 'healthy'))
     o.append(d.arrow([(280, 265), (360, 172)], uid=uid))
-    o.append(d.lab(322, 212, 'started'))
+    o.append(d.lab(322, 212, 'healthy'))
     o.append(d.arrow([(280, 265), (360, 358)], uid=uid))
-    o.append(d.lab(322, 318, 'started'))
+    o.append(d.lab(322, 318, 'healthy'))
     o.append(d.arrow([(280, 379), (360, 379)], uid=uid))
     o.append(d.lab(320, 371, 'healthy'))
     o.append(d.arrow([(610, 151), (680, 252)], uid=uid))
@@ -52,7 +52,7 @@ def build(uid='dp2'):
 
     n, _ = k.note(40, 452, 1120, [
         'docker compose up --build construye las imágenes y levanta en este orden: si un healthcheck no pasa, lo que depende de él no arranca y el compose lo dice.',
-        'kafka no lleva healthcheck: su condición es service_started. Flyway migra al arrancar cada servicio y el topic lo crea ms-productos con su bean NewTopic.',
+        'kafka lleva healthcheck (kafka-broker-api-versions.sh) y los dos servicios lo esperan en service_healthy. Flyway migra al arrancar cada servicio y el topic lo crea ms-productos con su bean NewTopic.',
     ], title='RT-06 · orden de arranque')
     o.append(n)
 

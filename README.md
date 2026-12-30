@@ -11,6 +11,7 @@ Solución de la prueba técnica: dos microservicios (catálogo de productos y so
 | Análisis y diseño UML | [casos de uso](docs/casos-de-uso.html) · [clases](docs/diagrama-de-clases.html) · [secuencia](docs/diagrama-de-secuencia.html) · [estados](docs/diagrama-de-estados.html) · [modelo de datos](docs/modelo-de-datos.html) · [arquitectura](docs/arquitectura.html) · [despliegue](docs/despliegue.html) |
 | Especificación de implementación | [docs/especificacion-implementacion.md](docs/especificacion-implementacion.md) |
 | Plan de implementación y bitácora | [docs/plan-implementacion.html](docs/plan-implementacion.html) |
+| Verificación de la entrega (VER-01 a VER-06) | [docs/verificacion.html](docs/verificacion.html) |
 | Diagramas como imagen SVG | [docs/diagramas/](docs/diagramas/) |
 
 ---
@@ -24,7 +25,7 @@ Solución de la prueba técnica: dos microservicios (catálogo de productos y so
 | `ms-productos` | Java 17, Spring Boot 3.5.16, PostgreSQL 16, Flyway, Kafka | no (8081 interno) | Dueño del catálogo: registrar, consultar, listar, actualizar y desactivar productos. Valida RN-01 a RN-04 y publica el evento de desactivación. |
 | `ms-solicitudes` | Java 17, Spring Boot 3.5.16, PostgreSQL 16, Flyway, Kafka | no (8082 interno) | Crea solicitudes (PENDIENTE o RECHAZADA con motivo), las aprueba, las consulta y consume el evento de producto desactivado. |
 | `api-gateway` | Spring Cloud Gateway (WebFlux) | **8080** | Entrada única: enruta `/api/productos/**` y `/api/solicitudes/**`, valida el JWT y el rol, propaga el id de correlación y publica la documentación agregada. |
-| `frontend` | Angular 20.3, nginx 1.27 | **4200** | Catálogo, formulario de solicitud y seguimiento. nginx sirve la SPA y hace de proxy de `/api/**` hacia el gateway. |
+| `frontend` | Angular 20.3, nginx 1.27 | **4200** | Catálogo con filtros y formulario de solicitud de apertura. nginx sirve la SPA y hace de proxy de `/api/**` hacia el gateway. |
 | `db-productos`, `db-solicitudes` | PostgreSQL 16 | no (5432 interno) | Una base por servicio, cada una con sus migraciones Flyway. |
 | `kafka` | Apache Kafka 3.9 (KRaft, sin ZooKeeper) | no (9092 interno) | Topic `productos.eventos`, una partición. |
 
@@ -83,7 +84,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-La primera vez compila las tres imágenes Java y la del frontend; después arranca en segundos. `docker compose ps` tiene que mostrar los siete servicios en marcha y los tres que tienen healthcheck (`db-productos`, `db-solicitudes`, `ms-productos`, `ms-solicitudes` y `api-gateway` según su sonda) en `healthy`.
+La primera vez compila las tres imágenes Java y la del frontend; después arranca en segundos. `docker compose ps` tiene que mostrar los siete servicios en marcha y los cinco que tienen healthcheck (`db-productos`, `db-solicitudes`, `kafka`, `ms-productos` y `ms-solicitudes`) en `healthy`.
 
 Comprobación rápida:
 
@@ -103,7 +104,7 @@ Si el 8080 o el 4200 ya están ocupados en tu máquina, cambia el puerto publica
 
 | URL | Qué es |
 |---|---|
-| <http://localhost:4200> | Frontend Angular: catálogo, formulario de solicitud y seguimiento. |
+| <http://localhost:4200> | Frontend Angular: catálogo con filtros y formulario de solicitud de apertura. |
 | <http://localhost:4200/api/…> | La misma API a través de nginx (mismo origen que la SPA). |
 | <http://localhost:8080/api/productos> | Catálogo, a través del gateway. |
 | <http://localhost:8080/api/solicitudes> | Solicitudes, a través del gateway. |
@@ -228,8 +229,9 @@ Errores: todos tienen la forma `{"codigo":"…","mensaje":"…","correlationId":
 
 | Caso | Respuesta |
 |---|---|
-| Sin token o token caducado | 401 |
-| Token de CLIENTE en `POST /api/productos` | 403 |
+| Sin token o token caducado | 401 `NO_AUTENTICADO` |
+| Token de CLIENTE en `POST /api/productos` | 403 `SIN_PERMISO` |
+| Producto o solicitud que no existe | 404 `PRODUCTO_NO_ENCONTRADO` o `SOLICITUD_NO_ENCONTRADA` |
 | Producto con el mismo código | 409 `CODIGO_DUPLICADO` |
 | `PUT` con una `version` vieja | 409 `VERSION_DESACTUALIZADA` |
 | `PUT` sobre un producto INACTIVO (RN-04) | 409 `PRODUCTO_INACTIVO` |
