@@ -413,7 +413,7 @@ FASES = [
            'tras el arranque el catálogo y los listados se ven poblados para la demostración', ['RD-06'], HECHO),
          T('F16-T4', 'Limpieza del repositorio',
            'revisión de <code>git status</code>, sin <code>target/</code>, <code>node_modules/</code>, <code>.env</code> ni capturas temporales versionadas',
-           'el repositorio queda con lo justo y los commits cuentan el avance', ['ENT-03', 'ENT-05', 'VER-06'], PEND),
+           'el repositorio queda con lo justo y los commits cuentan el avance', ['ENT-03', 'ENT-05', 'VER-06'], HECHO),
          T('F16-T5', 'Entrega',
            'tag <code>v1.0.0</code>, README con el enlace al repositorio y comprobación final de la fecha límite',
            'el repositorio es clonable y <code>docker compose up --build</code> funciona desde cero en un equipo limpio', ['VER-01', 'VER-02', 'PC-01'], PEND),
@@ -555,6 +555,9 @@ BITACORA = [
        {'f': '2026-12-30', 'fase': 'F16',
         'a': 'F16-T3 hecha (datos de demostracion): dev/demo-datos.sh se versiona y se prueba contra el compose desde cero (proyecto temporal demo16t3, override no versionado a 18080 y --env-file .env.example; down -v al terminar): 10 comprobaciones OK y salida 0. Crea por la API y con los tokens de dev/tokens.sh los cinco productos de un tipo cada uno (DEMO-AHO, DEMO-COR, DEMO-CDT, DEMO-TC, DEMO-CRE) y cuatro solicitudes: 1032456789 · DEMO-AHO 100000 COP PENDIENTE; 1032456790 · DEMO-COR 500000 COP APROBADA por el asesor; 1032456791 · DEMO-CDT 100 USD RECHAZADA con MONTO_INSUFICIENTE (minimo 1000); 1032456790 · DEMO-CDT 2000 USD PENDIENTE. Relisto por la API: 2 PENDIENTE, 1 APROBADA, 1 RECHAZADA. Comprobado ademas: GET /api/productos con ADMINISTRADOR devuelve totalElementos 5 con los cinco codigos DEMO-*, por el gateway (18080) y a traves de nginx en el 4200; los listados por documento con ASESOR dan 1 PENDIENTE (1032456789), 1 APROBADA y 1 PENDIENTE (1032456790) y 1 RECHAZADA (1032456791); /catalogo de la SPA responde 200. Se aclara en la cabecera del script que una segunda pasada salta productos y PENDIENTE duplicados pero volveria a crear la APROBADA y la RECHAZADA por monto. README seccion 6 y estructura, y especificacion seccion 14.1 lo documentan. Tablero: 78/81 (96 %), F16 3/5 · 60 %.',
         'e': 'dev/demo-datos.sh · README.md · docs/especificacion-implementacion.md'},
+       {'f': '2026-12-30', 'fase': 'F16',
+        'a': 'F16-T4 hecha (limpieza del repositorio): git status limpio tras F16-T3; git ls-files (288 ficheros) sin nada de target/, node_modules/, dist/, .angular/, build/, __pycache__, .env, .log, .png/.jpg ni capturas; el unico .env es el ignorado de la raiz (.gitignore:11) y .env.example es el versionado; los ignorados presentes en el arbol local (target/ de los tres modulos, node_modules/ y dist/ del frontend, __pycache__ y .env) no estan versionados. Se retiran los dos .gitkeep que quedaban sin funcion (docs/diagramas y postman, que ya tienen contenido). El fichero versionado mas grande es package-lock.json del frontend (307,6 KB), seguido de docs/plan-implementacion.html (225,2 KB); no hay binarios ni artefactos de build. Los commits de la sesion cuentan el avance: F0-T4 (5767019), F16-T1 (52e5dc2), F16-T2 (d0dfdea), F16-T3 (1735923) y este. Tablero: 79/81 (98 %), F16 4/5 · 80 %.',
+        'e': 'docs/diagramas/.gitkeep (retirado) · postman/.gitkeep (retirado) · git status · git ls-files'},
 ]
 
 
