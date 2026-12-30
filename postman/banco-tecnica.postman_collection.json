@@ -1,0 +1,1408 @@
+{
+  "info": {
+    "name": "Banco técnica · catálogo y solicitudes",
+    "description": "Colección de la prueba técnica (RD-06). Corre de arriba abajo contra `docker compose up`.\n\nAntes de empezar, llena las variables de la colección: `baseUrl` (`http://localhost:8080`), `token` (ADMINISTRADOR), `tokenAsesor` (ASESOR) y `tokenCliente` (CLIENTE, con documento 1032456789 como subject). Se emiten con `dev/tokens.sh` y duran 600 segundos.\n\nCarpetas: 0 seguridad (401/403), 1 catálogo con ADMINISTRADOR, 2 solicitudes con CLIENTE, 3 aprobación con ASESOR y 4 evento de desactivación (Kafka es asíncrono: la prueba espera hasta 6 s).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0 · Seguridad (401 y 403)",
+      "item": [
+        {
+          "name": "Listar productos sin token → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "description": "Cualquier ruta de la API exige token; el gateway responde 401 antes de enrutar. Aprovecha para ver que la respuesta trae X-Correlation-Id.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401 sin token\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"cabecera de correlación\", () => pm.expect(pm.response.headers.has(\"X-Correlation-Id\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto con token de CLIENTE → 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "description": "El rol CLIENTE existe y el token es válido, pero no puede gestionar el catálogo: 403, no 401.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"PEN-01\",\n  \"nombre\": \"No debería crearse\",\n  \"tipo\": \"CUENTA_AHORROS\",\n  \"descripcion\": \"Petición de un CLIENTE a una ruta de ADMINISTRADOR\",\n  \"tasaAnual\": 1,\n  \"montoMinimo\": 0,\n  \"moneda\": \"COP\",\n  \"estado\": \"ACTIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403 por rol\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aprobar con token de CLIENTE → 403",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes/00000000-0000-0000-0000-000000000000/aprobacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitudes",
+                "00000000-0000-0000-0000-000000000000",
+                "aprobacion"
+              ]
+            },
+            "description": "La aprobación es solo del ASESOR; el 403 llega antes de buscar la solicitud.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403 por rol\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Lo que el gateway y los servicios rechazan antes de tocar datos."
+    },
+    {
+      "name": "1 · Catálogo · ADMINISTRADOR",
+      "item": [
+        {
+          "name": "Crear producto AHO-01 (COP)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "description": "PRD-01. Copia idéntica en la página de casos de uso (UC-01).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"AHO-01\",\n  \"nombre\": \"Cuenta de ahorros\",\n  \"tipo\": \"CUENTA_AHORROS\",\n  \"descripcion\": \"Cuenta de ahorros para personas naturales\",\n  \"tasaAnual\": 4.5,\n  \"montoMinimo\": 50000,\n  \"moneda\": \"COP\",\n  \"estado\": \"ACTIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"nace ACTIVO con versión 0\", () => { pm.expect(j.estado).to.eql(\"ACTIVO\"); pm.expect(j.version).to.eql(0); });",
+                  "pm.test(\"devuelve el código\", () => pm.expect(j.codigo).to.eql(\"AHO-01\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto CDT-01 (USD)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "description": "RN-03: el dólar solo se admite en cuentas de ahorros y CDT.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"CDT-01\",\n  \"nombre\": \"CDT a 180 días\",\n  \"tipo\": \"CDT\",\n  \"descripcion\": \"Certificado de depósito a término por 180 días\",\n  \"tasaAnual\": 9.25,\n  \"montoMinimo\": 1000,\n  \"moneda\": \"USD\",\n  \"estado\": \"ACTIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"USD permitido en CDT (RN-03)\", () => pm.expect(pm.response.json().moneda).to.eql(\"USD\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto COR-01 (COP)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "description": "Monto mínimo 0: el límite de RN-02 es «no negativo», no «positivo».",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"COR-01\",\n  \"nombre\": \"Cuenta corriente\",\n  \"tipo\": \"CUENTA_CORRIENTE\",\n  \"descripcion\": \"Cuenta corriente empresarial\",\n  \"tasaAnual\": 1.2,\n  \"montoMinimo\": 0,\n  \"moneda\": \"COP\",\n  \"estado\": \"ACTIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"monto mínimo 0 es válido\", () => pm.expect(pm.response.json().montoMinimo).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar AHO-01 por código",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/AHO-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "AHO-01"
+              ]
+            },
+            "description": "PRD-02 y RN-06. La consulta por código la usan los tres roles y también ms-solicitudes.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"es el producto creado\", () => { const j = pm.response.json(); pm.expect(j.codigo).to.eql(\"AHO-01\"); pm.expect(j.tipo).to.eql(\"CUENTA_AHORROS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar con filtros y paginación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos?tipo=CUENTA_AHORROS&estado=ACTIVO&tasaMin=1&tasaMax=10&page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos"
+              ],
+              "query": [
+                [
+                  "tipo",
+                  "CUENTA_AHORROS"
+                ],
+                [
+                  "estado",
+                  "ACTIVO"
+                ],
+                [
+                  "tasaMin",
+                  "1"
+                ],
+                [
+                  "tasaMax",
+                  "10"
+                ],
+                [
+                  "page",
+                  "0"
+                ],
+                [
+                  "size",
+                  "20"
+                ]
+              ]
+            },
+            "description": "PRD-03: paginación (page, size) y filtros por tipo, estado y rango de tasa.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"página con contenido\", () => { pm.expect(j.contenido.length).to.be.at.least(1); pm.expect(j).to.have.property(\"totalElementos\"); });",
+                  "pm.test(\"solo ahorros activos en el rango\", () => j.contenido.forEach(p => { pm.expect(p.tipo).to.eql(\"CUENTA_AHORROS\"); pm.expect(p.estado).to.eql(\"ACTIVO\"); }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar COR-01 (sube la versión)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/COR-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "COR-01"
+              ]
+            },
+            "description": "PRD-04. La versión que se envía es la que se leyó antes; el código nunca se toca.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cuenta corriente\",\n  \"descripcion\": \"Cuenta corriente empresarial con sobregiro\",\n  \"tasaAnual\": 1.5,\n  \"montoMinimo\": 0,\n  \"moneda\": \"COP\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"versión 1 y tasa nueva\", () => { pm.expect(j.version).to.eql(1); pm.expect(j.tasaAnual).to.eql(1.5); });",
+                  "pm.test(\"el código no cambia (RN-01)\", () => pm.expect(j.codigo).to.eql(\"COR-01\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar con versión vieja → 409",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/COR-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "COR-01"
+              ]
+            },
+            "description": "Bloqueo optimista: quien llega con una versión vieja recibe 409 y no pisa el cambio del otro.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cuenta corriente\",\n  \"descripcion\": \"Intento con la versión vieja\",\n  \"tasaAnual\": 1.7,\n  \"montoMinimo\": 0,\n  \"moneda\": \"COP\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409 Conflict\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"VERSION_DESACTUALIZADA\", () => pm.expect(pm.response.json().codigo).to.eql(\"VERSION_DESACTUALIZADA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear con tasa 150 % → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "description": "RN-02 en el borde HTTP: la validación del request corta antes de llegar al dominio.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"BAD-01\",\n  \"nombre\": \"Tasa fuera de rango\",\n  \"tipo\": \"CUENTA_AHORROS\",\n  \"descripcion\": \"RN-02: la tasa va de 0 a 100\",\n  \"tasaAnual\": 150,\n  \"montoMinimo\": 0,\n  \"moneda\": \"COP\",\n  \"estado\": \"ACTIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"DATOS_INVALIDOS\", () => pm.expect(pm.response.json().codigo).to.eql(\"DATOS_INVALIDOS\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear USD en cuenta corriente → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "description": "RN-03: TipoProducto.admite(USD) solo es verdadero para CUENTA_AHORROS y CDT.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"BAD-02\",\n  \"nombre\": \"Dólar en corriente\",\n  \"tipo\": \"CUENTA_CORRIENTE\",\n  \"descripcion\": \"RN-03: USD solo en ahorros o CDT\",\n  \"tasaAnual\": 1,\n  \"montoMinimo\": 0,\n  \"moneda\": \"USD\",\n  \"estado\": \"ACTIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"DATOS_INVALIDOS\", () => pm.expect(pm.response.json().codigo).to.eql(\"DATOS_INVALIDOS\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "UC-01 a UC-04: alta, consulta, listado con filtros, actualización y sus errores (RN-01 a RN-04)."
+    },
+    {
+      "name": "2 · Solicitudes · CLIENTE",
+      "item": [
+        {
+          "name": "Crear solicitud de AHO-01 (100.000 COP)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitudes"
+              ]
+            },
+            "description": "SOL-01 y COM-01. El subject del token CLIENTE es el documento: 1032456789.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documento\": \"1032456789\",\n  \"codigoProducto\": \"AHO-01\",\n  \"montoInicial\": 100000,\n  \"moneda\": \"COP\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"nace PENDIENTE sin motivo\", () => { pm.expect(j.estado).to.eql(\"PENDIENTE\"); pm.expect(j.motivoRechazo).to.be.null; });",
+                  "pm.test(\"trae la instantánea del producto\", () => pm.expect(j.producto.codigo).to.eql(\"AHO-01\"));",
+                  "pm.collectionVariables.set(\"solicitudId\", j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Repetir la solicitud de AHO-01 → 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitudes"
+              ]
+            },
+            "description": "RN-05: un cliente no puede tener dos PENDIENTE del mismo producto. Se comprueba antes de llamar al catálogo.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documento\": \"1032456789\",\n  \"codigoProducto\": \"AHO-01\",\n  \"montoInicial\": 100000,\n  \"moneda\": \"COP\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409 Conflict\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"SOLICITUD_PENDIENTE_DUPLICADA\", () => pm.expect(pm.response.json().codigo).to.eql(\"SOLICITUD_PENDIENTE_DUPLICADA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Solicitud de AHO-01 en USD → RECHAZADA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitudes"
+              ]
+            },
+            "description": "Una validación fallida no es un error HTTP: la solicitud existe, RECHAZADA y con su motivo.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documento\": \"1032456789\",\n  \"codigoProducto\": \"AHO-01\",\n  \"montoInicial\": 100000,\n  \"moneda\": \"USD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 con RECHAZADA\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"motivo MONEDA_NO_COINCIDE\", () => { pm.expect(j.estado).to.eql(\"RECHAZADA\"); pm.expect(j.motivoRechazo).to.eql(\"MONEDA_NO_COINCIDE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Solicitud de CDT-01 bajo el mínimo → RECHAZADA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitudes"
+              ]
+            },
+            "description": "El CDT pide 1.000 USD de mínimo y llegan 500.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documento\": \"1032456789\",\n  \"codigoProducto\": \"CDT-01\",\n  \"montoInicial\": 500,\n  \"moneda\": \"USD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 con RECHAZADA\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"motivo MONTO_INSUFICIENTE\", () => { pm.expect(j.estado).to.eql(\"RECHAZADA\"); pm.expect(j.motivoRechazo).to.eql(\"MONTO_INSUFICIENTE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear solicitud de CDT-01 (2.000 USD)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitudes"
+              ]
+            },
+            "description": "Esta PENDIENTE es la que va a rechazar el evento cuando se desactive el CDT.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documento\": \"1032456789\",\n  \"codigoProducto\": \"CDT-01\",\n  \"montoInicial\": 2000,\n  \"moneda\": \"USD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"queda PENDIENTE\", () => pm.expect(j.estado).to.eql(\"PENDIENTE\"));",
+                  "pm.collectionVariables.set(\"solicitudCdtId\", j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar la solicitud por id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes/{{solicitudId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitudes",
+                "{{solicitudId}}"
+              ]
+            },
+            "description": "SOL-03: el CLIENTE puede consultar las suyas.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"es la solicitud creada\", () => { const j = pm.response.json(); pm.expect(j.id).to.eql(pm.collectionVariables.get(\"solicitudId\")); pm.expect(j.estado).to.eql(\"PENDIENTE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar las solicitudes del cliente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes?documento=1032456789&page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitudes"
+              ],
+              "query": [
+                [
+                  "documento",
+                  "1032456789"
+                ],
+                [
+                  "page",
+                  "0"
+                ],
+                [
+                  "size",
+                  "20"
+                ]
+              ]
+            },
+            "description": "SOL-03: paginación por documento. El CLIENTE solo ve su documento.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"al menos cuatro solicitudes\", () => pm.expect(j.contenido.length).to.be.at.least(4));",
+                  "pm.test(\"hay una RECHAZADA con motivo\", () => pm.expect(j.contenido.some(s => s.estado === \"RECHAZADA\" && s.motivoRechazo)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "UC-07: solicitud válida, duplicada (RN-05), rechazadas con motivo y consultas."
+    },
+    {
+      "name": "3 · Aprobación · ASESOR",
+      "item": [
+        {
+          "name": "Aprobar la solicitud de AHO-01",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes/{{solicitudId}}/aprobacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitudes",
+                "{{solicitudId}}",
+                "aprobacion"
+              ]
+            },
+            "description": "SOL-02. Antes de aprobar se revalida el producto contra el catálogo (sigue activo y en COP).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAsesor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"pasa a APROBADA\", () => pm.expect(j.estado).to.eql(\"APROBADA\"));",
+                  "pm.test(\"sin motivo\", () => pm.expect(j.motivoRechazo).to.be.null);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aprobar de nuevo → 409",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes/{{solicitudId}}/aprobacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitudes",
+                "{{solicitudId}}",
+                "aprobacion"
+              ]
+            },
+            "description": "Solo se aprueba lo que está PENDIENTE; una solicitud cerrada no se vuelve a tocar.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAsesor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409 Conflict\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"SOLICITUD_NO_PENDIENTE\", () => pm.expect(pm.response.json().codigo).to.eql(\"SOLICITUD_NO_PENDIENTE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar la solicitud ya aprobada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes/{{solicitudId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitudes",
+                "{{solicitudId}}"
+              ]
+            },
+            "description": "El 409 anterior no cambió nada.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAsesor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"sigue APROBADA\", () => pm.expect(pm.response.json().estado).to.eql(\"APROBADA\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "UC-08: aprobar una PENDIENTE, el doble intento (409) y la consulta."
+    },
+    {
+      "name": "4 · Evento de desactivación",
+      "item": [
+        {
+          "name": "Desactivar CDT-01",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/CDT-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "CDT-01"
+              ]
+            },
+            "description": "PRD-05 y COM-02: no se borra, pasa a INACTIVO y publica el evento. Es idempotente: repetirlo no publica otra vez.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Esperar a que el evento rechace la PENDIENTE",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes/{{solicitudCdtId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitudes",
+                "{{solicitudCdtId}}"
+              ]
+            },
+            "description": "Kafka es asíncrono: la prueba espera hasta 6 segundos a que la solicitud del CDT pase a RECHAZADA con motivo PRODUCTO_DESACTIVADO.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAsesor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.collectionVariables.get(\"baseUrl\");",
+                  "const id = pm.collectionVariables.get(\"solicitudCdtId\");",
+                  "const token = pm.collectionVariables.get(\"tokenAsesor\");",
+                  "let intentos = 0;",
+                  "function revisar() {",
+                  "    pm.sendRequest({",
+                  "        url: base + \"/api/solicitudes/\" + id,",
+                  "        method: \"GET\",",
+                  "        header: { \"Authorization\": \"Bearer \" + token }",
+                  "    }, function (err, res) {",
+                  "        intentos++;",
+                  "        if (!err && res.code === 200 && res.json().estado === \"RECHAZADA\") {",
+                  "            pm.test(\"el evento rechazó la solicitud\", function () {",
+                  "                pm.expect(res.json().estado).to.eql(\"RECHAZADA\");",
+                  "            });",
+                  "            pm.test(\"motivo PRODUCTO_DESACTIVADO\", function () {",
+                  "                pm.expect(res.json().motivoRechazo).to.eql(\"PRODUCTO_DESACTIVADO\");",
+                  "            });",
+                  "            return;",
+                  "        }",
+                  "        if (intentos < 12) { setTimeout(revisar, 500); return; }",
+                  "        pm.test(\"el evento rechazó la solicitud (12 intentos)\", function () {",
+                  "            pm.expect.fail(\"La solicitud sigue en \" + (err ? \"error de red\" : res.json().estado) + \" tras 6 segundos\");",
+                  "        });",
+                  "    });",
+                  "}",
+                  "revisar();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar que el evento no tocó las demás",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/solicitudes/{{solicitudId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "solicitudes",
+                "{{solicitudId}}"
+              ]
+            },
+            "description": "El consumidor solo rechaza las PENDIENTE del producto desactivado; el resto queda igual.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAsesor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"la aprobada sigue APROBADA\", () => pm.expect(pm.response.json().estado).to.eql(\"APROBADA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar el producto desactivado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/CDT-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productos",
+                "CDT-01"
+              ]
+            },
+            "description": "El producto no se borró: sigue consultable por código y desaparece de la app de clientes.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"estado INACTIVO\", () => pm.expect(j.estado).to.eql(\"INACTIVO\"));",
+                  "pm.test(\"se conserva (borrado lógico)\", () => pm.expect(j.codigo).to.eql(\"CDT-01\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "UC-05, UC-11 y UC-26: desactivar, esperar el evento idempotente y comprobar el resto."
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenAsesor",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenCliente",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "solicitudId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "solicitudCdtId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
