@@ -29,6 +29,19 @@ src/app/
 ├── app.config.ts                 providers de la aplicación
 ├── app.routes.ts                 /catalogo, /solicitudes/nueva/:codigo, resto -> /catalogo
 ├── catalogo/                     CatalogoComponent
-└── solicitud-form/               SolicitudFormComponent
+├── solicitud-form/               SolicitudFormComponent
+├── modelos/                      Producto, Solicitud, FiltroCatalogo, PaginaRespuesta, ErrorRespuesta
+└── servicios/                    ProductoService, SolicitudService, SesionService, authInterceptor
 proxy.conf.json                   /api -> http://localhost:8080 (solo ng serve)
+```
+
+## Sesión
+
+No hay pantalla de login: el token JWT se guarda en `sessionStorage` con la clave `token`
+(`SesionService`) y `authInterceptor` lo manda como `Authorization: Bearer <token>` en cada
+llamada, junto con un `X-Correlation-Id` nuevo. Para probar a mano en la consola del
+navegador:
+
+```js
+sessionStorage.setItem('token', '<jwt>'); location.reload();
 ```
