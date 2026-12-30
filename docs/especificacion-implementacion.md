@@ -123,7 +123,7 @@ ms-productos: com.banca.tecnica.productos
     ├── web          ProductoController, dto/, ProductoWebMapper, CorrelationIdFilter, ManejadorErrores
     ├── persistence  ProductoJpaAdapter, ProductoJpaRepository, ProductoEntity, ProductoMapper
     ├── messaging    KafkaEventoPublisher, KafkaTopicoConfig
-    └── config       CacheConfig, SeguridadConfig
+    └── config       CacheConfig, SeguridadConfig, OpenApiConfig
 
 ms-solicitudes: com.banca.tecnica.solicitudes
 ├── domain
@@ -139,7 +139,7 @@ ms-solicitudes: com.banca.tecnica.solicitudes
     │                EventoProcesado, EventoProcesadoRepository
     ├── client       ProductoClienteRest, CorrelationIdInterceptor
     ├── messaging    ProductoDesactivadoListener, EventoProductoDesactivado
-    └── config       ResilienciaConfig, SeguridadConfig
+    └── config       ResilienciaConfig, SeguridadConfig, OpenApiConfig
 
 api-gateway: com.banca.tecnica.gateway
 ├── config           RutasGateway (application.yml)
@@ -1066,6 +1066,8 @@ Ya están en la tabla «Propiedades» de [arquitectura.html](arquitectura.html);
 | Rutas | `/api/productos/** → http://ms-productos:8081`, `/api/solicitudes/** → http://ms-solicitudes:8082` | — | — |
 | `management.endpoints.web.exposure.include` | `health,info` | `health,info` | `health,info` |
 | `springdoc.swagger-ui.path` | `/swagger-ui.html` (especificación agregada) | `/swagger-ui.html` | `/swagger-ui.html` |
+| Documentación agregada | `springdoc.swagger-ui.urls` con dos documentos: `/docs/productos/v3/api-docs` y `/docs/solicitudes/v3/api-docs`; dos rutas con `SetPath=/v3/api-docs` hacia cada servicio | — | — |
+| Servidor y seguridad del documento | `OpenApiConfig`: `servers: ["/"]` y esquema `bearerAuth` (HTTP Bearer JWT) como requisito global | idem | idem |
 
 ### 14.3 README de la entrega (RD-01 … RD-08)
 
@@ -1150,6 +1152,7 @@ Son las únicas; cada una nace de un detalle que el diagrama abrevia y que la im
 | Deserialización del evento | El payload no fija tipos | JSON sin cabeceras de tipo; el consumidor tiene su propia clase `EventoProductoDesactivado` | Cada servicio es dueño de sus clases; no hay librería compartida (igual que `Monto` y `Moneda`). |
 | Clases propias del gateway | `SeguridadConfig` y `RolUsuario` solo en los servicios; `JwtGlobalFilter` en el gateway | `security/SeguridadConfig` (`JwtDecoder` HS256 y cadena reactiva), `security/RolUsuario` y `web/ErrorRespuesta` propios del gateway | El gateway es reactivo (`ServerHttpSecurity`, no `HttpSecurity`), no comparte librería con los servicios (PA-01) y necesita su decodificador, el enum de roles y el formato de error de §3.2. |
 | Correlación en el gateway | `CorrelationIdFilter` (servlet, en los dos servicios) | `CorrelationIdGlobalFilter` (`GlobalFilter`, orden `-200`) en `com.banca.tecnica.gateway.web` | El gateway no tiene servlets: el filtro reactivo lee o genera el `X-Correlation-Id`, lo deja en el MDC, lo reenvía al servicio y lo devuelve en la respuesta. |
+| Especificación agregada y «Try it out» | springdoc con la especificación agregada en el gateway; un `/swagger-ui.html` por servicio | `springdoc.swagger-ui.urls` con un documento por servicio en `/docs/<servicio>/v3/api-docs` (rutas con `SetPath=/v3/api-docs`); `OpenApiConfig` en cada servicio con `bearerAuth` y `servers: ["/"]` | Swagger UI del 8080 ofrece los dos documentos en un selector (las nueve rutas); `bearerAuth` pone el botón Authorize y el servidor relativo hace que las llamadas salgan al mismo origen que sirve la página (el 8080 del gateway, o el puerto del servicio en su propio Swagger). No se usó `PreserveHostHeader`: el `ServerHttpRequest` de WebFlux no siempre trae `Host` y el filtro respondía 500. |
 
 ### 16.2 Deuda declarada
 

@@ -27,8 +27,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Rutas del gateway (F10-T1, PA-05, §1).
  *
  * <p>Dos comprobaciones: que el {@code application.yml} declara las dos rutas de
- * {@code RutasGateway} con el prefijo y el destino que fija la especificación, y que el
- * gateway enruta de verdad por ese prefijo. Como {@code ms-productos} y
+ * {@code RutasGateway} con el prefijo y el destino que fija la especificación (y las dos
+ * de documentación agregada de F10-T4), y que el gateway enruta de verdad por ese prefijo. Como {@code ms-productos} y
  * {@code ms-solicitudes} no tienen que estar levantados, la prueba sustituye las dos URI
  * por servidores HTTP mínimos (reactor-netty) que responden con el servicio y la ruta que
  * recibieron; el resto de la ruta (id y predicado) es el mismo del YAML. Las peticiones
@@ -124,7 +124,7 @@ class RutasGatewayTest {
         Map<String, Object> webflux = (Map<String, Object>) ((Map<String, Object>) cloud.get("server")).get("webflux");
         List<Map<String, Object>> rutas = (List<Map<String, Object>>) webflux.get("routes");
 
-        assertThat(rutas).hasSize(2);
+        assertThat(rutas).hasSize(4);
         assertThat(rutas.get(0))
                 .containsEntry("id", "ms-productos")
                 .containsEntry("uri", "http://ms-productos:8081")
@@ -133,5 +133,16 @@ class RutasGatewayTest {
                 .containsEntry("id", "ms-solicitudes")
                 .containsEntry("uri", "http://ms-solicitudes:8082")
                 .containsEntry("predicates", List.of("Path=/api/solicitudes/**"));
+        // Documentacion agregada (F10-T4, PA-08)
+        assertThat(rutas.get(2))
+                .containsEntry("id", "ms-productos-docs")
+                .containsEntry("uri", "http://ms-productos:8081")
+                .containsEntry("predicates", List.of("Path=/docs/productos/v3/api-docs"))
+                .containsEntry("filters", List.of("SetPath=/v3/api-docs"));
+        assertThat(rutas.get(3))
+                .containsEntry("id", "ms-solicitudes-docs")
+                .containsEntry("uri", "http://ms-solicitudes:8082")
+                .containsEntry("predicates", List.of("Path=/docs/solicitudes/v3/api-docs"))
+                .containsEntry("filters", List.of("SetPath=/v3/api-docs"));
     }
 }

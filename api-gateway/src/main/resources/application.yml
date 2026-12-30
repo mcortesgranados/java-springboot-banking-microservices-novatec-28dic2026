@@ -25,6 +25,22 @@ spring:
               uri: http://ms-solicitudes:8082
               predicates:
                 - Path=/api/solicitudes/**
+            # Documentacion agregada (F10-T4, PA-08): cada servicio conserva su /v3/api-docs
+            # en 8081 y 8082; el gateway lo publica en /docs/<servicio>/... sin pedir token y
+            # reescribe la ruta a /v3/api-docs. No va bajo /v3/api-docs/** para no chocar con
+            # el /v3/api-docs/{grupo} que springdoc registra en el propio gateway.
+            - id: ms-productos-docs
+              uri: http://ms-productos:8081
+              predicates:
+                - Path=/docs/productos/v3/api-docs
+              filters:
+                - SetPath=/v3/api-docs
+            - id: ms-solicitudes-docs
+              uri: http://ms-solicitudes:8082
+              predicates:
+                - Path=/docs/solicitudes/v3/api-docs
+              filters:
+                - SetPath=/v3/api-docs
 
 jwt:
   secret: ${JWT_SECRET}
@@ -39,6 +55,13 @@ management:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+    # Especificacion agregada: Swagger UI lista un documento por servicio (las nueve rutas
+    # entre los dos) y deja pegar el token con Authorize (esquema bearerAuth de cada doc).
+    urls:
+      - name: ms-productos
+        url: /docs/productos/v3/api-docs
+      - name: ms-solicitudes
+        url: /docs/solicitudes/v3/api-docs
 
 logging:
   pattern:

@@ -96,12 +96,13 @@ public class JwtGlobalFilter implements GlobalFilter, Ordered {
         return ORDEN;
     }
 
-    /** Rutas que no piden token (§3.3): salud, informacion y la documentacion. */
+    /** Rutas que no piden token (§3.3): salud, informacion, documentacion y docs agregados. */
     static boolean esPublica(String ruta) {
         return ruta.equals("/actuator/health") || ruta.startsWith("/actuator/health/")
                 || ruta.equals("/actuator/info")
                 || ruta.equals("/swagger-ui.html") || ruta.startsWith("/swagger-ui/")
-                || ruta.equals("/v3/api-docs") || ruta.startsWith("/v3/api-docs/");
+                || ruta.equals("/v3/api-docs") || ruta.startsWith("/v3/api-docs/")
+                || ruta.equals("/docs") || ruta.startsWith("/docs/");
     }
 
     /** Roles del token; lo que no sea un rol conocido se ignora. */
