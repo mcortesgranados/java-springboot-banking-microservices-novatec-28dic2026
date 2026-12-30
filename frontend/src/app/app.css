@@ -1,0 +1,17 @@
+.cabecera {
+  background: #0f4c8a;
+  color: #ffffff;
+  padding: 0.9rem 1.5rem;
+}
+
+.cabecera h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.contenido {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}

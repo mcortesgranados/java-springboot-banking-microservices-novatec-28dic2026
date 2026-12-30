@@ -1,0 +1,7 @@
+/* Estilos globales de la SPA (PA-11). Las pantallas concretas añaden los suyos. */
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  color: #1f2937;
+  background: #f5f7fa;
+}
