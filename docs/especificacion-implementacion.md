@@ -143,7 +143,8 @@ ms-solicitudes: com.banca.tecnica.solicitudes
 
 api-gateway: com.banca.tecnica.gateway
 ├── config           RutasGateway (application.yml)
-└── security         JwtGlobalFilter
+├── security         JwtGlobalFilter, SeguridadConfig, RolUsuario
+└── web              CorrelationIdGlobalFilter, ErrorRespuesta
 ```
 
 Nota de ubicación: `ResilienciaConfig` y `CorrelationIdInterceptor` viven en ms-solicitudes, que es el único servicio que hace llamadas REST salientes; en el diagrama de clases 5 aparecen como transversales porque los dos servicios comparten el filtro de entrada, no la configuración de resiliencia. `CacheConfig` solo existe en ms-productos (PA-02).
@@ -209,6 +210,7 @@ El 409 de una violación de unicidad en la base (índice `uq_producto_codigo` o 
 - Cabecera `X-Correlation-Id` (constante publicada en `CorrelationIdFilter`).
 - `CorrelationIdFilter` (servlet, en los dos servicios): lee la cabecera; si no viene, genera un UUID; lo guarda en el MDC con la clave `correlationId`; lo devuelve en la cabecera de la respuesta; lo limpia en el `finally`. La constante `HEADER = "X-Correlation-Id"` es la del diagrama.
 - `CorrelationIdInterceptor` (ms-solicitudes, `ClientHttpRequestInterceptor` del `RestClient`): añade `X-Correlation-Id` con el valor del MDC a cada llamada saliente al catálogo y reenvía el `Authorization` de la petición de entrada (token relay, sección 3.3). Si la llamada no viene de una petición HTTP (consumidor del evento) solo viaja la correlación.
+- En el gateway (reactivo, sin servlets), `CorrelationIdGlobalFilter` (`GlobalFilter`, orden `-200`, antes de `JwtGlobalFilter`) hace lo mismo que `CorrelationIdFilter`: lee la cabecera, genera un UUID si falta o viene en blanco, lo deja en el MDC (`correlationId`), lo reenvía al servicio reescribiendo la cabecera de la petición y lo devuelve en la cabecera de la respuesta. Así un 401 o un 403 del gateway también llevan identificador.
 - El frontend (`AuthInterceptor`) manda `Authorization: Bearer` y `X-Correlation-Id` en cada llamada; el gateway lo propaga. Si algún cliente externo no lo manda, el primer servicio lo genera y desde ahí viaja.
 - Logs: el patrón incluye el MDC, por ejemplo `logging.pattern.console: "%d{HH:mm:ss.SSS} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"` (decisión).
 - En el evento, el `correlationId` viaja como campo del JSON; `ProductoDesactivadoListener` lo escribe en el MDC al empezar a procesarlo.
@@ -1146,6 +1148,8 @@ Son las únicas; cada una nace de un detalle que el diagrama abrevia y que la im
 | Aprobación cuya revalidación devuelve motivo | Nota: «la solicitud pasa a RECHAZADA con ese motivo» | `200 OK` con `RECHAZADA` y el motivo | El estado sí cambió; el 409 queda reservado para «no se tocó nada». |
 | Catálogo de códigos de error | Los diagramas muestran `{codigo, mensaje}` y `{mensaje, correlationId}` | `ErrorRespuesta(codigo, mensaje, correlationId)` en todos los errores | Un solo formato; el 503 destaca el `correlationId` porque es su valor principal. |
 | Deserialización del evento | El payload no fija tipos | JSON sin cabeceras de tipo; el consumidor tiene su propia clase `EventoProductoDesactivado` | Cada servicio es dueño de sus clases; no hay librería compartida (igual que `Monto` y `Moneda`). |
+| Clases propias del gateway | `SeguridadConfig` y `RolUsuario` solo en los servicios; `JwtGlobalFilter` en el gateway | `security/SeguridadConfig` (`JwtDecoder` HS256 y cadena reactiva), `security/RolUsuario` y `web/ErrorRespuesta` propios del gateway | El gateway es reactivo (`ServerHttpSecurity`, no `HttpSecurity`), no comparte librería con los servicios (PA-01) y necesita su decodificador, el enum de roles y el formato de error de §3.2. |
+| Correlación en el gateway | `CorrelationIdFilter` (servlet, en los dos servicios) | `CorrelationIdGlobalFilter` (`GlobalFilter`, orden `-200`) en `com.banca.tecnica.gateway.web` | El gateway no tiene servlets: el filtro reactivo lee o genera el `X-Correlation-Id`, lo deja en el MDC, lo reenvía al servicio y lo devuelve en la respuesta. |
 
 ### 16.2 Deuda declarada
 

@@ -2,7 +2,7 @@
 # Valores de docs/especificacion-implementacion.md §14.2. Las dos rutas de RutasGateway
 # (§1) viven en spring.cloud.gateway: el prefijo server.webflux es el vigente en Spring
 # Cloud Gateway 4.3 (el historico spring.cloud.gateway.routes quedo deprecado en 4.3.0).
-# El filtro global de JWT llega en F10-T2.
+# Filtros globales propios: CorrelationIdGlobalFilter (orden -200) y JwtGlobalFilter (-100).
 # Los secretos llegan por entorno: JWT_SECRET, JWT_ISSUER. Aqui no hay ninguno (ENT-04).
 server:
   port: 8080

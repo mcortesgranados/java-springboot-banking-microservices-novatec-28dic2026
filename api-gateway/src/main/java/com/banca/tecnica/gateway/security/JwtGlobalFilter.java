@@ -1,5 +1,6 @@
 package com.banca.tecnica.gateway.security;
 
+import com.banca.tecnica.gateway.web.CorrelationIdGlobalFilter;
 import com.banca.tecnica.gateway.web.ErrorRespuesta;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -53,7 +54,6 @@ public class JwtGlobalFilter implements GlobalFilter, Ordered {
 
     private static final String PREFIJO = "Bearer ";
     private static final String CLAIM_ROLES = "roles";
-    private static final String CABECERA_CORRELACION = "X-Correlation-Id";
     private static final String BASE_PRODUCTOS = "/api/productos";
     private static final String BASE_SOLICITUDES = "/api/solicitudes";
 
@@ -182,7 +182,8 @@ public class JwtGlobalFilter implements GlobalFilter, Ordered {
         ServerHttpResponse respuesta = exchange.getResponse();
         respuesta.setStatusCode(estado);
         respuesta.getHeaders().setContentType(MediaType.APPLICATION_JSON);
-        String correlacion = exchange.getRequest().getHeaders().getFirst(CABECERA_CORRELACION);
+        // CorrelationIdGlobalFilter (orden -200) ya reescribio la cabecera con el valor resuelto.
+        String correlacion = exchange.getRequest().getHeaders().getFirst(CorrelationIdGlobalFilter.HEADER);
         byte[] cuerpo;
         try {
             cuerpo = objectMapper.writeValueAsBytes(new ErrorRespuesta(codigo, mensaje, correlacion));
