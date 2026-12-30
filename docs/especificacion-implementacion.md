@@ -909,7 +909,10 @@ En `ABIERTO` no se llama al catálogo: se va directo al fallback (503, COM-03).
 
 - JUnit 5 y Mockito en los dos microservicios (RT-04); las aserciones con AssertJ, que ya viene en `spring-boot-starter-test` (decisión).
 - Las pruebas `*Test` no levantan contexto de Spring: prueban el agregado, el validador y el servicio con dobles de los puertos (Mockito). Las `*IT` usan Testcontainers con PostgreSQL 16 y Kafka reales (PA-09) y se ejecutan en la fase `verify` (`maven-failsafe-plugin`), separadas de las unitarias (`surefire`).
+- Implementación de F13-T1 (decisión): los dos `pom.xml` declaran `maven-surefire-plugin` con `exclude` `**/*IT.java` y `maven-failsafe-plugin` (3.5.6, la versión que gestiona el parent de Spring Boot) con `executions` `integration-test` + `verify` e `include` `**/*IT.java`. `mvn test` corre solo las unitarias (30 en `ms-productos`, 53 en `ms-solicitudes`); `mvn verify` añade los `*IT` (11 en `ms-productos`: `ProductoJpaAdapterIT` 4, `CacheProductosIT` 3, `KafkaEventoPublisherIT` 4; 18 en `ms-solicitudes`: `SolicitudJpaAdapterIT` 14, `ProductoDesactivadoListenerIT` 4). Los `*IT` necesitan el daemon de Docker: sin él, `mvn verify` falla en `integration-test` en vez de saltarlos.
+- Implementación de F13-T2 (decisión): los CHECK de la tabla `producto` se prueban con un INSERT crudo por `JdbcTemplate` que se salta el dominio (el agregado no deja construir valores inválidos: RN-02 y RN-03 se cumplen antes de llegar a la base) y se espera `DataIntegrityViolationException` con el nombre de la restricción en el mensaje. `SolicitudJpaAdapterIT` ya los cubría desde F6 (`checkMotivo`, `checkInstantaneaYSinProducto`, `checkEstadoYMoneda`, `duplicadoPendienteLanza409`, `rechazarPendientesSoloAfectaPendientesDelProductoYSubeVersion`); `ProductoJpaAdapterIT` pasa de 4 a 8 pruebas y los `*IT` de `ms-productos` de 11 a 15.
 - JaCoCo (PA-09): `jacoco-maven-plugin` con `prepare-agent` y `report` en `verify`; el reporte queda en `target/site/jacoco/index.html` y se enlaza desde el README. Sin umbral que rompa el build (decisión); el reporte se adjunta igual.
+- Implementación de F13-T4: `jacoco-maven-plugin` 0.8.16 en los dos `pom.xml`, `prepare-agent` en `initialize` (el agente viaja en la propiedad `argLine`, que heredan `surefire` y `failsafe`, y escribe `target/jacoco.exec`) y `report` atado a `verify` (HTML + XML + CSV en `target/site/jacoco`). Cobertura medida con `mvn verify`: `ms-productos` líneas 89,1 % (442/496), ramas 64,6 % (102/158), métodos 90,6 % (154/170); `ms-solicitudes` líneas 87,9 % (536/610), ramas 62,8 % (118/188), métodos 89,5 % (171/191).
 - Pipeline (PA-10, opcional): un workflow de GitHub Actions con `mvn -B verify` en `ms-productos` y `ms-solicitudes` y `npm test` en `frontend`.
 
 ### 12.1 ms-productos
@@ -931,8 +934,8 @@ En `ABIERTO` no se llama al catálogo: se va directo al fallback (503, COM-03).
 | `GestionProductosServicioTest.desactivarPublicaEvento` | publica un `Evento` con id, `codigoProducto`, `ocurridoEn` y el `correlationId` del MDC |
 | `GestionProductosServicioTest.desactivarInactivoNoPublica` | producto INACTIVO: no publica |
 | `ProductoControllerTest` | `@WebMvcTest`: sin token 401; CLIENTE en `POST /api/productos` 403; ADMINISTRADOR 201; `GET /api/productos` con estado forzado para CLIENTE |
-| `ProductoJpaAdapterIT` | Testcontainers PostgreSQL: guardar y buscar por código; violación de `uq_producto_codigo` → 409; `@Version`; filtros del listado |
-| `KafkaEventoPublisherIT` | Testcontainers Kafka: el mensaje llega al topic con los cuatro campos y la clave `codigoProducto` |
+| `ProductoJpaAdapterIT` | Testcontainers PostgreSQL: guardar y buscar por código; violación de `uq_producto_codigo` → 409; `@Version`; filtros del listado; los seis CHECK de la tabla (`ck_producto_tasa`, `ck_producto_monto`, `ck_producto_usd`, `ck_producto_tipo`, `ck_producto_moneda`, `ck_producto_estado`) con un INSERT crudo por `JdbcTemplate` (F13-T2) |
+| `KafkaEventoPublisherIT` | Testcontainers Kafka: el mensaje llega al topic con los cuatro campos y la clave `codigoProducto`; `ocurridoEn` es texto ISO-8601 que se parsea al mismo instante del `Evento` (F13-T3); publicación tras el commit con el `correlationId` del MDC; un INACTIVO no publica; el topic existe con una partición por el bean `NewTopic` |
 
 ### 12.2 ms-solicitudes
 
