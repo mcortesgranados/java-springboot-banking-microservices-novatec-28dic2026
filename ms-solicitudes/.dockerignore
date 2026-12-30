@@ -1,0 +1,4 @@
+# ms-solicitudes · lo que no entra al contexto de build (F12-T1)
+target/
+*.iml
+.idea/

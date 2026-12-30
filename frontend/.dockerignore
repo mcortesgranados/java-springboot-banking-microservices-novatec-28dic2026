@@ -1,0 +1,7 @@
+# frontend · lo que no entra al contexto de build (F12-T1)
+# node_modules y dist se generan dentro de la imagen: los locales son de Windows y no deben copiarse.
+node_modules/
+dist/
+.angular/
+coverage/
+*.log

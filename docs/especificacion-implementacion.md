@@ -75,11 +75,15 @@ Un solo repositorio con una carpeta por componente (ENT-01 lo permite).
 ├── postman/
 │   └── banco-tecnica.postman_collection.json
 ├── api-gateway/
+│   ├── Dockerfile
+│   ├── .dockerignore
 │   ├── pom.xml
 │   └── src/main/
 │       ├── java/com/banca/tecnica/gateway/...
 │       └── resources/application.yml
 ├── ms-productos/
+│   ├── Dockerfile
+│   ├── .dockerignore
 │   ├── pom.xml
 │   └── src/
 │       ├── main/java/com/banca/tecnica/productos/...
@@ -88,6 +92,8 @@ Un solo repositorio con una carpeta por componente (ENT-01 lo permite).
 │       │   └── db/migration/V1__crear_producto.sql
 │       └── test/java/com/banca/tecnica/productos/...
 ├── ms-solicitudes/
+│   ├── Dockerfile
+│   ├── .dockerignore
 │   ├── pom.xml
 │   └── src/
 │       ├── main/java/com/banca/tecnica/solicitudes/...
@@ -98,6 +104,8 @@ Un solo repositorio con una carpeta por componente (ENT-01 lo permite).
 │       │       └── V2__indice_pendiente.sql
 │       └── test/java/com/banca/tecnica/solicitudes/...
 ├── frontend/
+│   ├── Dockerfile
+│   ├── .dockerignore
 │   ├── package.json
 │   ├── nginx.conf
 │   └── src/app/...
@@ -1034,7 +1042,7 @@ volumes:
 ```
 
 - `api-gateway` y `frontend` esperan a que los servicios estén `healthy`; `ms-solicitudes` espera a su base y a Kafka; `ms-productos` igual. El orden que exige RT-06 queda en los `depends_on`.
-- Las imágenes de los servicios son multi-etapa: `maven:3.9-eclipse-temurin-17` para compilar y `eclipse-temurin:17-jre-alpine` para ejecutar (decisión); el `Dockerfile` de `frontend` usa `node:20-alpine` y `nginx:1.27-alpine` (decisión).
+- Las imágenes de los servicios son multi-etapa: `maven:3.9-eclipse-temurin-17` para compilar y `eclipse-temurin:17-jre-alpine` para ejecutar (decisión); el `Dockerfile` de `frontend` usa `node:20-alpine` y `nginx:1.27-alpine` (decisión). Cada módulo lleva su `Dockerfile` y su `.dockerignore` y el contexto de build es la carpeta del módulo (`build: ./ms-productos`, etc.): la etapa de compilación copia `pom.xml` y `src`, ejecuta `mvn -B -ntp -DskipTests package` y la de ejecución copia solo el jar como `/app/app.jar`, crea el usuario `app` (no root) y arranca con `java $JAVA_OPTS -jar /app/app.jar`; el `frontend` hace `npm ci` y `npm run build` y copia `dist/frontend/browser` a `/usr/share/nginx/html`. Los tres `pom.xml` declaran `spring-boot-maven-plugin` para que el jar sea ejecutable (decisión).
 - `kafka` con `apache/kafka` en modo KRaft de un nodo; el topic lo crea `ms-productos` al arrancar (bean `NewTopic`) y el broker no auto-crea topics.
 - `.env.example` (ENT-04):
 
