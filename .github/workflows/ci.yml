@@ -1,0 +1,86 @@
+# .github/workflows/ci.yml · integración continua (F14-T1, PA-10)
+#
+# Corre en cada push y en cada pull request. Tres trabajos en paralelo:
+#   - servicios: `mvn -B verify` en ms-productos, ms-solicitudes y api-gateway. En los dos microservicios
+#     `verify` incluye los *IT con Testcontainers (PostgreSQL 16 y Kafka), que usan el Docker del runner
+#     ubuntu-latest, y deja el reporte de JaCoCo en target/site/jacoco (se sube como artefacto).
+#   - frontend: `npm ci` y `npm test` (Karma + ChromeHeadless; CHROME_BIN se localiza en el runner).
+#
+# Cualquier prueba roja tumba el trabajo y, con él, el workflow.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  servicios:
+    name: ${{ matrix.servicio }} · mvn -B verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        servicio: [ms-productos, ms-solicitudes, api-gateway]
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: JDK 17 (Temurin) con caché de Maven
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Compilar, probar (unitarias y *IT) y empaquetar
+        working-directory: ${{ matrix.servicio }}
+        run: mvn -B verify
+
+      - name: Subir el reporte de JaCoCo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-${{ matrix.servicio }}
+          path: ${{ matrix.servicio }}/target/site/jacoco
+          if-no-files-found: ignore
+
+  frontend:
+    name: frontend · npm test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Node 22 con caché de npm
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Localizar Chrome para Karma
+        run: |
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser)"
+          echo "CHROME_BIN=$CHROME" >> "$GITHUB_ENV"
+          "$CHROME" --version
+
+      - name: Pruebas unitarias (Karma + ChromeHeadless)
+        run: npm test
+        env:
+          NG_CLI_ANALYTICS: 'false'
