@@ -1,0 +1,76 @@
+<section class="catalogo">
+  <h2>Catálogo de productos</h2>
+
+  <form class="filtros" (ngSubmit)="buscar(filtro)" aria-label="Filtros del catálogo">
+    <label>
+      Tipo
+      <select name="tipo" [(ngModel)]="filtro.tipo">
+        <option [ngValue]="null">Todos</option>
+        @for (tipo of tipos; track tipo) {
+          <option [ngValue]="tipo">{{ etiquetaTipo[tipo] }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Estado
+      <select name="estado" [(ngModel)]="filtro.estado">
+        <option [ngValue]="null">Todos</option>
+        @for (estado of estados; track estado) {
+          <option [ngValue]="estado">{{ etiquetaEstado(estado) }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Tasa mínima (%)
+      <input name="tasaMin" type="number" step="0.01" min="0" max="100" [(ngModel)]="filtro.tasaMin" />
+    </label>
+    <label>
+      Tasa máxima (%)
+      <input name="tasaMax" type="number" step="0.01" min="0" max="100" [(ngModel)]="filtro.tasaMax" />
+    </label>
+    <button type="submit">Buscar</button>
+  </form>
+
+  @if (aviso) {
+    <p class="aviso" role="alert">{{ aviso }}</p>
+  }
+
+  @if (cargando) {
+    <p class="estado">Cargando catálogo…</p>
+  } @else if (!aviso) {
+    @if (productos.length === 0) {
+      <p class="estado">No hay productos para los filtros elegidos.</p>
+    } @else {
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Tipo</th>
+            <th>Tasa anual</th>
+            <th>Monto mínimo</th>
+            <th>Moneda</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (producto of productos; track producto.codigo) {
+            <tr>
+              <td>{{ producto.codigo }}</td>
+              <td>{{ producto.nombre }}</td>
+              <td>{{ etiquetaTipo[producto.tipo] }}</td>
+              <td class="numero">{{ producto.tasaAnual | number: '1.2-2' }} %</td>
+              <td class="numero">{{ producto.montoMinimo | number: '1.2-2' }}</td>
+              <td>{{ producto.moneda }}</td>
+              <td>{{ etiquetaEstado(producto.estado) }}</td>
+              <td>
+                <button type="button" (click)="abrirSolicitud(producto.codigo)">Nueva solicitud</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</section>

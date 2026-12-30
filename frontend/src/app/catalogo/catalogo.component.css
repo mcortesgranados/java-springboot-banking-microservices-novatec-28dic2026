@@ -1,0 +1,93 @@
+.catalogo h2 {
+  margin: 0 0 1rem;
+  font-size: 1.35rem;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: flex-end;
+  margin-bottom: 1.2rem;
+  padding: 1rem;
+  background: #ffffff;
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+}
+
+.filtros label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.filtros select,
+.filtros input {
+  padding: 0.4rem 0.55rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+  min-width: 8.5rem;
+}
+
+button {
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 6px;
+  background: #0f4c8a;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0b3a69;
+}
+
+.aviso {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #f2b8b5;
+  border-radius: 6px;
+  background: #fdecea;
+  color: #8a1c1c;
+}
+
+.estado {
+  color: #475569;
+  font-style: italic;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 0.9rem;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+
+.tabla th {
+  background: #eef2f7;
+  font-weight: 600;
+  color: #334155;
+}
+
+.tabla td.numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla tr:last-child td {
+  border-bottom: 0;
+}
